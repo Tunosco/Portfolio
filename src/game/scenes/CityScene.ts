@@ -4,19 +4,19 @@ import {
   areaOf,
   buildCity,
   CARS,
-  HOUSE_DOOR,
-  INSIDE_SPAWN,
+  DOORS_IN,
   MAP_H,
   MAP_W,
-  OUTSIDE_SPAWN,
   PLACES,
   PROPS,
   TILE,
+  WORLD_H,
   WORLD_W,
   zoneAt,
   type Area,
   type CarColor,
   type CityMap,
+  type Door,
   type Facing,
   type Npc,
 } from '../cityLayout'
@@ -100,7 +100,7 @@ export class CityScene extends Phaser.Scene {
     this.createNpcs(map, targets, solids, lit)
     this.createCars(lit)
 
-    this.physics.world.setBounds(0, 0, WORLD_W * TILE, MAP_H * TILE)
+    this.physics.world.setBounds(0, 0, WORLD_W * TILE, WORLD_H * TILE)
     this.physics.add.collider(this.player, solids)
     this.physics.add.collider(
       this.player,
@@ -117,6 +117,7 @@ export class CityScene extends Phaser.Scene {
     const applyZoom = () => {
       const { width, height } = this.scale
       cam.setZoom(Phaser.Math.Clamp(Math.round(Math.min(width / 430, height / 250)), 2, 6))
+      this.fitBounds()
     }
     applyZoom()
     this.scale.on('resize', applyZoom)
@@ -178,7 +179,7 @@ export class CityScene extends Phaser.Scene {
   private createInteractables(map: CityMap, targets: Target[], solids: Phaser.Physics.Arcade.StaticGroup) {
     for (const it of map.interactables) {
       const action = it.action
-      const run = action.type === 'door' ? () => this.useDoor(action.to) : () => runAction(action)
+      const run = action.type === 'door' ? () => this.useDoor(action.door, action.dir) : () => runAction(action)
       const onClick = (pointer: Phaser.Input.Pointer) => {
         if (this.fromCanvas(pointer)) run()
       }
@@ -230,7 +231,7 @@ export class CityScene extends Phaser.Scene {
       }
       const cx = (left + w / 2) * TILE
       targets.push({ id: it.id, label: it.label, zone: approachZone(left, it.y, w), anchor: { x: cx, y: topY - 9 }, run })
-      if (it.id !== 'house-exit') this.marker(cx, topY - 3)
+      if (!it.id.startsWith('exit-')) this.marker(cx, topY - 3)
     }
   }
 
@@ -334,14 +335,24 @@ export class CityScene extends Phaser.Scene {
 
   private setArea(area: Area) {
     this.area = area
-    const r = AREAS[area]
-    this.cameras.main.setBounds(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE)
+    this.fitBounds()
     this.rain?.setVisible(area === 'city')
     actions.setArea(area)
   }
 
+  /** Limites de caméra = l'espace courant, élargies et centrées si la pièce est plus petite que l'écran. */
+  private fitBounds() {
+    const cam = this.cameras.main
+    const r = AREAS[this.area]
+    const vw = cam.width / cam.zoom
+    const vh = cam.height / cam.zoom
+    const w = Math.max(r.w * TILE, vw)
+    const h = Math.max(r.h * TILE, vh)
+    cam.setBounds(r.x * TILE - (w - r.w * TILE) / 2, r.y * TILE - (h - r.h * TILE) / 2, w, h)
+  }
+
   private moveTo(x: number, y: number, facing: Facing) {
-    const area = areaOf(x / TILE)
+    const area = areaOf(Math.floor(x / TILE), Math.floor((y - 2) / TILE))
     const apply = () => {
       this.player.setPosition(x, y).setVelocity(0, 0)
       this.facing = facing
@@ -360,10 +371,11 @@ export class CityScene extends Phaser.Scene {
     })
   }
 
-  private useDoor(to: Area) {
+  private useDoor(id: Door['id'], dir: 'in' | 'out') {
     if (this.transitioning) return
-    if (to === 'house') this.moveTo(INSIDE_SPAWN.x * TILE, INSIDE_SPAWN.y * TILE + TILE, 'up')
-    else this.moveTo(OUTSIDE_SPAWN.x * TILE, (OUTSIDE_SPAWN.y + 1) * TILE, 'down')
+    const d = DOORS_IN.find((x) => x.id === id)!
+    if (dir === 'in') this.moveTo((d.gap.x + 1) * TILE, (d.gap.y - 1) * TILE, 'up')
+    else this.moveTo((d.door.x + 0.5) * TILE, (d.door.y + 3) * TILE, 'down')
   }
 
   private teleport(id: string) {
@@ -409,13 +421,17 @@ export class CityScene extends Phaser.Scene {
     playerPos.x = this.player.x / TILE
     playerPos.y = this.player.y / TILE
 
-    // portes : on entre en poussant contre la porte, on sort en franchissant le seuil
-    if (!blocked && this.area === 'city' && vy < 0) {
-      const dx = Math.abs(this.player.x - (HOUSE_DOOR.x + 0.5) * TILE)
-      // la hitbox (5 px de haut) bute sur la façade : les pieds s'arrêtent 5 px sous le bas du mur
-      if (dx < 7 && this.player.y <= (HOUSE_DOOR.y + 1) * TILE + 7) this.useDoor('house')
+    // portes : on entre en poussant contre la porte, on sort en franchissant la brèche du mur du bas
+    if (!blocked && this.area === 'city' && vy < 0)
+      for (const d of DOORS_IN) {
+        const dx = Math.abs(this.player.x - (d.door.x + 0.5) * TILE)
+        // la hitbox (5 px de haut) bute sur la façade : les pieds s'arrêtent 5 px sous le bas du mur
+        if (dx < 7 && this.player.y <= (d.door.y + 1) * TILE + 7 && this.player.y > d.door.y * TILE) this.useDoor(d.id, 'in')
+      }
+    if (!blocked && this.area !== 'city') {
+      const d = DOORS_IN.find((x) => x.id === this.area)!
+      if (this.player.y > d.gap.y * TILE + 8) this.useDoor(d.id, 'out')
     }
-    if (!blocked && this.area === 'house' && this.player.y > (AREAS.house.h - 1) * TILE + 8) this.useDoor('city')
 
     this.updateNpcs(time, blocked)
     this.updateCars()

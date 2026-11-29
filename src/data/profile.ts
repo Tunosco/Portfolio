@@ -1,6 +1,6 @@
 /**
  * Fichier central des informations personnelles.
- * Tout ce qui s'affiche dans la ville, le terminal et le mode recruteur vient d'ici
+ * Tout ce qui s'affiche dans la ville et les fenêtres vient d'ici
  * (et de projects.ts). Aucune modification du moteur de jeu n'est nécessaire.
  *
  * Valeur `null` = information non renseignée : l'élément est masqué pour le visiteur
@@ -19,7 +19,7 @@ export const profile = {
     "J'aime les projets où la donnée sert une décision concrète : un pipeline qui tourne seul, un tableau de bord lisible, une analyse statistique qui tient la route.",
     "À côté des cours, je développe BridgeEvent avec le statut d'étudiant-entrepreneur de Pépite Méditerranée, et je construis des sites web et des outils d'automatisation en Python.",
   ],
-  /** Présentation alternative affichée par une commande secrète du terminal. */
+  /** Présentation alternative affichée par le serveur racine (salle des serveurs). */
   altBio: [
     'CLASSE ........ Data Scientist (apprenti)',
     'NIVEAU ........ BUT SD, 2e année',

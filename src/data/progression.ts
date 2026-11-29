@@ -1,7 +1,7 @@
 import { projects } from './projects'
 
-/** Les trois ailes de la maison des projets (id de zones de src/game/cityLayout.ts). */
-const WING_ZONES = ['wing-universitaire', 'wing-domaine', 'wing-autres']
+/** Les trois bâtiments enterables (id de zones de src/game/cityLayout.ts). */
+const BUILDING_ZONES = ['central', 'jeux', 'asso']
 
 export type Progress = {
   zones: string[]
@@ -16,9 +16,9 @@ export type Progress = {
 export const missions = [
   { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, au centre de la place.' },
   { section: 'skills', title: 'Explorer les compétences', hint: 'Le terminal des compétences, à gauche de la place.' },
-  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans la maison des projets, en haut de la place.' },
+  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments en haut de la place.' },
   { section: 'journey', title: 'Découvrir le parcours', hint: 'Le registre du parcours, en bas à gauche.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Le poste de travail, à côté du registre.' },
+  { section: 'resume', title: 'Accéder au CV', hint: 'Le poste de travail, à droite du registre.' },
   { section: 'contact', title: 'Trouver l’antenne de contact', hint: 'À droite de la place.' },
 ] as const
 
@@ -47,15 +47,14 @@ export const achievements: Achievement[] = [
     test: (p) => projects.every((pr) => has(p.projects, pr.id)),
   },
   { id: 'knowledge-seeker', title: 'Knowledge Seeker', desc: 'Découvrir le parcours.', test: (p) => has(p.sections, 'journey') },
-  { id: 'recruiter-mode', title: 'Recruiter Mode', desc: 'Consulter le CV.', test: (p) => has(p.sections, 'resume') },
+  { id: 'recruiter-mode', title: 'CV en main', desc: 'Consulter le CV.', test: (p) => has(p.sections, 'resume') },
   { id: 'connected', title: 'Connected', desc: 'Accéder aux contacts.', test: (p) => has(p.sections, 'contact') },
   {
     id: 'city-explorer',
     title: 'City Explorer',
-    desc: 'Visiter les trois ailes de la maison des projets.',
-    test: (p) => WING_ZONES.every((z) => has(p.zones, z)),
+    desc: 'Entrer dans les trois bâtiments de la place.',
+    test: (p) => BUILDING_ZONES.every((z) => has(p.zones, z)),
   },
   { id: 'root-access', title: 'Root Access', desc: 'Trouver le serveur racine.', secret: true, test: (p) => has(p.secrets, 'room') },
-  { id: 'sudo', title: 'Superutilisateur', desc: 'Trouver la commande cachée du terminal.', secret: true, test: (p) => has(p.secrets, 'terminal') },
   { id: 'night-owl', title: 'Oiseau de nuit', desc: 'Parler à l’habitant que personne ne voit.', secret: true, test: (p) => has(p.secrets, 'hidden-npc') },
 ]

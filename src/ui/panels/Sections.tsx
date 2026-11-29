@@ -172,7 +172,7 @@ export function useCvAvailable() {
   return ok
 }
 
-export function Resume({ compact }: { compact?: boolean }) {
+export function Resume() {
   const ok = useCvAvailable()
   const url = asset(cv.file)
   if (ok === null) return <p className="muted">Recherche du CV…</p>
@@ -180,17 +180,10 @@ export function Resume({ compact }: { compact?: boolean }) {
     return (
       <div>
         <p>Le CV sera bientôt disponible ici en PDF.</p>
-        {!compact && (
-          <>
-            <p className="muted">En attendant, toutes les informations sont réunies dans le Recruiter Mode.</p>
-            <div className="row-actions">
-              <button className="btn" onClick={() => actions.setRecruiter(true)}>
-                Ouvrir le Recruiter Mode
-              </button>
-              <Goto panel="contact">Contact</Goto>
-            </div>
-          </>
-        )}
+        <div className="row-actions">
+          <Goto panel="journey">Voir le parcours</Goto>
+          <Goto panel="contact">Contact</Goto>
+        </div>
         {import.meta.env.DEV && <p className="dev-note">Mode dev : dépose ton CV dans public/{cv.file}.</p>}
       </div>
     )
@@ -204,13 +197,11 @@ export function Resume({ compact }: { compact?: boolean }) {
           <ExternalLink size={15} /> Ouvrir dans un nouvel onglet
         </a>
       </div>
-      {!compact && (
-        <object className="resume-frame" data={url} type="application/pdf" aria-label="Aperçu du CV">
-          <p>
-            L’aperçu n’est pas disponible dans ce navigateur. <a href={url}>Ouvrir le CV</a>
-          </p>
-        </object>
-      )}
+      <object className="resume-frame" data={url} type="application/pdf" aria-label="Aperçu du CV">
+        <p>
+          L’aperçu n’est pas disponible dans ce navigateur. <a href={url}>Ouvrir le CV</a>
+        </p>
+      </object>
     </div>
   )
 }

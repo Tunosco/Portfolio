@@ -46,8 +46,6 @@ export function Controls() {
     ['Clic', 'Interagir directement avec un objet ou un personnage'],
     ['J', 'Journal de missions et succès'],
     ['M', 'Carte'],
-    ['T', 'Terminal'],
-    ['R', 'Recruiter Mode : tout le portfolio sur une page'],
     ['Échap', 'Fermer une fenêtre, ouvrir le menu principal'],
   ]
 

@@ -73,19 +73,6 @@ kbd {
   background: var(--panel-2);
   white-space: nowrap;
 }
-.skip-link {
-  position: fixed;
-  left: 12px;
-  top: -60px;
-  z-index: 100;
-  background: var(--cyan);
-  color: var(--bg);
-  padding: 8px 12px;
-  font-weight: 600;
-}
-.skip-link:focus {
-  top: 12px;
-}
 
 /* ---------- jeu ---------- */
 .game-host {
@@ -888,16 +875,6 @@ kbd {
 .menu-item.is-primary {
   color: var(--cyan);
 }
-.menu-item.is-recruiter {
-  color: var(--orange);
-  margin-top: 8px;
-}
-.menu-item.is-recruiter:hover,
-.menu-item.is-recruiter:focus-visible {
-  border-left-color: var(--orange);
-  color: var(--orange);
-  background: rgba(255, 162, 76, 0.08);
-}
 .menu-foot {
   font-size: 12px;
   color: var(--muted);
@@ -949,77 +926,6 @@ kbd {
     opacity: 0;
     transform: translateX(16px);
   }
-}
-
-/* ---------- mode recruteur ---------- */
-.recruiter {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  background: #0a0f1b;
-  overflow: auto;
-}
-.rec-nav {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  padding: 20px;
-  border-right: 1px solid var(--line);
-  display: grid;
-  align-content: start;
-  gap: 20px;
-}
-.rec-nav nav {
-  display: grid;
-  gap: 2px;
-}
-.rec-nav a {
-  color: var(--text);
-  text-decoration: none;
-  padding: 6px 10px;
-  border-left: 2px solid transparent;
-}
-.rec-nav a:hover {
-  border-left-color: var(--cyan);
-  color: var(--cyan);
-}
-.rec-main {
-  max-width: 860px;
-  padding: 32px clamp(18px, 4vw, 56px) 80px;
-}
-.rec-section {
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
-  scroll-margin-top: 10px;
-}
-.rec-section h1 {
-  font: 40px/1.1 var(--pixel);
-  margin: 0;
-  outline: none;
-}
-.rec-section h2 {
-  font: 26px var(--pixel);
-  color: var(--cyan);
-  margin: 0 0 16px;
-}
-.rec-section h3 {
-  font: 18px var(--pixel);
-  margin: 12px 0 8px;
-}
-.rec-head {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.rec-head p {
-  margin: 0;
-}
-.rec-skills {
-  display: grid;
-  gap: 8px;
 }
 
 /* ---------- tactile ---------- */
@@ -1090,19 +996,6 @@ kbd {
   .map-panel {
     grid-template-columns: 1fr;
   }
-  .recruiter {
-    grid-template-columns: 1fr;
-  }
-  .rec-nav {
-    position: static;
-    height: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .rec-nav nav {
-    display: flex;
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 600px) {
   .window-body {
@@ -1150,13 +1043,4 @@ kbd {
   text-align: right !important;
   width: 1%;
   white-space: nowrap;
-}
-.rec-wing + .rec-wing {
-  margin-top: 28px;
-}
-.rec-wing-title {
-  color: var(--violet);
-}
-.rec-credits {
-  padding: 24px 0;
 }

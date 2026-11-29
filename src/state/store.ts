@@ -14,7 +14,6 @@ export type PanelId =
   | 'resume'
   | 'contact'
   | 'journal'
-  | 'terminal'
   | 'controls'
   | 'map'
   | 'certifications'
@@ -78,10 +77,9 @@ export type State = {
   screen: 'menu' | 'intro' | 'game'
   panel: PanelState | null
   dialogue: string | null // id du PNJ
-  recruiter: boolean
   sound: boolean
   zone: string | null
-  area: 'city' | 'house'
+  area: 'city' | 'central' | 'jeux' | 'asso'
   bindings: Bindings
   toasts: Toast[]
   congrats: boolean
@@ -105,7 +103,6 @@ let state: State = {
   screen: 'menu',
   panel: null,
   dialogue: null,
-  recruiter: false,
   sound: false, // coupé par défaut, activé seulement par une action du visiteur
   zone: null,
   area: 'city',
@@ -244,7 +241,7 @@ export const actions = {
   },
   startNewGame() {
     commit({ zones: [], sections: [], projects: [], secrets: [], achievements: [], introSeen: true }, true)
-    set({ screen: 'intro', panel: null, dialogue: null, recruiter: false, congrats: false, zone: null })
+    set({ screen: 'intro', panel: null, dialogue: null, congrats: false, zone: null })
     gameBus.emit({ type: 'reset' })
   },
   continueGame() {
@@ -265,9 +262,6 @@ export const actions = {
     set({ screen: 'game' })
     actions.openPanel(id)
   },
-  setRecruiter(on: boolean) {
-    set({ recruiter: on, panel: null, dialogue: null })
-  },
   setSound(on: boolean) {
     set({ sound: on })
     try {
@@ -280,14 +274,14 @@ export const actions = {
     set({ congrats: false })
   },
   teleport(place: string) {
-    set({ panel: null, screen: 'game', recruiter: false })
+    set({ panel: null, screen: 'game' })
     gameBus.emit({ type: 'teleport', place })
   },
 }
 
 /** Le jeu ignore les déplacements tant qu'une interface est ouverte. */
 export const isUiBlocking = () =>
-  state.screen !== 'game' || !!state.panel || !!state.dialogue || state.recruiter || state.congrats
+  state.screen !== 'game' || !!state.panel || !!state.dialogue || state.congrats
 
 export const prefersReducedMotion = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches

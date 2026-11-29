@@ -65,7 +65,9 @@ export function drawHolo(
     // routes, place, maison des projets, salle des serveurs
     content.fillStyle(color, 0.25).fillRect(3, top + 3, W - 6, H - 6)
     content.fillStyle(0x070b14, 0.8).fillRect(3 + 3 * sx, top + 3, (MAP_W - 6) * sx, (MAP_H - 3) * sy)
-    content.fillStyle(0x9d7bff, 0.6).fillRect(3 + 20 * sx, top + 3, 20 * sx, 10 * sy)
+    content.fillStyle(0x9d7bff, 0.6).fillRect(3 + 16 * sx, top + 3, 16 * sx, 9 * sy)
+    content.fillStyle(0xff4fa3, 0.5).fillRect(3 + 3 * sx, top + 3, 12 * sx, 7 * sy)
+    content.fillStyle(0x46e0b0, 0.5).fillRect(3 + 33 * sx, top + 3, 12 * sx, 7 * sy)
     ZONES.filter((z) => z.id === 'servers').forEach((z) =>
       content.fillStyle(z.color, 0.6).fillRect(3 + z.rect.x * sx, top + 3 + z.rect.y * sy, z.rect.w * sx, z.rect.h * sy),
     )

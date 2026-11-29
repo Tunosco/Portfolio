@@ -8,10 +8,11 @@ import { projects, wings } from '../data/projects'
 import type { PanelId } from '../state/store'
 
 export const TILE = 16
-/** La ville (un seul quartier) occupe x 0-59 ; l'intérieur de la maison est rangé à part, en x 70-105. */
-export const MAP_W = 60
-export const MAP_H = 44
-export const WORLD_W = 106
+/** La place occupe x 0-47, y 0-29 ; les intérieurs des bâtiments sont rangés à part, à droite. */
+export const MAP_W = 48
+export const MAP_H = 30
+export const WORLD_W = 100
+export const WORLD_H = 34
 const SHEET_COLS = 37
 export const t = (c: number, r: number) => r * SHEET_COLS + c
 
@@ -124,48 +125,57 @@ export const SIGNS = {
 }
 export type SignKind = keyof typeof SIGNS
 
-/* ---------------- zones et lieux ---------------- */
+/* ---------------- espaces, portes, zones ---------------- */
 export type Rect = { x: number; y: number; w: number; h: number }
-export type Area = 'city' | 'house'
+export type Area = 'city' | 'central' | 'jeux' | 'asso'
 
-/** Limites des deux espaces (en tuiles) : la caméra reste dans l'espace courant. */
+/** Limites de chaque espace (en tuiles) : la caméra reste dans l'espace courant. */
 export const AREAS: Record<Area, Rect> = {
   city: { x: 0, y: 0, w: MAP_W, h: MAP_H },
-  house: { x: 70, y: 0, w: 36, h: 20 },
+  central: { x: 56, y: 0, w: 30, h: 15 },
+  jeux: { x: 56, y: 18, w: 18, h: 12 },
+  asso: { x: 78, y: 18, w: 18, h: 12 },
 }
-const HX = AREAS.house.x
+export const areaOf = (tx: number, ty: number): Area =>
+  ((Object.keys(AREAS) as Area[]).find((a) => {
+    const r = AREAS[a]
+    return tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h
+  }) ?? 'city')
+
+/** Bâtiments enterables : porte sur la façade (côté place) et brèche du mur du bas (côté intérieur). */
+export type Door = { id: Exclude<Area, 'city'>; name: string; door: { x: number; y: number }; gap: { x: number; y: number } }
+const gapOf = (a: Rect) => ({ x: a.x + Math.floor(a.w / 2) - 1, y: a.y + a.h - 1 })
+export const DOORS_IN: Door[] = [
+  { id: 'jeux', name: 'Jeux vidéo et création', door: { x: 9, y: 6 }, gap: gapOf(AREAS.jeux) },
+  { id: 'central', name: 'Projets universitaires et data', door: { x: 24, y: 8 }, gap: gapOf(AREAS.central) },
+  { id: 'asso', name: 'Projets associatifs', door: { x: 39, y: 6 }, gap: gapOf(AREAS.asso) },
+]
 
 /** Zones nommées (HUD, succès). La première qui contient la tuile l'emporte. */
 export type Zone = { id: string; name: string; color: number; rect: Rect; area: Area }
 export const ZONES: Zone[] = [
-  { id: 'servers', name: 'Salle des serveurs', color: 0xff4fa3, rect: { x: 45, y: 30, w: 9, h: 8 }, area: 'city' },
-  ...wings.map((w, i) => ({
-    id: `wing-${w.id}`,
-    name: `Aile : ${w.title}`,
-    color: w.color as number,
-    rect: { x: HX + 1 + i * 12, y: 2, w: 11, h: 10 },
-    area: 'house' as const,
-  })),
-  { id: 'house', name: 'Maison des projets', color: 0x9d7bff, rect: { x: HX + 1, y: 12, w: 34, h: 7 }, area: 'house' },
-  { id: 'plaza', name: 'Data City', color: 0xffa24c, rect: { x: 3, y: 0, w: 54, h: 41 }, area: 'city' },
+  { id: 'servers', name: 'Salle des serveurs', color: 0xff4fa3, rect: { x: 39, y: 16, w: 6, h: 9 }, area: 'city' },
+  { id: 'central', name: 'Projets universitaires et data', color: 0x9d7bff, rect: AREAS.central, area: 'central' },
+  { id: 'jeux', name: 'Jeux vidéo et création', color: 0xff4fa3, rect: AREAS.jeux, area: 'jeux' },
+  { id: 'asso', name: 'Projets associatifs', color: 0x46e0b0, rect: AREAS.asso, area: 'asso' },
+  { id: 'plaza', name: 'Data City', color: 0xffa24c, rect: { x: 3, y: 0, w: MAP_W - 6, h: MAP_H - 3 }, area: 'city' },
 ]
-export const WING_ZONES = wings.map((w) => `wing-${w.id}`)
+export const BUILDING_ZONES = ['central', 'jeux', 'asso']
 
-/** Lieux proposés par la carte et la commande goto du terminal. */
+/** Lieux proposés par la carte (téléportation). Coordonnées en tuiles (pieds du joueur). */
 export type Place = { id: string; name: string; sub: string; spawn: { x: number; y: number }; color: number }
 export const PLACES: Place[] = [
-  { id: 'plaza', name: 'Place centrale', sub: 'Gabriel, accueil', spawn: { x: 29, y: 24 }, color: 0xffa24c },
-  { id: 'house', name: 'Maison des projets', sub: 'Trois ailes de projets', spawn: { x: HX + 17, y: 16 }, color: 0x9d7bff },
-  { id: 'skills', name: 'Compétences et certifications', sub: 'À gauche de la place', spawn: { x: 12, y: 18 }, color: 0x4fd1e8 },
-  { id: 'journey', name: 'Parcours et CV', sub: 'En bas à gauche', spawn: { x: 12, y: 33 }, color: 0xe8c170 },
-  { id: 'contact', name: 'Contact et journal', sub: 'À droite de la place', spawn: { x: 48, y: 18 }, color: 0x46e0b0 },
+  { id: 'plaza', name: 'Place centrale', sub: 'Gabriel, accueil', spawn: { x: 24, y: 16 }, color: 0xffa24c },
+  ...DOORS_IN.map((d) => ({
+    id: d.id,
+    name: d.name,
+    sub: d.id === 'central' ? 'Bâtiment central' : d.id === 'jeux' ? 'Bâtiment de gauche' : 'Bâtiment de droite',
+    spawn: { x: d.gap.x, y: d.gap.y - 2 },
+    color: ZONES.find((z) => z.id === d.id)!.color,
+  })),
+  { id: 'skills', name: 'Compétences, parcours, CV', sub: 'À gauche de la place', spawn: { x: 8, y: 15 }, color: 0x4fd1e8 },
+  { id: 'contact', name: 'Contact, missions, commandes', sub: 'À droite de la place', spawn: { x: 38, y: 14 }, color: 0x46e0b0 },
 ]
-
-/** Porte de la maison : côté place (sous la façade) et côté intérieur (paillasson). */
-export const HOUSE_DOOR = { x: 30, y: 9 }
-export const HOUSE_EXIT = { x: HX + 17, y: 18, w: 2 }
-export const OUTSIDE_SPAWN = { x: 30.5, y: 11 }
-export const INSIDE_SPAWN = { x: HX + 18, y: 17 }
 
 /* ---------------- objets de la carte ---------------- */
 export type Building = {
@@ -187,7 +197,7 @@ export type Action =
   | { type: 'panel'; panel: PanelId; arg?: string }
   | { type: 'talk'; npc: string }
   | { type: 'secret'; id: string; panel: PanelId; arg?: string }
-  | { type: 'door'; to: Area }
+  | { type: 'door'; door: Door['id']; dir: 'in' | 'out' }
 export type Interactable = {
   id: string
   label: string
@@ -217,7 +227,7 @@ export type CityMap = {
 }
 
 export function buildCity(): CityMap {
-  const grid = (v: number) => Array.from({ length: MAP_H }, () => Array<number>(WORLD_W).fill(v))
+  const grid = (v: number) => Array.from({ length: WORLD_H }, () => Array<number>(WORLD_W).fill(v))
   const ground = grid(-1)
   const walls = grid(-1)
   const overlay = grid(-1)
@@ -239,7 +249,7 @@ export function buildCity(): CityMap {
 
   const fill = (r: Rect, tile: number) => {
     for (let y = r.y; y < r.y + r.h; y++)
-      for (let x = r.x; x < r.x + r.w; x++) if (y >= 0 && y < MAP_H && x >= 0 && x < WORLD_W) ground[y][x] = tile
+      for (let x = r.x; x < r.x + r.w; x++) if (y >= 0 && y < WORLD_H && x >= 0 && x < WORLD_W) ground[y][x] = tile
   }
   const building = (b: Building) => {
     m.buildings.push(b)
@@ -274,9 +284,26 @@ export function buildCity(): CityMap {
     m.wallTops.push(r)
     m.solids.push(r)
   }
+  const kiosks = (wing: string, x0: number, y0: number, perRow: number, step: number) =>
+    projects
+      .filter((p) => p.wing === wing)
+      .slice(0, perRow * 2)
+      .forEach((p, k) =>
+        interact({
+          id: `project-${p.id}`,
+          label: `Projet : ${p.title}`,
+          x: x0 + (k % perRow) * step,
+          y: y0 + Math.floor(k / perRow) * 3,
+          look: { prop: 'kiosk' },
+          action: { type: 'panel', panel: 'projects', arg: p.id },
+        }),
+      )
+  const wing = (id: string) => wings.find((w) => w.id === id)!
 
-  /* ===================== LA VILLE (x 0-59) ===================== */
+  /* ===================== LA PLACE (x 0-47, y 0-29) ===================== */
   fill(AREAS.city, G.side)
+  // hors de la place et des intérieurs : infranchissable
+  m.solids.push({ x: MAP_W, y: 0, w: AREAS.central.x - MAP_W, h: WORLD_H }, { x: 0, y: MAP_H, w: MAP_W, h: WORLD_H - MAP_H })
 
   // routes à gauche, à droite et en bas (pas au-dessus)
   fill({ x: 0, y: 0, w: 3, h: MAP_H }, G.asphalt)
@@ -288,150 +315,139 @@ export function buildCity(): CityMap {
   }
   for (let x = 4; x < MAP_W - 3; x += 2) ground[MAP_H - 2][x] = G.dashH
   for (let i = 0; i < 3; i++) {
-    ground[MAP_H - 3 + i][28] = G.zebraV
-    ground[MAP_H - 3 + i][31] = G.zebraV
-    ground[20][i] = G.zebraH
-    ground[20][MAP_W - 3 + i] = G.zebraH
+    ground[MAP_H - 3 + i][23] = G.zebraV
+    ground[MAP_H - 3 + i][24] = G.zebraV
+    ground[14][i] = G.zebraH
+    ground[14][MAP_W - 3 + i] = G.zebraH
   }
 
-  // fond nord : maison des projets au centre, immeubles de part et d'autre
-  building({ x: 3, y: 0, w: 15, h: 7, roof: 'red', wall: 'brick', doors: [4, 11] })
-  building({ x: 20, y: 0, w: 20, h: 10, roof: 'beige', wall: 'sand', doors: [HOUSE_DOOR.x - 20], label: 'MAISON DES PROJETS', color: 0x9d7bff })
-  building({ x: 42, y: 0, w: 15, h: 7, roof: 'light', wall: 'glass', doors: [5] })
-  sign('green', 6, 5)
-  sign('orange', 23, 8)
-  sign('textTeal', 35, 8)
-  sign('teal', 47, 5)
-  interact({ id: 'house-door', label: 'Entrer : maison des projets', x: HOUSE_DOOR.x, y: HOUSE_DOOR.y, look: { none: true, w: 1 }, action: { type: 'door', to: 'house' } })
+  // les trois bâtiments, tous enterables
+  building({ x: 3, y: 0, w: 12, h: 7, roof: 'red', wall: 'brick', doors: [6], label: 'JEUX VIDÉO', color: 0xff4fa3 })
+  building({ x: 16, y: 0, w: 16, h: 9, roof: 'beige', wall: 'sand', doors: [8], label: 'PROJETS', color: 0x9d7bff })
+  building({ x: 33, y: 0, w: 12, h: 7, roof: 'light', wall: 'glass', doors: [6], label: 'ASSOCIATIF', color: 0x46e0b0 })
+  sign('vertical', 13, 5)
+  sign('orange', 17, 7)
+  sign('textTeal', 29, 7)
+  sign('teal', 34, 5)
+  for (const d of DOORS_IN)
+    interact({ id: `door-${d.id}`, label: `Entrer : ${d.name}`, x: d.door.x, y: d.door.y, look: { none: true, w: 1 }, action: { type: 'door', door: d.id, dir: 'in' } })
 
-  // allées et place
-  fill({ x: 28, y: 10, w: 4, h: 31 }, G.cobble)
-  fill({ x: 22, y: 16, w: 16, h: 12 }, G.cobble)
-  fill({ x: 6, y: 12, w: 13, h: 9 }, G.plaza)
-  fill({ x: 6, y: 27, w: 13, h: 10 }, G.sand)
-  fill({ x: 41, y: 12, w: 14, h: 15 }, G.plaza)
+  // sols
+  fill({ x: 22, y: 9, w: 4, h: 18 }, G.cobble)
+  fill({ x: 18, y: 11, w: 12, h: 9 }, G.cobble)
+  fill({ x: 4, y: 9, w: 11, h: 15 }, G.plaza)
+  fill({ x: 33, y: 9, w: 11, h: 7 }, G.plaza)
+  fill({ x: 39, y: 16, w: 6, h: 9 }, G.concrete)
 
   // accueil
-  npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 29, y: 20, facing: 'down' })
-  npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 35, y: 24, facing: 'left', wander: 2 })
-  interact({ id: 'welcome', label: 'Panneau « Welcome to Data City »', x: 29, y: 36, look: { holo: 'welcome', w: 9, h: 2, color: 0x4fd1e8 }, action: { type: 'panel', panel: 'map' } })
+  npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 27, y: 13, facing: 'down' })
+  npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 20, y: 17, facing: 'right', wander: 1 })
+  interact({ id: 'welcome', label: 'Panneau « Welcome to Data City »', x: 31, y: 24, look: { holo: 'welcome', w: 9, h: 2, color: 0x4fd1e8 }, action: { type: 'panel', panel: 'map' } })
+  kiosks('place', 18, 22, 3, 3)
 
-  // à gauche : compétences, certifications
-  interact({ id: 'skills', label: 'Terminal : compétences', x: 9, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
-  interact({ id: 'certifications', label: 'Panneau : certifications', x: 15, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFS' }, action: { type: 'panel', panel: 'certifications' } })
-  npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 12, y: 19, facing: 'down', wander: 1 })
-
-  // en bas à gauche : parcours et CV
-  interact({ id: 'journey', label: 'Registre : parcours', x: 9, y: 30, look: { holo: 'board', w: 3, h: 2, color: 0xe8c170, title: 'PARCOURS' }, action: { type: 'panel', panel: 'journey' } })
-  interact({ id: 'resume', label: 'Poste de travail : CV', x: 15, y: 30, look: { prop: 'terminal' }, action: { type: 'panel', panel: 'resume' } })
-  npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 8, y: 34, facing: 'right', wander: 1 })
-  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 17, y: 34, facing: 'left', wander: 1 })
+  // à gauche : compétences, certifications, parcours, CV
+  interact({ id: 'skills', label: 'Écran : compétences', x: 6, y: 11, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
+  interact({ id: 'certifications', label: 'Panneau : certifications', x: 12, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFS' }, action: { type: 'panel', panel: 'certifications' } })
+  interact({ id: 'journey', label: 'Registre : parcours', x: 6, y: 18, look: { holo: 'board', w: 3, h: 2, color: 0xe8c170, title: 'PARCOURS' }, action: { type: 'panel', panel: 'journey' } })
+  interact({ id: 'resume', label: 'Poste de travail : CV', x: 12, y: 18, look: { prop: 'terminal' }, action: { type: 'panel', panel: 'resume' } })
+  npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 9, y: 14, facing: 'down', wander: 1 })
+  npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 5, y: 21, facing: 'right' })
+  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 21, facing: 'left' })
 
   // à droite : contact, journal des missions, commandes
-  interact({ id: 'contact', label: 'Antenne : me contacter', x: 44, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0x46e0b0, title: 'CONTACT' }, action: { type: 'panel', panel: 'contact' } })
-  interact({ id: 'journal', label: 'Panneau : journal des missions', x: 51, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  interact({ id: 'controls', label: 'Panneau : commandes', x: 51, y: 23, look: { holo: 'board', w: 3, h: 2, color: 0x4fd1e8, title: 'COMMANDES' }, action: { type: 'panel', panel: 'controls' } })
-  interact({ id: 'public-terminal', label: 'Terminal public', x: 44, y: 23, look: { prop: 'atm' }, action: { type: 'panel', panel: 'terminal' } })
-  npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 47, y: 19, facing: 'down', wander: 1 })
+  interact({ id: 'contact', label: 'Antenne : me contacter', x: 35, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0x46e0b0, title: 'CONTACT' }, action: { type: 'panel', panel: 'contact' } })
+  interact({ id: 'journal', label: 'Panneau : journal des missions', x: 41, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
+  interact({ id: 'controls', label: 'Panneau : commandes', x: 35, y: 18, look: { holo: 'board', w: 3, h: 2, color: 0x4fd1e8, title: 'COMMANDES' }, action: { type: 'panel', panel: 'controls' } })
+  npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 38, y: 14, facing: 'down', wander: 1 })
 
-  // salle des serveurs : enceinte murée, brèche côté est (x 54, y 34), accès par l'allée le long de la route
-  const room: Rect = { x: 44, y: 29, w: 11, h: 10 }
-  fill({ x: room.x + 1, y: room.y + 1, w: room.w - 2, h: room.h - 2 }, G.plaza)
-  for (let y = room.y; y < room.y + room.h; y++)
-    for (let x = room.x; x < room.x + room.w; x++) {
-      const edge = x === room.x || x === room.x + room.w - 1 || y === room.y || y === room.y + room.h - 1
-      if (edge && !(x === room.x + room.w - 1 && y === 34)) {
-        walls[y][x] = t(6, y === room.y + room.h - 1 ? 10 : 9)
-        m.solids.push({ x, y, w: 1, h: 1 })
-      }
-    }
-  ;[46, 47, 48, 50, 51, 52].forEach((x) => prop('server', x, 31))
-  interact({ id: 'secret-root', label: 'Serveur racine', x: 49, y: 35, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
+  // salle des serveurs, à ciel ouvert
+  ;[40, 41, 42, 43].forEach((x) => prop('server', x, 17))
+  prop('server', 40, 20)
+  prop('server', 43, 20)
+  interact({ id: 'secret-root', label: 'Serveur racine', x: 42, y: 23, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
 
-  // easter eggs : distributeur HTTP 418, habitant caché dans l'allée nord-est
-  interact({ id: 'teapot', label: 'Distributeur de boissons', x: 4, y: 24, look: { prop: 'vendGreen' }, action: { type: 'panel', panel: 'note', arg: 'teapot' } })
-  prop('vendOrange', 5, 24)
-  npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 40, y: 2, facing: 'down' })
-  prop('treeB', 41, 8)
-  prop('pot', 40, 10)
+  // easter eggs : distributeur HTTP 418, habitant caché dans la ruelle entre deux bâtiments
+  interact({ id: 'teapot', label: 'Distributeur de boissons', x: 4, y: 25, look: { prop: 'vendGreen' }, action: { type: 'panel', panel: 'note', arg: 'teapot' } })
+  prop('vendOrange', 5, 25)
+  npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 15, y: 1, facing: 'down' })
 
   // mobilier et éclairage
-  lamps([[4, 12], [55, 12], [4, 39], [55, 39]], 'streetlight')
-  lamps([[26, 17], [33, 17], [26, 27], [33, 27], [27, 12], [32, 12], [27, 33], [32, 33]])
-  trees([[4, 17], [21, 13], [38, 13], [4, 30], [21, 38], [38, 38], [21, 30], [38, 30]])
-  prop('bench', 23, 22)
-  prop('bench', 36, 22)
-  prop('bench', 9, 25)
-  prop('bench', 47, 26)
-  prop('pot', 19, 13)
-  prop('pot', 40, 13)
-  prop('bin', 24, 39)
-  prop('bin', 35, 39)
-  prop('hydrant', 42, 39)
+  lamps([[3, 8], [44, 8], [3, 26], [44, 26]], 'streetlight')
+  lamps([[18, 10], [29, 10], [18, 20], [29, 20]])
+  trees([[15, 9], [32, 9], [3, 15], [44, 15], [15, 25], [37, 25]])
+  prop('bench', 9, 23)
+  prop('bench', 36, 21)
+  prop('pot', 21, 9)
+  prop('pot', 26, 9)
+  prop('bin', 21, 26)
+  prop('hydrant', 34, 26)
 
-  /* ===================== INTÉRIEUR DE LA MAISON (x 70-105) ===================== */
-  const H = AREAS.house
-  // mur du fond vu de l'intérieur, avec fenêtres éclairées
-  for (let row = 0; row < 2; row++)
-    for (let x = H.x; x < H.x + H.w; x++) walls[row][x] = t(x === H.x ? 1 : x === H.x + H.w - 1 ? 3 : 2, 9 + row)
-  m.solids.push({ x: H.x, y: 0, w: H.w, h: 2 })
-  // murs latéraux, cloisons entre les ailes, mur du bas percé de la porte
-  wallTop({ x: H.x, y: 2, w: 1, h: H.h - 2 })
-  wallTop({ x: H.x + H.w - 1, y: 2, w: 1, h: H.h - 2 })
-  wallTop({ x: H.x + 12, y: 2, w: 1, h: 9 })
-  wallTop({ x: H.x + 24, y: 2, w: 1, h: 9 })
-  wallTop({ x: H.x, y: H.h - 1, w: 17, h: 1 })
-  wallTop({ x: H.x + 19, y: H.h - 1, w: H.w - 19, h: 1 })
-  // tout ce qui entoure l'intérieur est infranchissable
-  m.solids.push({ x: MAP_W, y: 0, w: H.x - MAP_W, h: MAP_H }, { x: H.x, y: H.h, w: H.w, h: MAP_H - H.h })
+  /* ===================== INTÉRIEURS ===================== */
+  /** Pièce vue de dessus : mur du fond en façade, murs latéraux et mur du bas percé d'une porte. */
+  const room = (a: Rect, title: string, color: number) => {
+    for (let row = 0; row < 2; row++)
+      for (let x = a.x; x < a.x + a.w; x++) walls[a.y + row][x] = t(x === a.x ? 1 : x === a.x + a.w - 1 ? 3 : 2, 9 + row)
+    m.solids.push({ x: a.x, y: a.y, w: a.w, h: 2 })
+    const gap = gapOf(a)
+    wallTop({ x: a.x, y: a.y + 2, w: 1, h: a.h - 2 })
+    wallTop({ x: a.x + a.w - 1, y: a.y + 2, w: 1, h: a.h - 2 })
+    wallTop({ x: a.x, y: gap.y, w: gap.x - a.x, h: 1 })
+    wallTop({ x: gap.x + 2, y: gap.y, w: a.x + a.w - gap.x - 2, h: 1 })
+    m.solids.push({ x: a.x, y: a.y + a.h, w: a.w, h: 1 })
+    fill({ x: gap.x, y: gap.y, w: 2, h: 1 }, G.cobble)
+    for (let x = a.x + 3; x < a.x + a.w - 2; x += 5) m.windows.push({ x, y: a.y, tile: WINDOWS.brick })
+    if (title) m.labels.push({ text: title, x: a.x + a.w / 2, y: a.y + 0.9, color })
+    const door = DOORS_IN.find((d) => d.gap.x === gap.x && d.gap.y === gap.y)!
+    interact({ id: `exit-${door.id}`, label: 'Sortir : retour sur la place', x: gap.x, y: gap.y, look: { none: true, w: 2 }, action: { type: 'door', door: door.id, dir: 'out' } })
+  }
 
-  const floors = [G.sand, G.plaza, G.side]
-  wings.forEach((w, i) => {
-    const left = H.x + 1 + i * 12
-    const width = i === 2 ? 10 : 11
-    fill({ x: left, y: 2, w: width, h: 10 }, floors[i])
-    m.labels.push({ text: w.title.toUpperCase(), x: left + width / 2, y: 0.9, color: w.color })
-    m.lights.push({ x: left + width / 2, y: 7, color: w.color, radius: 120, intensity: 0.9 })
-    interact({
-      id: `wing-board-${w.id}`,
-      label: `Aile : ${w.title}`,
-      x: left + Math.floor(width / 2),
-      y: 4,
-      look: { holo: 'board', w: 3, h: 2, color: w.color, title: w.short },
-      action: { type: 'panel', panel: 'projects', arg: `wing:${w.id}` },
-    })
-    projects
-      .filter((p) => p.wing === w.id)
-      .slice(0, 6)
-      .forEach((p, k) =>
-        interact({
-          id: `project-${p.id}`,
-          label: `Projet : ${p.title}`,
-          x: left + 2 + (k % 3) * 3,
-          y: 8 + Math.floor(k / 3) * 3,
-          look: { prop: 'kiosk' },
-          action: { type: 'panel', panel: 'projects', arg: p.id },
-        }),
-      )
-  })
-  // hall et sortie
-  fill({ x: H.x + 1, y: 12, w: H.w - 2, h: 7 }, G.cobble)
-  fill({ x: H.x + 17, y: H.h - 1, w: 2, h: 1 }, G.cobble)
-  m.lights.push({ x: H.x + 18, y: 15, color: 0xffd7a0, radius: 140, intensity: 0.9 })
-  for (const x of [H.x + 3, H.x + 9, H.x + 15, H.x + 21, H.x + 27, H.x + 33]) m.windows.push({ x, y: 0, tile: WINDOWS.brick })
-  interact({ id: 'house-exit', label: 'Sortir : retour sur la place', x: HOUSE_EXIT.x, y: HOUSE_EXIT.y, look: { none: true, w: HOUSE_EXIT.w }, action: { type: 'door', to: 'city' } })
-  // mobilier : étagères (universitaire), serveurs (data), caisses (autres)
-  prop('drawers', H.x + 1, 2)
-  prop('drawers', H.x + 11, 2)
-  prop('server', H.x + 13, 2)
-  prop('server', H.x + 23, 2)
-  prop('crate', H.x + 25, 2)
-  prop('boxes', H.x + 34, 2)
-  prop('pot', H.x + 1, 13)
-  prop('pot', H.x + 34, 13)
-  prop('bench', H.x + 6, 16)
-  prop('bench', H.x + 29, 16)
-  npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: H.x + 24, y: 15, facing: 'down', wander: 2 })
+  // bâtiment central : une grande salle, projets universitaires à gauche, projets data à droite
+  const C = AREAS.central
+  room(C, '', 0)
+  fill({ x: C.x + 1, y: C.y + 2, w: 14, h: 10 }, G.sand)
+  fill({ x: C.x + 15, y: C.y + 2, w: 14, h: 10 }, G.plaza)
+  fill({ x: C.x + 1, y: C.y + 12, w: C.w - 2, h: 2 }, G.cobble)
+  for (const [id, x0] of [['universitaire', C.x + 1], ['domaine', C.x + 15]] as const) {
+    const w = wing(id)
+    m.labels.push({ text: w.title.toUpperCase(), x: x0 + 7, y: C.y + 0.9, color: w.color })
+    m.lights.push({ x: x0 + 7, y: C.y + 7, color: w.color, radius: 130, intensity: 0.9 })
+    interact({ id: `board-${id}`, label: w.title, x: x0 + 7, y: C.y + 4, look: { holo: 'board', w: 3, h: 2, color: w.color, title: w.short }, action: { type: 'panel', panel: 'projects', arg: `wing:${id}` } })
+    kiosks(id, x0 + 2, C.y + 8, 4, 3)
+  }
+  m.lights.push({ x: C.x + 15, y: C.y + 13, color: 0xffd7a0, radius: 120, intensity: 0.8 })
+  prop('drawers', C.x + 1, C.y + 2)
+  prop('drawers', C.x + 2, C.y + 2)
+  prop('server', C.x + 27, C.y + 2)
+  prop('server', C.x + 28, C.y + 2)
+  prop('pot', C.x + 14, C.y + 2)
+  prop('pot', C.x + 15, C.y + 2)
+  npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: C.x + 20, y: C.y + 12, facing: 'down', wander: 1 })
+
+  // bâtiment de gauche : jeux vidéo et création
+  const J = AREAS.jeux
+  const wj = wing('jeux')
+  room(J, wj.title.toUpperCase(), wj.color)
+  fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.concrete)
+  m.lights.push({ x: J.x + 9, y: J.y + 6, color: wj.color, radius: 130, intensity: 0.9 })
+  interact({ id: 'board-jeux', label: wj.title, x: J.x + 9, y: J.y + 4, look: { holo: 'board', w: 3, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
+  kiosks('jeux', J.x + 3, J.y + 7, 4, 4)
+  prop('vendGreen', J.x + 1, J.y + 3)
+  prop('vendOrange', J.x + 2, J.y + 3)
+  prop('terminal', J.x + 16, J.y + 3)
+  prop('atm', J.x + 15, J.y + 3)
+
+  // bâtiment de droite : projets associatifs
+  const A = AREAS.asso
+  const wa = wing('associatif')
+  room(A, wa.title.toUpperCase(), wa.color)
+  fill({ x: A.x + 1, y: A.y + 2, w: A.w - 2, h: A.h - 3 }, G.sand)
+  m.lights.push({ x: A.x + 9, y: A.y + 6, color: wa.color, radius: 130, intensity: 0.9 })
+  interact({ id: 'board-asso', label: wa.title, x: A.x + 9, y: A.y + 4, look: { holo: 'board', w: 3, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
+  kiosks('associatif', A.x + 3, A.y + 7, 4, 4)
+  prop('crate', A.x + 1, A.y + 2)
+  prop('boxes', A.x + 2, A.y + 2)
+  prop('bench', A.x + 15, A.y + 9)
+  prop('pot', A.x + 16, A.y + 2)
 
   return m
 }
@@ -440,5 +456,4 @@ export function buildCity(): CityMap {
 export function zoneAt(x: number, y: number): Zone | null {
   return ZONES.find((z) => x >= z.rect.x && x < z.rect.x + z.rect.w && y >= z.rect.y && y < z.rect.y + z.rect.h) ?? null
 }
-export const areaOf = (tileX: number): Area => (tileX >= AREAS.house.x ? 'house' : 'city')
 

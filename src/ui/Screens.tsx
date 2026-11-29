@@ -49,9 +49,6 @@ export function MainMenu() {
           <button className="menu-item" onClick={() => actions.menuShortcut('controls')}>
             Commandes
           </button>
-          <button className="menu-item is-recruiter" onClick={() => actions.setRecruiter(true)}>
-            Mode recruteur : tout sur une page, sans jouer
-          </button>
         </nav>
         <p className="menu-foot">
           Graphismes : Kenney (CC0). Musique et sons générés par le navigateur. {started ? 'Progression sauvegardée sur cet appareil.' : ''}

@@ -7,13 +7,11 @@ import { Hud } from './Hud'
 import { Minimap } from './Minimap'
 import { Dialogue } from './Dialogue'
 import { Congrats, Intro, MainMenu, Toasts } from './Screens'
-import { RecruiterMode } from './RecruiterMode'
 import { TouchControls } from './TouchControls'
 import { About, Certifications, Journey, Resume, Skills } from './panels/Sections'
 import { Projects } from './panels/Projects'
 import { Contact } from './panels/Contact'
 import { Journal } from './panels/Journal'
-import { Terminal } from './panels/Terminal'
 import { Controls, MapPanel, Note, Secret } from './panels/Misc'
 
 
@@ -21,12 +19,11 @@ const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: s
   about: { title: 'Qui suis-je ?', path: 'place centrale / profil', accent: '#ffa24c' },
   skills: { title: 'Compétences', path: 'place centrale / compétences', accent: '#4fd1e8' },
   certifications: { title: 'Certifications', path: 'place centrale / certifications', accent: '#4fd1e8' },
-  projects: { title: 'Projets', path: 'maison des projets / archive', accent: '#9d7bff', wide: true },
+  projects: { title: 'Projets', path: 'bâtiments / projets', accent: '#9d7bff', wide: true },
   journey: { title: 'Parcours', path: 'place centrale / registre', accent: '#e8c170' },
   resume: { title: 'Curriculum vitae', path: 'place centrale / poste de travail', accent: '#ff4fa3', wide: true },
   contact: { title: 'Me contacter', path: 'place centrale / antenne', accent: '#46e0b0' },
   journal: { title: 'Journal de missions', path: 'système / journal' },
-  terminal: { title: 'Terminal', path: 'système / terminal public', wide: true },
   controls: { title: 'Commandes', path: 'système / commandes' },
   map: { title: 'Carte de Data City', path: 'système / carte', wide: true },
   secret: { title: 'Salle des serveurs', path: 'root / ???', accent: '#ff4fa3' },
@@ -51,8 +48,6 @@ function PanelContent({ p }: { p: PanelState }) {
       return <Contact arg={p.arg} />
     case 'journal':
       return <Journal />
-    case 'terminal':
-      return <Terminal />
     case 'controls':
       return <Controls />
     case 'map':
@@ -82,7 +77,6 @@ export function App() {
   const screen = useStore((s) => s.screen)
   const panel = useStore((s) => s.panel)
   const dialogue = useStore((s) => s.dialogue)
-  const recruiter = useStore((s) => s.recruiter)
   const congrats = useStore((s) => s.congrats)
   const sound = useStore((s) => s.sound)
   const [shown, closing] = usePresence(panel)
@@ -100,23 +94,20 @@ export function App() {
       if (e.key === 'Escape') {
         if (s.panel) actions.closePanel()
         else if (s.dialogue) actions.endDialogue()
-        else if (s.recruiter) actions.setRecruiter(false)
         else if (s.congrats) actions.closeCongrats()
         else if (s.screen === 'game') actions.openMenu()
         else if (s.screen === 'menu' && s.progress.introSeen) actions.continueGame()
         return
       }
-      if (typing || e.ctrlKey || e.metaKey || e.altKey || s.screen !== 'game' || s.recruiter || s.dialogue) return
+      if (typing || e.ctrlKey || e.metaKey || e.altKey || s.screen !== 'game' || s.dialogue) return
       const map: Record<string, () => void> = {
         j: () => actions.openPanel('journal'),
         m: () => actions.openPanel('map'),
-        t: () => actions.openPanel('terminal'),
-        r: () => actions.setRecruiter(true),
       }
       // une touche choisie pour se déplacer n'ouvre pas de raccourci
       const movement = (['up', 'down', 'left', 'right', 'run', 'interact'] as const).some((a) => codesFor(s.bindings, a).includes(e.keyCode))
       const fn = movement ? undefined : map[e.key.toLowerCase()]
-      if (fn && !(s.panel && e.key.toLowerCase() === 't')) {
+      if (fn) {
         e.preventDefault()
         fn()
       }
@@ -129,15 +120,12 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href="#" onClick={(e) => (e.preventDefault(), actions.setRecruiter(true))}>
-        Passer le jeu : version classique du portfolio
-      </a>
       <PhaserGame />
       <p className="sr-only">
-        Data City est un portfolio jouable : une ville en pixel art à explorer. Toutes les informations sont aussi disponibles sans jouer, via le Recruiter Mode.
+        Data City est un portfolio jouable : une ville en pixel art à explorer. Les boutons du haut de l’écran ouvrent directement chaque section (projets, compétences, CV, contact) sans avoir à se déplacer.
       </p>
 
-      {screen === 'game' && !recruiter && (
+      {screen === 'game' && (
         <>
           <Hud />
           <Minimap />
@@ -161,10 +149,9 @@ export function App() {
         </Window>
       )}
 
-      {screen === 'menu' && !recruiter && <MainMenu />}
-      {screen === 'intro' && !recruiter && <Intro />}
-      {congrats && !recruiter && <Congrats />}
-      {recruiter && <RecruiterMode />}
+      {screen === 'menu' && <MainMenu />}
+      {screen === 'intro' && <Intro />}
+      {congrats && <Congrats />}
       <Toasts />
     </>
   )

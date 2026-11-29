@@ -1,4 +1,4 @@
-import { Cpu, FileText, FolderKanban, Keyboard, Mail, ScrollText, SquareTerminal, Volume2, VolumeX } from 'lucide-react'
+import { Cpu, FileText, FolderKanban, Keyboard, Mail, ScrollText, Volume2, VolumeX } from 'lucide-react'
 import { ZONES } from '../game/cityLayout'
 import { missions } from '../data/progression'
 import { profile } from '../data/profile'
@@ -81,9 +81,6 @@ export function Hud() {
         <span className="hud-sep" aria-hidden="true" />
         <HudButton panel="journal" label="Journal" shortcut="J">
           <ScrollText size={17} />
-        </HudButton>
-        <HudButton panel="terminal" label="Terminal" shortcut="T">
-          <SquareTerminal size={17} />
         </HudButton>
         <button
           className="hud-btn"

@@ -112,8 +112,8 @@ export function Projects({ arg }: { arg?: string }) {
   )
   return (
     <div>
-      <div className="chips" role="group" aria-label="Filtrer par aile de la maison des projets">
-        {[{ id: 'toutes', title: 'Toutes les ailes' }, ...wings].map((w) => (
+      <div className="chips" role="group" aria-label="Filtrer par bâtiment">
+        {[{ id: 'toutes', title: 'Tous les lieux' }, ...wings].map((w) => (
           <button key={w.id} className="chip" aria-pressed={wing === w.id} onClick={() => setWing(w.id)}>
             {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : projects.filter((x) => x.wing === w.id).length}</span>
           </button>

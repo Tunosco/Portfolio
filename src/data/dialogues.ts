@@ -30,8 +30,8 @@ export const dialogues: Record<string, Dialogue> = {
     row: 6,
     lines: [
       'Nouveau en ville ? ZQSD, WASD ou les flèches pour marcher, Maj pour courir, E ou Espace pour interagir. Les touches se changent dans le panneau Commandes, en haut à droite.',
-      'Les projets sont dans la maison, en haut de la place : entre par la porte. Compétences et certifications à gauche, parcours et CV en bas à gauche, contact à droite.',
-      'Pressé ? Échap ouvre le menu, et le Recruiter Mode réunit tout sur une seule page (touche R).',
+      'Les projets sont dans les trois bâtiments du haut : on entre par la porte. Au centre, universitaires et data ; à gauche, les jeux vidéo ; à droite, l’associatif. Compétences, parcours et CV à gauche de la place, contact à droite.',
+      'Pressé ? Les boutons en haut de l’écran ouvrent directement les projets, les compétences, le CV et le contact.',
     ],
     action: { label: 'Ouvrir la carte de la ville', panel: 'map' },
   },
@@ -49,9 +49,9 @@ export const dialogues: Record<string, Dialogue> = {
     name: 'Sam, collègue développeur',
     row: 3,
     lines: [
-      'Bienvenue dans la maison des projets. Trois ailes : projets universitaires à gauche, projets data au centre, autres projets à droite.',
+      'Bienvenue dans la grande salle : projets universitaires à gauche, projets data à droite.',
       'Son pipeline récupère les données de 15 villes françaises toutes les 15 minutes via l’API Open-Meteo, puis Power BI les restitue.',
-      'Chaque borne présente un projet, et le panneau au fond de chaque aile ouvre la liste complète. Ici, au centre, la plateforme météo sur Microsoft Fabric.',
+      'Chaque borne présente un projet, et les panneaux du fond ouvrent la liste complète. Côté data, la plateforme météo sur Microsoft Fabric.',
     ],
     action: { label: 'Voir les projets', panel: 'projects' },
   },
@@ -61,7 +61,7 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Gabriel a le statut d’étudiant-entrepreneur au sein de Pépite Méditerranée.',
       'Il y développe BridgeEvent, une plateforme qui met en relation des clients et des prestataires événementiels : bridgeevent.fr.',
-      'Pour lui écrire, l’antenne de contact est juste au-dessus de moi : e-mail, LinkedIn et GitHub.',
+      'Pour lui écrire, l’antenne de contact est juste au-dessus de moi : e-mail, LinkedIn et GitHub. Sa borne BridgeEvent est au milieu de la place.',
     ],
     action: { label: 'Ouvrir les contacts', panel: 'contact' },
   },
@@ -71,7 +71,7 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Je cherche des profils data pour un stage d’avril à juin 2027. Ça tombe bien, c’est la période que vise Gabriel.',
       'Son CV est sur le poste de travail, juste à côté. On peut l’afficher, le télécharger ou l’ouvrir dans un nouvel onglet.',
-      'Astuce : le Recruiter Mode (touche R, ou depuis le menu avec Échap) donne tout le portfolio sur une seule page.',
+      'Astuce : le bouton CV, en haut de l’écran, l’ouvre depuis n’importe où dans la ville.',
     ],
     action: { label: 'Consulter le CV', panel: 'resume' },
   },
@@ -89,9 +89,9 @@ export const dialogues: Record<string, Dialogue> = {
     name: 'Byte, habitant discret',
     row: 8,
     lines: [
-      'Tiens, quelqu’un m’a trouvé. Peu de visiteurs se glissent dans cette ruelle.',
+      'Tiens, quelqu’un m’a trouvé. Peu de visiteurs se glissent dans cette ruelle entre deux bâtiments.',
       'Une anecdote : la musique que tu entends quand le son est activé n’existe dans aucun fichier. Ton navigateur la synthétise en direct.',
-      'Un autre secret : la salle des serveurs, en bas à droite de la place, a une brèche côté route. Longe la route de droite.',
+      'Un autre secret : dans la salle des serveurs, en bas à droite de la place, le serveur racine a des choses à raconter.',
     ],
     secret: 'hidden-npc',
   },
