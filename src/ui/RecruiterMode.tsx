@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { fullName, journey, profile, skills } from '../data/profile'
-import { projects } from '../data/projects'
+import { projects, wings } from '../data/projects'
 import { actions } from '../state/store'
 import { ContactForm, ContactLinks } from './panels/Contact'
 import { ProjectDetail } from './panels/Projects'
@@ -80,9 +80,18 @@ export function RecruiterMode() {
 
         <section id="rec-projets" className="rec-section">
           <h2>Projets</h2>
-          {projects.map((p) => (
-            <ProjectDetail key={p.id} p={p} />
-          ))}
+          {wings.map((w) => {
+            const list = projects.filter((p) => p.wing === w.id)
+            if (!list.length) return null
+            return (
+              <div key={w.id} className="rec-wing">
+                <h3 className="rec-wing-title">{w.title}</h3>
+                {list.map((p) => (
+                  <ProjectDetail key={p.id} p={p} />
+                ))}
+              </div>
+            )
+          })}
         </section>
 
         <section id="rec-formation" className="rec-section">
@@ -105,6 +114,10 @@ export function RecruiterMode() {
           <ContactLinks />
           <ContactForm />
         </section>
+        <footer className="rec-credits muted small">
+          Graphismes : Kenney (Roguelike Modern City, Roguelike Characters), CC0. Polices Pixelify Sans et Inter. Moteur Phaser 3, interface
+          React. Musique et sons générés par le navigateur.
+        </footer>
       </main>
     </div>
   )

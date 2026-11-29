@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
-import { projectCategories, projects, type Project } from '../../data/projects'
+import { projectCategories, projects, wings, type Project } from '../../data/projects'
 import { actions, useStore } from '../../state/store'
 import { asset } from './Sections'
 
@@ -96,6 +96,8 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
 export function Projects({ arg }: { arg?: string }) {
   const [selected, setSelected] = useState<string | null>(arg && projects.some((p) => p.id === arg) ? arg : null)
   const [filter, setFilter] = useState<string>('Toutes')
+  const [wing, setWing] = useState<string>(arg?.startsWith('wing:') ? arg.slice(5) : 'toutes')
+  const wingInfo = wings.find((w) => w.id === wing)
   const seen = useStore((s) => s.progress.projects)
 
   useEffect(() => {
@@ -105,9 +107,19 @@ export function Projects({ arg }: { arg?: string }) {
   const p = projects.find((x) => x.id === selected)
   if (p) return <ProjectDetail p={p} onBack={() => setSelected(null)} />
 
-  const list = projects.filter((x) => filter === 'Toutes' || x.categories.includes(filter as Project['categories'][number]))
+  const list = projects.filter(
+    (x) => (wing === 'toutes' || x.wing === wing) && (filter === 'Toutes' || x.categories.includes(filter as Project['categories'][number])),
+  )
   return (
     <div>
+      <div className="chips" role="group" aria-label="Filtrer par aile de la maison des projets">
+        {[{ id: 'toutes', title: 'Toutes les ailes' }, ...wings].map((w) => (
+          <button key={w.id} className="chip" aria-pressed={wing === w.id} onClick={() => setWing(w.id)}>
+            {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : projects.filter((x) => x.wing === w.id).length}</span>
+          </button>
+        ))}
+      </div>
+      {wingInfo && <p className="muted">{wingInfo.desc}</p>}
       <div className="chips" role="group" aria-label="Filtrer par catégorie">
         {['Toutes', ...projectCategories].map((c) => {
           const n = c === 'Toutes' ? projects.length : projects.filter((x) => x.categories.includes(c as Project['categories'][number])).length
@@ -119,6 +131,7 @@ export function Projects({ arg }: { arg?: string }) {
         })}
       </div>
       <ul className="project-list">
+        {list.length === 0 && <li className="muted">Aucun projet dans cette sélection pour le moment.</li>}
         {list.map((x) => (
           <li key={x.id}>
             <button className="project-row" onClick={() => setSelected(x.id)}>

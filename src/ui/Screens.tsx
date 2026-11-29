@@ -82,8 +82,9 @@ export function Intro() {
             <kbd>E</kbd> ou <kbd>Espace</kbd> interagir, ou clic sur un objet
           </li>
           <li>
-            <kbd>J</kbd> journal de missions, <kbd>M</kbd> carte
+            <kbd>J</kbd> journal de missions, <kbd>M</kbd> carte, <kbd>Échap</kbd> menu
           </li>
+          <li>Les touches se changent dans le panneau Commandes, en haut à droite.</li>
         </ul>
         <button ref={btn} className="btn btn-large" onClick={() => actions.startExploring()}>
           Commencer l’exploration

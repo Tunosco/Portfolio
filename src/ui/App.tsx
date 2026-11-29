@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PhaserGame } from '../game/PhaserGame'
-import { DISTRICTS } from '../game/cityLayout'
 import { setAudioEnabled } from '../audio/sound'
-import { actions, getState, useStore, type PanelState } from '../state/store'
+import { actions, codesFor, getState, useStore, type PanelState } from '../state/store'
 import { Window } from './Window'
 import { Hud } from './Hud'
 import { Minimap } from './Minimap'
@@ -17,23 +16,21 @@ import { Journal } from './panels/Journal'
 import { Terminal } from './panels/Terminal'
 import { Controls, MapPanel, Note, Secret } from './panels/Misc'
 
-const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
-const color = (id: string) => hex(DISTRICTS.find((d) => d.id === id)!.color)
 
 const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: string; wide?: boolean }> = {
-  about: { title: 'Qui suis-je ?', path: 'central-district / profil', accent: color('central') },
-  skills: { title: 'Compétences', path: 'data-lab / compétences', accent: color('datalab') },
-  certifications: { title: 'Certifications', path: 'data-lab / certifications', accent: color('datalab') },
-  projects: { title: 'Projets', path: 'project-district / archive', accent: color('projects'), wide: true },
-  journey: { title: 'Parcours', path: 'knowledge-district / registre', accent: color('knowledge') },
-  resume: { title: 'Curriculum vitae', path: 'headquarters / bureau', accent: color('hq'), wide: true },
-  contact: { title: 'Me contacter', path: 'communication-center / canal ouvert', accent: color('comms') },
+  about: { title: 'Qui suis-je ?', path: 'place centrale / profil', accent: '#ffa24c' },
+  skills: { title: 'Compétences', path: 'place centrale / compétences', accent: '#4fd1e8' },
+  certifications: { title: 'Certifications', path: 'place centrale / certifications', accent: '#4fd1e8' },
+  projects: { title: 'Projets', path: 'maison des projets / archive', accent: '#9d7bff', wide: true },
+  journey: { title: 'Parcours', path: 'place centrale / registre', accent: '#e8c170' },
+  resume: { title: 'Curriculum vitae', path: 'place centrale / poste de travail', accent: '#ff4fa3', wide: true },
+  contact: { title: 'Me contacter', path: 'place centrale / antenne', accent: '#46e0b0' },
   journal: { title: 'Journal de missions', path: 'système / journal' },
   terminal: { title: 'Terminal', path: 'système / terminal public', wide: true },
-  controls: { title: 'Commandes', path: 'central-district / terminal' },
-  map: { title: 'Carte de Data City', path: 'central-district / carte', wide: true },
+  controls: { title: 'Commandes', path: 'système / commandes' },
+  map: { title: 'Carte de Data City', path: 'système / carte', wide: true },
   secret: { title: 'Salle des serveurs', path: 'root / ???', accent: '#ff4fa3' },
-  note: { title: 'Distributeur', path: 'neon-park / distributeur' },
+  note: { title: 'Distributeur', path: 'place centrale / distributeur' },
 }
 
 function PanelContent({ p }: { p: PanelState }) {
@@ -116,7 +113,9 @@ export function App() {
         t: () => actions.openPanel('terminal'),
         r: () => actions.setRecruiter(true),
       }
-      const fn = map[e.key.toLowerCase()]
+      // une touche choisie pour se déplacer n'ouvre pas de raccourci
+      const movement = (['up', 'down', 'left', 'right', 'run', 'interact'] as const).some((a) => codesFor(s.bindings, a).includes(e.keyCode))
+      const fn = movement ? undefined : map[e.key.toLowerCase()]
       if (fn && !(s.panel && e.key.toLowerCase() === 't')) {
         e.preventDefault()
         fn()

@@ -1,7 +1,7 @@
 import { projects } from './projects'
 
-/** Quartiers principaux : leurs id sont ceux de DISTRICTS dans src/game/cityLayout.ts. */
-export const MAIN_DISTRICTS = ['central', 'datalab', 'projects', 'knowledge', 'hq', 'comms'] as const
+/** Les trois ailes de la maison des projets (id de zones de src/game/cityLayout.ts). */
+const WING_ZONES = ['wing-universitaire', 'wing-domaine', 'wing-autres']
 
 export type Progress = {
   zones: string[]
@@ -14,12 +14,12 @@ export type Progress = {
 
 /** Une mission se valide quand la section correspondante est réellement ouverte. */
 export const missions = [
-  { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, au centre du Central District.' },
-  { section: 'skills', title: 'Explorer le Data Lab', hint: 'Au nord-ouest : ordinateurs, tableau de bord, bibliothèque.' },
-  { section: 'projects', title: 'Consulter les projets', hint: 'Les bornes du Project District, au nord-est.' },
-  { section: 'journey', title: 'Découvrir le parcours', hint: 'La bibliothèque du Knowledge District, à l’ouest.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Le bureau du Headquarters, au sud.' },
-  { section: 'contact', title: 'Trouver le centre de communication', hint: 'À l’est, près de l’antenne.' },
+  { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, au centre de la place.' },
+  { section: 'skills', title: 'Explorer les compétences', hint: 'Le terminal des compétences, à gauche de la place.' },
+  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans la maison des projets, en haut de la place.' },
+  { section: 'journey', title: 'Découvrir le parcours', hint: 'Le registre du parcours, en bas à gauche.' },
+  { section: 'resume', title: 'Accéder au CV', hint: 'Le poste de travail, à côté du registre.' },
+  { section: 'contact', title: 'Trouver l’antenne de contact', hint: 'À droite de la place.' },
 ] as const
 
 export type Achievement = {
@@ -34,7 +34,12 @@ const has = (list: string[], v: string) => list.includes(v)
 
 export const achievements: Achievement[] = [
   { id: 'first-contact', title: 'First Contact', desc: 'Découvrir la présentation.', test: (p) => has(p.sections, 'about') },
-  { id: 'data-explorer', title: 'Data Explorer', desc: 'Visiter le Data Lab.', test: (p) => has(p.zones, 'datalab') },
+  {
+    id: 'data-explorer',
+    title: 'Data Explorer',
+    desc: 'Consulter les compétences et les certifications.',
+    test: (p) => has(p.sections, 'skills') && has(p.sections, 'certifications'),
+  },
   {
     id: 'project-hunter',
     title: 'Project Hunter',
@@ -47,10 +52,10 @@ export const achievements: Achievement[] = [
   {
     id: 'city-explorer',
     title: 'City Explorer',
-    desc: 'Entrer dans les six quartiers.',
-    test: (p) => MAIN_DISTRICTS.every((d) => has(p.zones, d)),
+    desc: 'Visiter les trois ailes de la maison des projets.',
+    test: (p) => WING_ZONES.every((z) => has(p.zones, z)),
   },
-  { id: 'root-access', title: 'Root Access', desc: 'Trouver la salle des serveurs cachée.', secret: true, test: (p) => has(p.secrets, 'room') },
+  { id: 'root-access', title: 'Root Access', desc: 'Trouver le serveur racine.', secret: true, test: (p) => has(p.secrets, 'room') },
   { id: 'sudo', title: 'Superutilisateur', desc: 'Trouver la commande cachée du terminal.', secret: true, test: (p) => has(p.secrets, 'terminal') },
   { id: 'night-owl', title: 'Oiseau de nuit', desc: 'Parler à l’habitant que personne ne voit.', secret: true, test: (p) => has(p.secrets, 'hidden-npc') },
 ]

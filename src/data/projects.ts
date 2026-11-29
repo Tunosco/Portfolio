@@ -1,6 +1,7 @@
 /**
- * Projets du Project District.
- * Ajouter un objet dans `projects` suffit : une borne apparaît dans la ville,
+ * Projets de la maison des projets.
+ * Ajouter un objet dans `projects` suffit : une borne apparaît dans l'aile choisie (`wing`)
+ * de la maison des projets (6 bornes max par aile),
  * une fiche dans le panneau Projets, le terminal et le mode recruteur.
  *
  * Règle : ne rien inventer. Un champ inconnu reste `null` (ou []) et n'est pas affiché.
@@ -16,9 +17,18 @@ export const projectCategories = [
 ] as const
 export type ProjectCategory = (typeof projectCategories)[number]
 
+/** Les trois ailes de la maison des projets. Chaque projet appartient à une aile. */
+export const wings = [
+  { id: 'universitaire', title: 'Projets universitaires', short: 'UNIV', color: 0xe8c170, desc: 'Projets réalisés dans le cadre du BUT Science des Données.' },
+  { id: 'domaine', title: 'Projets data', short: 'DATA', color: 0x4fd1e8, desc: 'Projets liés à mon domaine : data engineering, BI, analyse de données.' },
+  { id: 'autres', title: 'Autres projets', short: 'AUTRES', color: 0x9d7bff, desc: 'Entrepreneuriat, développement web et projets personnels.' },
+] as const
+export type WingId = (typeof wings)[number]['id']
+
 export type Project = {
   id: string
   title: string
+  wing: WingId
   categories: ProjectCategory[]
   summary: string
   problem: string | null
@@ -35,6 +45,7 @@ export const projects: Project[] = [
   {
     id: 'bridgeevent',
     title: 'BridgeEvent',
+    wing: 'autres',
     categories: ['Développement Web', 'Projets personnels'],
     summary:
       'Plateforme de mise en relation entre clients et prestataires événementiels, développée dans le cadre de Pépite Méditerranée.',
@@ -53,6 +64,7 @@ export const projects: Project[] = [
   {
     id: 'meteo-fabric',
     title: 'Plateforme météo en temps réel',
+    wing: 'domaine',
     categories: ['Data Engineering', 'Business Intelligence'],
     summary:
       'Pipeline automatisé sur Microsoft Fabric qui récupère les données météorologiques de 15 villes françaises toutes les 15 minutes via Open-Meteo, avec des tableaux de bord Power BI.',
@@ -72,6 +84,7 @@ export const projects: Project[] = [
   {
     id: 'but-sd',
     title: 'Projets Data Science universitaires',
+    wing: 'universitaire',
     categories: ['Data Science'],
     summary:
       'Projets du BUT Science des Données : analyse statistique, régression sur données réelles et modélisation.',

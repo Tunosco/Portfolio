@@ -1,43 +1,40 @@
-import { buildCity, DISTRICTS, G, MAP_H, MAP_W } from '../game/cityLayout'
+import { AREAS, buildCity, G, ZONES, type Area } from '../game/cityLayout'
 
 const css = (c: number, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`
 let city: ReturnType<typeof buildCity> | null = null
 const ROAD = new Set([G.asphalt, G.dashH, G.dashV, G.zebraH, G.zebraV])
 const GREEN = new Set([G.grass, G.grass2])
 
-/** Dessine le plan simplifié de la ville (1 tuile = `s` px). */
-export function drawCityMap(ctx: CanvasRenderingContext2D, s: number, visited: string[], current: string | null) {
+/** Dessine le plan simplifié d'un espace (ville ou maison), 1 tuile = `s` px. */
+export function drawAreaMap(ctx: CanvasRenderingContext2D, s: number, area: Area, visited: string[], current: string | null) {
   city ??= buildCity()
+  const R = AREAS[area]
+  const inside = (x: number, y: number) => x >= R.x && x < R.x + R.w && y >= R.y && y < R.y + R.h
   ctx.fillStyle = '#0b1120'
-  ctx.fillRect(0, 0, MAP_W * s, MAP_H * s)
-  for (let y = 0; y < MAP_H; y++)
-    for (let x = 0; x < MAP_W; x++) {
+  ctx.fillRect(0, 0, R.w * s, R.h * s)
+  for (let y = R.y; y < R.y + R.h; y++)
+    for (let x = R.x; x < R.x + R.w; x++) {
       const t = city.ground[y][x]
+      if (t < 0) continue
       ctx.fillStyle = ROAD.has(t) ? '#161d2c' : GREEN.has(t) ? '#1d3a2c' : '#26304a'
-      ctx.fillRect(x * s, y * s, s, s)
+      ctx.fillRect((x - R.x) * s, (y - R.y) * s, s, s)
     }
-  for (const d of DISTRICTS) {
-    const seen = visited.includes(d.id)
-    const r = d.rect
-    ctx.fillStyle = css(d.color, seen ? 0.16 : 0.04)
-    ctx.fillRect(r.x * s, r.y * s, r.w * s, r.h * s)
-    if (d.main || seen) {
-      ctx.strokeStyle = css(d.color, d.id === current ? 1 : seen ? 0.7 : 0.3)
-      ctx.lineWidth = d.id === current ? 2 : 1
-      ctx.strokeRect(r.x * s + 1, r.y * s + 1, r.w * s - 2, r.h * s - 2)
+  for (const z of ZONES) {
+    if (z.area !== area || z.id === 'plaza') continue
+    const seen = visited.includes(z.id)
+    ctx.fillStyle = css(z.color, seen ? 0.22 : 0.08)
+    ctx.fillRect((z.rect.x - R.x) * s, (z.rect.y - R.y) * s, z.rect.w * s, z.rect.h * s)
+    if (z.id === current) {
+      ctx.strokeStyle = css(z.color, 1)
+      ctx.strokeRect((z.rect.x - R.x) * s + 0.5, (z.rect.y - R.y) * s + 0.5, z.rect.w * s - 1, z.rect.h * s - 1)
     }
   }
-  for (const b of city.buildings) {
-    ctx.fillStyle = '#3a4560'
-    ctx.fillRect(b.x * s, b.y * s, b.w * s, b.h * s)
-  }
-  for (const w of city.solids) {
-    ctx.fillStyle = '#3a4560'
-    ctx.fillRect(w.x * s, w.y * s, w.w * s, w.h * s)
-  }
+  ctx.fillStyle = '#3a4560'
+  for (const b of city.buildings) ctx.fillRect((b.x - R.x) * s, (b.y - R.y) * s, b.w * s, b.h * s)
+  for (const w of [...city.solids, ...city.wallTops]) if (inside(w.x, w.y)) ctx.fillRect((w.x - R.x) * s, (w.y - R.y) * s, w.w * s, w.h * s)
+  ctx.fillStyle = '#4fd1e8'
   for (const it of city.interactables) {
-    if (it.id === 'secret-root') continue
-    ctx.fillStyle = '#4fd1e8'
-    ctx.fillRect((it.x + 0.5) * s - 1, (it.y + 0.5) * s - 1, Math.max(2, s / 2), Math.max(2, s / 2))
+    if (it.id === 'secret-root' || !inside(it.x, it.y)) continue
+    ctx.fillRect((it.x - R.x + 0.5) * s - 1, (it.y - R.y + 0.5) * s - 1, Math.max(2, s / 2), Math.max(2, s / 2))
   }
 }

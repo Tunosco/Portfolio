@@ -22,6 +22,56 @@ export type PanelId =
   | 'note'
 
 export type PanelState = { id: PanelId; arg?: string }
+
+/* ---------- touches configurables ---------- */
+export type KeyAction = 'up' | 'down' | 'left' | 'right' | 'run' | 'interact'
+/** `code` = keyCode du navigateur (ce que Phaser utilise), `label` = ce qu'on affiche. */
+export type KeyBinding = { code: number; label: string }
+export type Bindings = Record<KeyAction, KeyBinding[]>
+const k = (code: number, label: string): KeyBinding => ({ code, label })
+export const KEY_PRESETS: { id: string; label: string; bindings: Bindings }[] = [
+  {
+    id: 'both',
+    label: 'ZQSD et WASD (défaut)',
+    bindings: { up: [k(90, 'Z'), k(87, 'W')], down: [k(83, 'S')], left: [k(81, 'Q'), k(65, 'A')], right: [k(68, 'D')], run: [k(16, 'Maj')], interact: [k(69, 'E')] },
+  },
+  {
+    id: 'azerty',
+    label: 'ZQSD (AZERTY)',
+    bindings: { up: [k(90, 'Z')], down: [k(83, 'S')], left: [k(81, 'Q')], right: [k(68, 'D')], run: [k(16, 'Maj')], interact: [k(69, 'E')] },
+  },
+  {
+    id: 'qwerty',
+    label: 'WASD (QWERTY)',
+    bindings: { up: [k(87, 'W')], down: [k(83, 'S')], left: [k(65, 'A')], right: [k(68, 'D')], run: [k(16, 'Shift')], interact: [k(69, 'E')] },
+  },
+]
+/** Toujours actives en plus des touches choisies. */
+export const FIXED_KEYS: Partial<Record<KeyAction, KeyBinding[]>> = {
+  up: [k(38, '↑')],
+  down: [k(40, '↓')],
+  left: [k(37, '←')],
+  right: [k(39, '→')],
+  interact: [k(32, 'Espace')],
+}
+export const codesFor = (b: Bindings, a: KeyAction) => [...b[a], ...(FIXED_KEYS[a] ?? [])].map((x) => x.code)
+const KEYS_KEY = 'datacity.keys.v1'
+function loadBindings(): Bindings {
+  try {
+    const raw = localStorage.getItem(KEYS_KEY)
+    if (raw) return { ...KEY_PRESETS[0].bindings, ...JSON.parse(raw) }
+  } catch {
+    /* ignoré */
+  }
+  return KEY_PRESETS[0].bindings
+}
+function saveBindings(b: Bindings) {
+  try {
+    localStorage.setItem(KEYS_KEY, JSON.stringify(b))
+  } catch {
+    /* ignoré */
+  }
+}
 export type Toast = { id: number; title: string; text: string }
 
 export type State = {
@@ -31,6 +81,8 @@ export type State = {
   recruiter: boolean
   sound: boolean
   zone: string | null
+  area: 'city' | 'house'
+  bindings: Bindings
   toasts: Toast[]
   congrats: boolean
   progress: Progress
@@ -56,6 +108,8 @@ let state: State = {
   recruiter: false,
   sound: false, // coupé par défaut, activé seulement par une action du visiteur
   zone: null,
+  area: 'city',
+  bindings: loadBindings(),
   toasts: [],
   congrats: false,
   progress: loadProgress(),
@@ -82,7 +136,7 @@ export function useStore<T>(selector: (s: State) => T): T {
 }
 
 /* ---------- événements vers le jeu ---------- */
-type GameEvent = { type: 'teleport'; district: string } | { type: 'reset' }
+type GameEvent = { type: 'teleport'; place: string } | { type: 'reset' }
 const gameListeners = new Set<(e: GameEvent) => void>()
 export const gameBus = {
   on(fn: (e: GameEvent) => void) {
@@ -99,7 +153,7 @@ export const gameBus = {
 /** Entrées des commandes tactiles, lues à chaque frame par la scène. */
 export const virtualPad = { x: 0, y: 0, run: false, action: false }
 /** Position du joueur en tuiles, lue par la mini-carte. */
-export const playerPos = { x: 0, y: 0 }
+export const playerPos = { x: 0, y: 0 } // en tuiles, coordonnées du monde
 
 /* ---------- progression ---------- */
 let toastId = 0
@@ -138,7 +192,7 @@ function addTo(key: 'zones' | 'sections' | 'projects' | 'secrets', value: string
   }
 }
 
-const SECTION_PANELS: PanelId[] = ['about', 'skills', 'projects', 'journey', 'resume', 'contact']
+const SECTION_PANELS: PanelId[] = ['about', 'skills', 'projects', 'journey', 'resume', 'contact', 'certifications']
 
 export const actions = {
   openPanel(id: PanelId, arg?: string) {
@@ -167,6 +221,23 @@ export const actions = {
     if (id === state.zone) return
     set({ zone: id })
     if (id) addTo('zones', id)
+  },
+  setArea(area: State['area']) {
+    set({ area })
+  },
+  /** Attribue une touche à une action ; elle est retirée des autres actions pour éviter les conflits. */
+  bindKey(action: KeyAction, binding: KeyBinding) {
+    const next = Object.fromEntries(
+      Object.entries(state.bindings).map(([a, list]) => [a, a === action ? [binding] : list.filter((x) => x.code !== binding.code)]),
+    ) as Bindings
+    set({ bindings: next })
+    saveBindings(next)
+  },
+  applyPreset(id: string) {
+    const p = KEY_PRESETS.find((x) => x.id === id)
+    if (!p) return
+    set({ bindings: p.bindings })
+    saveBindings(p.bindings)
   },
   unlockSecret(id: string) {
     addTo('secrets', id)
@@ -208,9 +279,9 @@ export const actions = {
   closeCongrats() {
     set({ congrats: false })
   },
-  teleport(district: string) {
+  teleport(place: string) {
     set({ panel: null, screen: 'game', recruiter: false })
-    gameBus.emit({ type: 'teleport', district })
+    gameBus.emit({ type: 'teleport', place })
   },
 }
 

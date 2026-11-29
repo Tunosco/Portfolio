@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { DISTRICTS, MAP_H, MAP_W, TILE, type HoloKind } from './cityLayout'
+import { MAP_H, MAP_W, TILE, ZONES, type HoloKind } from './cityLayout'
 
 export const PIXEL_FONT = '"Pixelify Sans", monospace'
 
@@ -62,9 +62,13 @@ export function drawHolo(
     // plan de la ville en miniature
     const sx = (W - 6) / MAP_W
     const sy = (H - 6) / MAP_H
-    DISTRICTS.forEach((d) => {
-      content.fillStyle(d.color, d.main ? 0.45 : 0.2).fillRect(3 + d.rect.x * sx, top + 3 + d.rect.y * sy, d.rect.w * sx - 1, d.rect.h * sy - 1)
-    })
+    // routes, place, maison des projets, salle des serveurs
+    content.fillStyle(color, 0.25).fillRect(3, top + 3, W - 6, H - 6)
+    content.fillStyle(0x070b14, 0.8).fillRect(3 + 3 * sx, top + 3, (MAP_W - 6) * sx, (MAP_H - 3) * sy)
+    content.fillStyle(0x9d7bff, 0.6).fillRect(3 + 20 * sx, top + 3, 20 * sx, 10 * sy)
+    ZONES.filter((z) => z.id === 'servers').forEach((z) =>
+      content.fillStyle(z.color, 0.6).fillRect(3 + z.rect.x * sx, top + 3 + z.rect.y * sy, z.rect.w * sx, z.rect.h * sy),
+    )
   } else if (kind === 'board') {
     for (let i = 0; i < 3; i++) content.fillStyle(color, 0.55).fillRect(5, top + 12 + i * 4, W - 10 - (i % 2) * 6, 1)
   }

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { dialogues } from '../data/dialogues'
-import { actions, prefersReducedMotion } from '../state/store'
+import { actions, codesFor, getState, prefersReducedMotion, useStore } from '../state/store'
 import { sfx } from '../audio/sound'
 import { Portrait } from './Portrait'
 
 /** Boîte de dialogue avec écriture progressive. E, Espace, Entrée ou clic pour avancer. */
 export function Dialogue({ npcId }: { npcId: string }) {
   const d = dialogues[npcId]
+  const key = useStore((s) => s.bindings.interact[0]?.label ?? 'E')
   const [line, setLine] = useState(0)
   const [shown, setShown] = useState(0)
   const actionRef = useRef<HTMLButtonElement>(null)
@@ -51,7 +52,7 @@ export function Dialogue({ npcId }: { npcId: string }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!['e', 'E', ' ', 'Enter'].includes(e.key)) return
+      if (e.key !== 'Enter' && !codesFor(getState().bindings, 'interact').includes(e.keyCode)) return
       // sur la dernière réplique, Entrée/Espace activent le bouton qui a le focus
       if (!typing && last && (e.key === 'Enter' || e.key === ' ') && document.activeElement?.closest('.dialogue-actions')) return
       e.preventDefault()
@@ -92,7 +93,7 @@ export function Dialogue({ npcId }: { npcId: string }) {
                 </button>
               </div>
             ) : (
-              <span className="dialogue-next">{typing ? 'E : passer' : 'E : suite'}</span>
+              <span className="dialogue-next">{typing ? `${key} : passer` : `${key} : suite`}</span>
             )}
           </div>
         </div>

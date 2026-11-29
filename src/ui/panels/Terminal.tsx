@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { cv, fullName, journey, links, profile, skills } from '../../data/profile'
 import { projects } from '../../data/projects'
-import { DISTRICTS } from '../../game/cityLayout'
+import { PLACES } from '../../game/cityLayout'
 import { actions, type PanelId } from '../../state/store'
 import { sfx } from '../../audio/sound'
 
@@ -44,7 +44,7 @@ export function runCommand(raw: string): Line[] | null {
         '  contact     coordonnées',
         '  resume      accès au CV',
         '  open <x>    ouvrir une section (about, skills, projects, journey, cv, contact, map)',
-        '  goto <x>    se rendre dans un quartier (central, datalab, projects, knowledge, hq, comms)',
+        '  goto <x>    se rendre à un endroit (plaza, house, skills, journey, contact)',
         '  ls          lister les fichiers',
         '  cat <f>     lire un fichier',
         '  clear       effacer le terminal',
@@ -73,8 +73,8 @@ export function runCommand(raw: string): Line[] | null {
       return out(`Ouverture de ${a}…`)
     }
     case 'goto': {
-      const d = DISTRICTS.find((x) => x.id === a || x.name.toLowerCase() === a)
-      if (!d) return [{ kind: 'err', text: `Quartier inconnu. Valeurs : ${DISTRICTS.map((x) => x.id).join(', ')}` }]
+      const d = PLACES.find((x) => x.id === a || x.name.toLowerCase() === a)
+      if (!d) return [{ kind: 'err', text: `Lieu inconnu. Valeurs : ${PLACES.map((x) => x.id).join(', ')}` }]
       setTimeout(() => actions.teleport(d.id), 250)
       return out(`Transfert vers ${d.name}…`)
     }

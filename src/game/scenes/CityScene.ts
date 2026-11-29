@@ -1,13 +1,21 @@
 import Phaser from 'phaser'
 import {
+  AREAS,
+  areaOf,
   buildCity,
-  districtAt,
-  DISTRICTS,
+  CARS,
+  HOUSE_DOOR,
+  INSIDE_SPAWN,
   MAP_H,
   MAP_W,
+  OUTSIDE_SPAWN,
+  PLACES,
   PROPS,
-  SECRET_ROOM,
   TILE,
+  WORLD_W,
+  zoneAt,
+  type Area,
+  type CarColor,
   type CityMap,
   type Facing,
   type Npc,
@@ -16,7 +24,19 @@ import { faceTowards, facingOf, idleFrame, PLAYER_ROW, walkKey } from '../charac
 import { drawHolo, pixelText } from '../holo'
 import { approachZone, InteractionPrompt, runAction, type Target } from '../interactions'
 import { renderWorld, solidRect } from '../world'
-import { actions, gameBus, getState, isUiBlocking, playerPos, prefersReducedMotion, virtualPad } from '../../state/store'
+import {
+  actions,
+  codesFor,
+  gameBus,
+  getState,
+  isUiBlocking,
+  playerPos,
+  prefersReducedMotion,
+  subscribe,
+  virtualPad,
+  type Bindings,
+  type KeyAction,
+} from '../../state/store'
 
 type NpcObj = {
   def: Npc
@@ -26,8 +46,14 @@ type NpcObj = {
   next: number
   target: Target
 }
-type Car = { sprite: Phaser.GameObjects.Image; light: Phaser.GameObjects.Light | null; dir: 1 | -1; speed: number }
-type Keys = Record<'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'W' | 'A' | 'S' | 'D' | 'Z' | 'Q' | 'SHIFT' | 'E' | 'SPACE', Phaser.Input.Keyboard.Key>
+/** Voiture : se déplace sur un axe, s'arrête devant le joueur ou une autre voiture. Solide. */
+type Car = {
+  sprite: Phaser.Physics.Arcade.Image
+  light: Phaser.GameObjects.Light | null
+  axis: 'x' | 'y'
+  dir: 1 | -1
+  speed: number
+}
 
 const WALK = 62
 const RUN = 112
@@ -36,7 +62,8 @@ const NPC_SPEED = 22
 export class CityScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite
   private facing: Facing = 'down'
-  private keys!: Keys
+  private keys: Record<KeyAction, Phaser.Input.Keyboard.Key[]> = { up: [], down: [], left: [], right: [], run: [], interact: [] }
+  private bindings: Bindings | null = null
   private prompt!: InteractionPrompt
   private npcs: NpcObj[] = []
   private cars: Car[] = []
@@ -48,6 +75,8 @@ export class CityScene extends Phaser.Scene {
   private zoneTimer = 0
   private unblockAt = 0
   private interactQueued = false
+  private area: Area = 'city'
+  private transitioning = false
 
   constructor() {
     super('city')
@@ -71,16 +100,20 @@ export class CityScene extends Phaser.Scene {
     this.createNpcs(map, targets, solids, lit)
     this.createCars(lit)
 
-    this.physics.world.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE)
+    this.physics.world.setBounds(0, 0, WORLD_W * TILE, MAP_H * TILE)
     this.physics.add.collider(this.player, solids)
+    this.physics.add.collider(
+      this.player,
+      this.cars.map((c) => c.sprite),
+    )
 
     this.playerLight = addLight(this.player.x, this.player.y, 60, 0xbfd4ff, 0.55)
 
     const cam = this.cameras.main
-    cam.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE)
     cam.startFollow(this.player, true, 0.14, 0.14)
     cam.setBackgroundColor('#070b14')
     if (this.webgl) cam.postFX.addVignette(0.5, 0.5, 0.95, 0.28)
+    this.setArea('city')
     const applyZoom = () => {
       const { width, height } = this.scale
       cam.setZoom(Phaser.Math.Clamp(Math.round(Math.min(width / 430, height / 250)), 2, 6))
@@ -88,45 +121,64 @@ export class CityScene extends Phaser.Scene {
     applyZoom()
     this.scale.on('resize', applyZoom)
 
-    this.keys = this.input.keyboard!.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,Z,Q,SHIFT,E,SPACE', false) as Keys
-    // file d'événements : une frappe très brève (appui + relâchement dans la même frame) compte aussi
-    const queue = () => {
-      this.interactQueued = true
-    }
-    this.input.keyboard!.on('keydown-E', queue)
-    this.input.keyboard!.on('keydown-SPACE', queue)
+    // touches : reconstruites quand le visiteur les change dans le panneau Commandes
     const touch = matchMedia('(pointer: coarse)').matches
     this.prompt = new InteractionPrompt(this, targets, touch)
+    this.applyBindings(getState().bindings)
+    const unsubscribe = subscribe(() => {
+      const b = getState().bindings
+      if (b !== this.bindings) this.applyBindings(b)
+    })
+    // file d'événements : une frappe très brève (appui + relâchement dans la même frame) compte aussi
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
+      if (this.bindings && codesFor(this.bindings, 'interact').includes(e.keyCode)) this.interactQueued = true
+    })
 
     if (!this.calm) this.createRain()
 
     const off = gameBus.on((e) => {
-      if (e.type === 'teleport') this.teleport(e.district)
-      if (e.type === 'reset') {
-        this.teleport('central')
-        this.facing = 'down'
-      }
+      if (e.type === 'teleport') this.teleport(e.place)
+      if (e.type === 'reset') this.teleport('plaza')
     })
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off()
+      unsubscribe()
       this.scale.off('resize', applyZoom)
     })
+  }
+
+  /* ---------------- touches ---------------- */
+
+  private applyBindings(b: Bindings) {
+    this.bindings = b
+    const kb = this.input.keyboard!
+    Object.values(this.keys)
+      .flat()
+      .forEach((key) => kb.removeKey(key))
+    for (const action of Object.keys(this.keys) as KeyAction[]) this.keys[action] = codesFor(b, action).map((code) => kb.addKey(code, false))
+    this.prompt.setKeyLabel(b.interact[0]?.label ?? 'E')
+  }
+
+  private down(action: KeyAction) {
+    return this.keys[action].some((k) => k.isDown)
   }
 
   /* ---------------- création ---------------- */
 
   private createPlayer() {
-    const spawn = DISTRICTS[0].spawn
-    this.player = this.physics.add.sprite((spawn.x + 0.5) * TILE, (spawn.y + 1) * TILE, 'chars', idleFrame(PLAYER_ROW, 'down'))
+    const spawn = PLACES[0].spawn
+    this.player = this.physics.add.sprite((spawn.x + 0.5) * TILE, (spawn.y + 1) * TILE, 'chars', idleFrame(PLAYER_ROW, 'up'))
     this.player.setOrigin(0.5, 1)
     this.player.body!.setSize(8, 5).setOffset(4, 11)
     this.player.setCollideWorldBounds(true)
+    this.facing = 'up'
     if (this.webgl) this.player.setPipeline('Light2D')
   }
 
   private createInteractables(map: CityMap, targets: Target[], solids: Phaser.Physics.Arcade.StaticGroup) {
     for (const it of map.interactables) {
-      const run = () => runAction(it.action)
+      const action = it.action
+      const run = action.type === 'door' ? () => this.useDoor(action.to) : () => runAction(action)
       const onClick = (pointer: Phaser.Input.Pointer) => {
         if (this.fromCanvas(pointer)) run()
       }
@@ -152,7 +204,7 @@ export class CityScene extends Phaser.Scene {
             .setDepth(bottom + 1)
             .setAlpha(0.9)
         if (this.webgl) this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, 34, 0x4fd1e8, 0.6)
-      } else {
+      } else if ('holo' in it.look) {
         w = it.look.w
         left = it.x - Math.floor(w / 2)
         const holo = drawHolo(this, left * TILE, it.y * TILE, w, it.look.h, it.look.holo, it.look.color, it.look.title, this.calm)
@@ -166,10 +218,19 @@ export class CityScene extends Phaser.Scene {
         solidRect(this, solids, left * TILE, it.y * TILE + 8, w * TILE, 8)
         topY = it.y * TILE - H + 6
         if (this.webgl) this.lights.addLight((left + w / 2) * TILE, it.y * TILE + 4, 60, it.look.color, 1)
+      } else {
+        // porte : zone cliquable sur la tuile, pas de visuel ajouté
+        w = it.look.w
+        this.add
+          .zone(it.x * TILE, (it.y - 1) * TILE, w * TILE, 2 * TILE)
+          .setOrigin(0)
+          .setInteractive({ useHandCursor: true })
+          .on('pointerdown', onClick)
+        topY = (it.y - 1) * TILE
       }
       const cx = (left + w / 2) * TILE
       targets.push({ id: it.id, label: it.label, zone: approachZone(left, it.y, w), anchor: { x: cx, y: topY - 9 }, run })
-      this.marker(cx, topY - 3)
+      if (it.id !== 'house-exit') this.marker(cx, topY - 3)
     }
   }
 
@@ -202,7 +263,7 @@ export class CityScene extends Phaser.Scene {
       const target: Target = {
         id: `npc-${def.id}`,
         label: `Parler à ${def.name.split(',')[0]}`,
-        zone: new Phaser.Geom.Rectangle(0, 0, 36, 30),
+        zone: new Phaser.Geom.Rectangle(0, 0, 40, 46),
         anchor: { x: 0, y: 0 },
         run: () => {
           const f = faceTowards(sprite.x, sprite.y, this.player.x, this.player.y)
@@ -223,23 +284,34 @@ export class CityScene extends Phaser.Scene {
     this.physics.add.collider(this.player, group)
   }
 
+  /** Voitures solides : deux sur la route du bas, une sur chaque route latérale. */
   private createCars(lit: (o: { setPipeline: (p: string) => unknown }) => void) {
-    const lanes = [
-      { y: 23 * TILE + 4, dir: -1 as const },
-      { y: 25 * TILE, dir: 1 as const },
-      { y: 47 * TILE + 4, dir: -1 as const },
-      { y: 49 * TILE, dir: 1 as const },
+    const W = MAP_W * TILE
+    const H = MAP_H * TILE
+    const defs: { color: CarColor; axis: 'x' | 'y'; dir: 1 | -1; x: number; y: number; speed: number }[] = [
+      { color: 'green', axis: 'x', dir: -1, x: W * 0.7, y: (MAP_H - 2) * TILE + 2, speed: 40 },
+      { color: 'orange', axis: 'x', dir: 1, x: W * 0.2, y: MAP_H * TILE - 1, speed: 46 },
+      { color: 'gray', axis: 'y', dir: 1, x: 1.5 * TILE, y: H * 0.3, speed: 38 },
+      { color: 'green', axis: 'y', dir: -1, x: (MAP_W - 1.5) * TILE, y: H * 0.6, speed: 42 },
     ]
-    const kinds = ['carGreen', 'carGray', 'carOrange'] as const
-    lanes.forEach((lane, i) => {
-      const sprite = this.add
-        .image(((i * 37) % MAP_W) * TILE, lane.y, 'city', `prop-${kinds[i % 3]}`)
-        .setOrigin(0.5, 1)
-        .setDepth(lane.y)
-        .setFlipX(lane.dir === 1)
+    const tex = this.textures.get('city')
+    defs.forEach((d, i) => {
+      const view = d.axis === 'x' ? 'side' : d.dir === 1 ? 'down' : 'up'
+      const frame = `car-${d.color}-${view}`
+      if (!tex.has(frame)) {
+        const [x, y, w, h] = CARS[d.color][view]
+        tex.add(frame, 0, x, y, w, h)
+      }
+      const sprite = this.physics.add.image(d.x, d.y, 'city', frame).setOrigin(0.5, 1).setImmovable(true)
+      sprite.setFlipX(d.axis === 'x' && d.dir === 1)
+      const body = sprite.body as Phaser.Physics.Arcade.Body
+      body.setAllowGravity(false)
+      // emprise au sol : la carrosserie, pas le toit dessiné en perspective
+      if (d.axis === 'x') body.setSize(sprite.width - 4, 12).setOffset(2, sprite.height - 12)
+      else body.setSize(sprite.width - 4, sprite.height - 6).setOffset(2, 4)
       lit(sprite)
-      const light = this.webgl ? this.lights.addLight(sprite.x, lane.y - 6, 46, 0xfff1c4, 0.9) : null
-      this.cars.push({ sprite, light, dir: lane.dir, speed: 38 + i * 6 })
+      const light = this.webgl ? this.lights.addLight(d.x, d.y, 46, 0xfff1c4, 0.9) : null
+      this.cars.push({ sprite, light, axis: d.axis, dir: d.dir, speed: d.speed + i })
     })
   }
 
@@ -258,12 +330,53 @@ export class CityScene extends Phaser.Scene {
     this.rain.setDepth(9500)
   }
 
+  /* ---------------- espaces : ville / maison ---------------- */
+
+  private setArea(area: Area) {
+    this.area = area
+    const r = AREAS[area]
+    this.cameras.main.setBounds(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE)
+    this.rain?.setVisible(area === 'city')
+    actions.setArea(area)
+  }
+
+  private moveTo(x: number, y: number, facing: Facing) {
+    const area = areaOf(x / TILE)
+    const apply = () => {
+      this.player.setPosition(x, y).setVelocity(0, 0)
+      this.facing = facing
+      this.player.anims.stop()
+      this.player.setFrame(idleFrame(PLAYER_ROW, facing))
+      this.setArea(area)
+      this.cameras.main.centerOn(x, y)
+    }
+    if (this.calm || area === this.area) return apply()
+    this.transitioning = true
+    this.cameras.main.fadeOut(160, 7, 11, 20)
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      apply()
+      this.cameras.main.fadeIn(200, 7, 11, 20)
+      this.transitioning = false
+    })
+  }
+
+  private useDoor(to: Area) {
+    if (this.transitioning) return
+    if (to === 'house') this.moveTo(INSIDE_SPAWN.x * TILE, INSIDE_SPAWN.y * TILE + TILE, 'up')
+    else this.moveTo(OUTSIDE_SPAWN.x * TILE, (OUTSIDE_SPAWN.y + 1) * TILE, 'down')
+  }
+
+  private teleport(id: string) {
+    const p = PLACES.find((x) => x.id === id)
+    if (!p) return
+    this.moveTo((p.spawn.x + 0.5) * TILE, (p.spawn.y + 1) * TILE, 'up')
+  }
+
   /* ---------------- boucle ---------------- */
 
   update(time: number, delta: number) {
-    const blocked = isUiBlocking()
+    const blocked = isUiBlocking() || this.transitioning
     if (blocked) this.unblockAt = time + 220
-    const k = this.keys
     const pressed = this.interactQueued || virtualPad.action
     this.interactQueued = false
     virtualPad.action = false
@@ -272,14 +385,14 @@ export class CityScene extends Phaser.Scene {
     let vy = 0
     let run = false
     if (!blocked) {
-      vx = +(k.RIGHT.isDown || k.D.isDown) - +(k.LEFT.isDown || k.A.isDown || k.Q.isDown) + virtualPad.x
-      vy = +(k.DOWN.isDown || k.S.isDown) - +(k.UP.isDown || k.W.isDown || k.Z.isDown) + virtualPad.y
+      vx = +this.down('right') - +this.down('left') + virtualPad.x
+      vy = +this.down('down') - +this.down('up') + virtualPad.y
       const len = Math.hypot(vx, vy)
       if (len > 1) {
         vx /= len
         vy /= len
       }
-      run = k.SHIFT.isDown || virtualPad.run
+      run = this.down('run') || virtualPad.run
     }
     const speed = run ? RUN : WALK
     this.player.setVelocity(vx * speed, vy * speed)
@@ -296,8 +409,16 @@ export class CityScene extends Phaser.Scene {
     playerPos.x = this.player.x / TILE
     playerPos.y = this.player.y / TILE
 
+    // portes : on entre en poussant contre la porte, on sort en franchissant le seuil
+    if (!blocked && this.area === 'city' && vy < 0) {
+      const dx = Math.abs(this.player.x - (HOUSE_DOOR.x + 0.5) * TILE)
+      // la hitbox (5 px de haut) bute sur la façade : les pieds s'arrêtent 5 px sous le bas du mur
+      if (dx < 7 && this.player.y <= (HOUSE_DOOR.y + 1) * TILE + 7) this.useDoor('house')
+    }
+    if (!blocked && this.area === 'house' && this.player.y > (AREAS.house.h - 1) * TILE + 8) this.useDoor('city')
+
     this.updateNpcs(time, blocked)
-    this.updateCars(delta)
+    this.updateCars()
 
     if (blocked) this.prompt.hide()
     else {
@@ -308,11 +429,9 @@ export class CityScene extends Phaser.Scene {
     this.zoneTimer -= delta
     if (this.zoneTimer <= 0 && getState().screen === 'game') {
       this.zoneTimer = 250
-      const tx = Math.floor(this.player.x / TILE)
-      const ty = Math.floor((this.player.y - 2) / TILE)
-      actions.visitZone(districtAt(tx, ty)?.id ?? null)
-      const r = SECRET_ROOM
-      if (tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h) actions.unlockSecret('room')
+      const zone = zoneAt(Math.floor(this.player.x / TILE), Math.floor((this.player.y - 2) / TILE))
+      actions.visitZone(zone?.id ?? null)
+      if (zone?.id === 'servers') actions.unlockSecret('room')
     }
 
     if (this.rain) {
@@ -359,27 +478,32 @@ export class CityScene extends Phaser.Scene {
     }
   }
 
-  private updateCars(delta: number) {
-    const W = MAP_W * TILE
-    for (const c of this.cars) {
-      const s = c.sprite
-      // un piéton sur la voie devant la voiture : elle s'arrête
-      const ahead = (this.player.x - s.x) * c.dir
-      const sameLane = Math.abs(this.player.y - s.y) < 18
-      if (!(sameLane && ahead > 0 && ahead < 46)) s.x += c.dir * c.speed * (delta / 1000)
-      if (s.x > W + 40) s.x = -40
-      if (s.x < -40) s.x = W + 40
-      c.light?.setPosition(s.x + c.dir * 26, s.y - 6)
-    }
+  /** Un obstacle (joueur ou voiture) est-il juste devant la voiture, dans sa voie ? */
+  private blockedAhead(c: Car) {
+    const s = c.sprite
+    const cy = s.y - s.height / 2
+    const obstacles = [{ x: this.player.x, y: this.player.y - 4 }, ...this.cars.filter((o) => o !== c).map((o) => ({ x: o.sprite.x, y: o.sprite.y - o.sprite.height / 2 }))]
+    return obstacles.some((o) => {
+      const along = c.axis === 'x' ? (o.x - s.x) * c.dir : (o.y - cy) * c.dir
+      const across = c.axis === 'x' ? Math.abs(o.y - cy) : Math.abs(o.x - s.x)
+      const reach = (c.axis === 'x' ? s.width : s.height) / 2 + 18
+      return along > 0 && along < reach && across < 16
+    })
   }
 
-  private teleport(id: string) {
-    const d = DISTRICTS.find((x) => x.id === id)
-    if (!d) return
-    this.player.setPosition((d.spawn.x + 0.5) * TILE, (d.spawn.y + 1) * TILE)
-    this.player.setVelocity(0, 0)
-    this.facing = 'up'
-    this.player.setFrame(idleFrame(PLAYER_ROW, 'up'))
-    this.cameras.main.centerOn(this.player.x, this.player.y)
+  private updateCars() {
+    const W = MAP_W * TILE
+    const H = MAP_H * TILE
+    for (const c of this.cars) {
+      const s = c.sprite
+      const v = this.blockedAhead(c) ? 0 : c.dir * c.speed
+      s.setVelocity(c.axis === 'x' ? v : 0, c.axis === 'y' ? v : 0)
+      // sortie d'écran : la voiture réapparaît de l'autre côté
+      if (c.axis === 'x' && (s.x > W + 30 || s.x < -30)) s.body!.reset(c.dir === 1 ? -30 : W + 30, s.y)
+      if (c.axis === 'y' && (s.y > H + 40 || s.y < -10)) s.body!.reset(s.x, c.dir === 1 ? -10 : H + 40)
+      s.setDepth(s.y)
+      if (c.axis === 'x') c.light?.setPosition(s.x + c.dir * 22, s.y - 6)
+      else c.light?.setPosition(s.x, c.dir === 1 ? s.y + 6 : s.y - s.height - 6)
+    }
   }
 }

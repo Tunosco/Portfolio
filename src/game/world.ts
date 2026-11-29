@@ -102,6 +102,20 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
   })
 
   map.solids.forEach((r) => solidRect(scene, refs.solids, r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE))
+
+  // murs intérieurs vus du dessus : arête claire, corps sombre, ombre portée au sol
+  const g = scene.add.graphics().setDepth(2)
+  map.wallTops.forEach((r) => {
+    const x = r.x * TILE
+    const y = r.y * TILE
+    const w = r.w * TILE
+    const h = r.h * TILE
+    g.fillStyle(0x0d1220, 1).fillRect(x, y, w, h)
+    g.fillStyle(0x2c3550, 1).fillRect(x + 2, y + 2, w - 4, h - 4)
+    g.fillStyle(0x4a5677, 1).fillRect(x + 2, y + 2, w - 4, 1)
+    g.fillStyle(0x000000, 0.35).fillRect(x, y + h, w, 3)
+  })
+  map.lights.forEach((l) => refs.addLight(l.x * TILE, l.y * TILE, l.radius, l.color, l.intensity))
   return tm
 }
 

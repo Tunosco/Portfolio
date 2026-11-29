@@ -15,7 +15,7 @@ export type Target = {
 export function runAction(a: Action) {
   if (a.type === 'panel') actions.openPanel(a.panel, a.arg)
   else if (a.type === 'talk') actions.talk(a.npc)
-  else {
+  else if (a.type === 'secret') {
     actions.unlockSecret(a.id)
     actions.openPanel(a.panel, a.arg)
   }
@@ -37,7 +37,7 @@ export class InteractionPrompt {
   constructor(
     private scene: Phaser.Scene,
     private targets: Target[],
-    touch: boolean,
+    private touch: boolean,
   ) {
     this.bg = scene.add.graphics()
     this.key = scene.add.text(0, 0, touch ? 'A' : 'E', { fontFamily: PIXEL_FONT, fontSize: '7px', color: '#07111f' }).setResolution(6).setOrigin(0.5)
@@ -66,13 +66,21 @@ export class InteractionPrompt {
 
   private layout(t: Target) {
     this.text.setText(t.label)
-    const w = this.text.width + 18
+    const kw = Math.max(9, this.key.width + 4)
+    const total = this.text.width + kw + 9
     this.bg.clear()
-    this.bg.fillStyle(0x070b14, 0.92).fillRect(-w / 2, -6, w, 12)
-    this.bg.lineStyle(1, 0x4fd1e8, 0.8).strokeRect(-w / 2 + 0.5, -5.5, w - 1, 11)
-    this.bg.fillStyle(0x4fd1e8, 1).fillRect(-w / 2 + 2, -4, 9, 8)
-    this.key.setPosition(-w / 2 + 6.5, 0)
-    this.text.setPosition(-w / 2 + 14, 0)
+    this.bg.fillStyle(0x070b14, 0.92).fillRect(-total / 2, -6, total, 12)
+    this.bg.lineStyle(1, 0x4fd1e8, 0.8).strokeRect(-total / 2 + 0.5, -5.5, total - 1, 11)
+    this.bg.fillStyle(0x4fd1e8, 1).fillRect(-total / 2 + 2, -4, kw, 8)
+    this.key.setPosition(-total / 2 + 2 + kw / 2, 0)
+    this.text.setPosition(-total / 2 + kw + 5, 0)
+  }
+
+  /** Touche affichée dans l'invite (suit les réglages du panneau Commandes ; « A » sur écran tactile). */
+  setKeyLabel(label: string) {
+    if (this.touch) return
+    this.key.setText(label.length > 3 ? label.slice(0, 3) : label)
+    if (this.current) this.layout(this.current)
   }
 
   hide() {

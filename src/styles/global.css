@@ -262,13 +262,13 @@ kbd {
   background: var(--line);
   margin: 0 4px;
 }
-.btn-recruiter {
+.btn-controls {
   margin-left: 6px;
   background: var(--orange);
   border-color: var(--orange);
   white-space: nowrap;
 }
-.btn-recruiter:hover {
+.btn-controls:hover {
   background: #ffbb7a;
 }
 
@@ -289,7 +289,6 @@ kbd {
   position: relative;
   display: block;
   max-width: 100%;
-  aspect-ratio: 96 / 72;
   height: auto !important;
 }
 .citymap canvas {
@@ -1138,4 +1137,26 @@ kbd {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- commandes, crédits ---------- */
+.keys td kbd + kbd {
+  margin-left: 4px;
+}
+.kbd-fixed {
+  opacity: 0.6;
+}
+.keys-action {
+  text-align: right !important;
+  width: 1%;
+  white-space: nowrap;
+}
+.rec-wing + .rec-wing {
+  margin-top: 28px;
+}
+.rec-wing-title {
+  color: var(--violet);
+}
+.rec-credits {
+  padding: 24px 0;
 }

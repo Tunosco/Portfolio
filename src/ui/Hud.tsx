@@ -1,5 +1,5 @@
-import { Cpu, FileText, FolderKanban, Mail, Map as MapIcon, Menu, ScrollText, SquareTerminal, Volume2, VolumeX } from 'lucide-react'
-import { DISTRICTS } from '../game/cityLayout'
+import { Cpu, FileText, FolderKanban, Keyboard, Mail, ScrollText, SquareTerminal, Volume2, VolumeX } from 'lucide-react'
+import { ZONES } from '../game/cityLayout'
 import { missions } from '../data/progression'
 import { profile } from '../data/profile'
 import { actions, useStore, type PanelId } from '../state/store'
@@ -33,7 +33,7 @@ export function Hud() {
   const zoneId = useStore((s) => s.zone)
   const sound = useStore((s) => s.sound)
   const done = missions.filter((m) => sections.includes(m.section)).length
-  const zone = DISTRICTS.find((d) => d.id === zoneId)
+  const zone = ZONES.find((z) => z.id === zoneId)
 
   return (
     <header className="hud">
@@ -82,9 +82,6 @@ export function Hud() {
         <HudButton panel="journal" label="Journal" shortcut="J">
           <ScrollText size={17} />
         </HudButton>
-        <HudButton panel="map" label="Carte" shortcut="M">
-          <MapIcon size={17} />
-        </HudButton>
         <HudButton panel="terminal" label="Terminal" shortcut="T">
           <SquareTerminal size={17} />
         </HudButton>
@@ -102,25 +99,13 @@ export function Hud() {
           <span className="hud-btn-label">Son</span>
         </button>
         <button
-          className="hud-btn"
+          className="btn btn-controls"
           onClick={(e) => {
             blurAfterClick(e)
-            actions.openMenu()
-          }}
-          aria-label="Menu principal (Échap)"
-          title="Menu (Échap)"
-        >
-          <Menu size={17} />
-          <span className="hud-btn-label">Menu</span>
-        </button>
-        <button
-          className="btn btn-recruiter"
-          onClick={(e) => {
-            blurAfterClick(e)
-            actions.setRecruiter(true)
+            actions.openPanel('controls')
           }}
         >
-          Recruiter Mode
+          <Keyboard size={16} /> Commandes
         </button>
       </nav>
     </header>
