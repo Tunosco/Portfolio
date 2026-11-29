@@ -11,7 +11,7 @@ export const TILE = 16
 /** La place occupe x 0-47, y 0-29 ; les intérieurs des bâtiments sont rangés à part, à droite. */
 export const MAP_W = 48
 export const MAP_H = 30
-export const WORLD_W = 100
+export const WORLD_W = 134
 export const WORLD_H = 34
 const SHEET_COLS = 37
 export const t = (c: number, r: number) => r * SHEET_COLS + c
@@ -132,9 +132,10 @@ export type Area = 'city' | 'central' | 'jeux' | 'asso'
 /** Limites de chaque espace (en tuiles) : la caméra reste dans l'espace courant. */
 export const AREAS: Record<Area, Rect> = {
   city: { x: 0, y: 0, w: MAP_W, h: MAP_H },
-  central: { x: 56, y: 0, w: 30, h: 15 },
-  jeux: { x: 56, y: 18, w: 18, h: 12 },
-  asso: { x: 78, y: 18, w: 18, h: 12 },
+  // intérieurs alignés de gauche à droite : Développement, Projets, Associatif
+  jeux: { x: 56, y: 3, w: 18, h: 12 },
+  central: { x: 78, y: 0, w: 30, h: 15 },
+  asso: { x: 112, y: 3, w: 18, h: 12 },
 }
 export const areaOf = (tx: number, ty: number): Area =>
   ((Object.keys(AREAS) as Area[]).find((a) => {
@@ -151,12 +152,29 @@ export const DOORS_IN: Door[] = [
   { id: 'asso', name: 'Projets associatifs', door: { x: 34, y: 9 }, gap: gapOf(AREAS.asso) },
 ]
 
+/** Couloirs entre les intérieurs : Développement ↔ Projets ↔ Associatif, à mi-hauteur des salles. */
+const hall = (l: Rect, r: Rect): Rect => ({ x: l.x + l.w, y: AREAS.jeux.y + 5, w: r.x - l.x - l.w, h: 2 })
+const HALL_L = hall(AREAS.jeux, AREAS.central)
+const HALL_R = hall(AREAS.central, AREAS.asso)
+export const CORRIDORS: Rect[] = [HALL_L, HALL_R]
+/** Ouvertures percées dans les murs latéraux des salles vers les couloirs. */
+export const OPENINGS: { area: Exclude<Area, 'city'>; rect: Rect; label: string }[] = [
+  { area: 'jeux', rect: { x: HALL_L.x - 1, y: HALL_L.y, w: 1, h: 2 }, label: 'PROJETS' },
+  { area: 'central', rect: { x: HALL_L.x + HALL_L.w, y: HALL_L.y, w: 1, h: 2 }, label: 'DÉVELOPPEMENT' },
+  { area: 'central', rect: { x: HALL_R.x - 1, y: HALL_R.y, w: 1, h: 2 }, label: 'ASSOCIATIF' },
+  { area: 'asso', rect: { x: HALL_R.x + HALL_R.w, y: HALL_R.y, w: 1, h: 2 }, label: 'PROJETS' },
+]
+/** Tout le bloc des intérieurs (salles et couloirs) : la caméra y suit le joueur. */
+export const INTERIOR: Rect = { x: AREAS.jeux.x, y: 0, w: AREAS.asso.x + AREAS.asso.w - AREAS.jeux.x, h: AREAS.central.h }
+
 /** Salle des serveurs à ciel ouvert, à droite du chemin. */
 const SERVER_ROOM: Rect = { x: 28, y: 17, w: 7, h: 6 }
 
 /** Zones nommées (HUD, succès). La première qui contient la tuile l'emporte. */
 export type Zone = { id: string; name: string; color: number; rect: Rect; area: Area }
 export const ZONES: Zone[] = [
+  { id: 'couloirs', name: 'Couloirs', color: 0x9d7bff, rect: HALL_L, area: 'central' },
+  { id: 'couloirs', name: 'Couloirs', color: 0x9d7bff, rect: HALL_R, area: 'central' },
   { id: 'servers', name: 'Salle des serveurs', color: 0xff4fa3, rect: SERVER_ROOM, area: 'city' },
   { id: 'central', name: 'Projets universitaires et data', color: 0x9d7bff, rect: AREAS.central, area: 'central' },
   { id: 'jeux', name: 'Développement', color: 0xff4fa3, rect: AREAS.jeux, area: 'jeux' },
@@ -229,6 +247,7 @@ export type CityMap = {
   wallTops: Rect[] // murs intérieurs vus du dessus
   labels: { text: string; x: number; y: number; color: number }[]
   lights: Light[] // en tuiles
+  bridges: Rect[] // passerelles des couloirs, vues de la ville (au-dessus des ruelles)
 }
 
 export function buildCity(): CityMap {
@@ -250,6 +269,7 @@ export function buildCity(): CityMap {
     wallTops: [],
     labels: [],
     lights: [],
+    bridges: [],
   }
 
   const fill = (r: Rect, tile: number) => {
@@ -308,7 +328,7 @@ export function buildCity(): CityMap {
   /* ===================== LA PLACE (x 0-47, y 0-29) ===================== */
   fill(AREAS.city, G.side)
   // hors de la place et des intérieurs : infranchissable
-  m.solids.push({ x: MAP_W, y: 0, w: AREAS.central.x - MAP_W, h: WORLD_H }, { x: 0, y: MAP_H, w: MAP_W, h: WORLD_H - MAP_H })
+  m.solids.push({ x: MAP_W, y: 0, w: AREAS.jeux.x - MAP_W, h: WORLD_H }, { x: 0, y: MAP_H, w: MAP_W, h: WORLD_H - MAP_H })
 
   // routes à gauche, à droite et en bas (pas au-dessus)
   fill({ x: 0, y: 0, w: 3, h: MAP_H }, G.asphalt)
@@ -382,7 +402,30 @@ export function buildCity(): CityMap {
   prop('bin', 17, 26)
   prop('hydrant', 34, 26)
 
+  // couloirs vus de dehors : une passerelle couverte enjambe la ruelle entre le central et chaque voisin
+  const buildingOf = (id: Area) => m.buildings.find((b) => b.label && DOORS_IN.find((d) => d.id === id)?.door.x === b.x + b.doors[0])!
+  for (const [l, r] of [[buildingOf('jeux'), buildingOf('central')], [buildingOf('central'), buildingOf('asso')]])
+    m.bridges.push({ x: l.x + l.w, y: Math.max(l.y, r.y) + 1, w: r.x - l.x - l.w, h: 2 })
+
   /* ===================== INTÉRIEURS ===================== */
+  /** Retire un rectangle des murs et obstacles (découpe les rectangles qu'il chevauche). */
+  const carve = (h: Rect) => {
+    const cut = (list: Rect[]) =>
+      list.flatMap((r) => {
+        if (h.x >= r.x + r.w || h.x + h.w <= r.x || h.y >= r.y + r.h || h.y + h.h <= r.y) return [r]
+        const y0 = Math.max(r.y, h.y)
+        const y1 = Math.min(r.y + r.h, h.y + h.h)
+        return [
+          { x: r.x, y: r.y, w: r.w, h: h.y - r.y },
+          { x: r.x, y: h.y + h.h, w: r.w, h: r.y + r.h - h.y - h.h },
+          { x: r.x, y: y0, w: h.x - r.x, h: y1 - y0 },
+          { x: h.x + h.w, y: y0, w: r.x + r.w - h.x - h.w, h: y1 - y0 },
+        ].filter((p) => p.w > 0 && p.h > 0)
+      })
+    m.wallTops = cut(m.wallTops)
+    m.solids = cut(m.solids)
+  }
+
   /** Pièce vue de dessus : mur du fond en façade, murs latéraux et mur du bas percé d'une porte. */
   const room = (a: Rect, title: string, color: number) => {
     for (let row = 0; row < 2; row++)
@@ -421,7 +464,7 @@ export function buildCity(): CityMap {
   prop('server', C.x + 28, C.y + 2)
   prop('pot', C.x + 14, C.y + 2)
   prop('pot', C.x + 15, C.y + 2)
-  npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: C.x + 20, y: C.y + 12, facing: 'down', wander: 1 })
+  npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: C.x + 10, y: C.y + 12, facing: 'down', wander: 1 })
 
   // bâtiment de gauche : jeux vidéo et création
   const J = AREAS.jeux
@@ -448,6 +491,21 @@ export function buildCity(): CityMap {
   prop('boxes', A.x + 2, A.y + 2)
   prop('bench', A.x + 15, A.y + 9)
   prop('pot', A.x + 16, A.y + 2)
+
+  // couloirs entre les trois salles, fermés en haut et en bas
+  for (const c of CORRIDORS) {
+    fill(c, G.cobble)
+    wallTop({ x: c.x, y: c.y - 1, w: c.w, h: 1 })
+    wallTop({ x: c.x, y: c.y + c.h, w: c.w, h: 1 })
+    m.lights.push({ x: c.x + c.w / 2, y: c.y + 1, color: 0x9d7bff, radius: 70, intensity: 1 })
+  }
+  for (const o of OPENINGS) {
+    carve(o.rect)
+    fill(o.rect, G.cobble)
+    // étiquette dans la salle, à côté de l'ouverture
+    const right = o.rect.x === AREAS[o.area].x + AREAS[o.area].w - 1
+    m.labels.push({ text: o.label, x: right ? o.rect.x - 3 : o.rect.x + 4, y: o.rect.y - 1.2, color: 0x9d7bff })
+  }
 
   return m
 }

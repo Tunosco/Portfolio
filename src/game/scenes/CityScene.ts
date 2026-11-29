@@ -5,6 +5,7 @@ import {
   buildCity,
   CARS,
   DOORS_IN,
+  INTERIOR,
   MAP_H,
   MAP_W,
   PLACES,
@@ -343,7 +344,8 @@ export class CityScene extends Phaser.Scene {
   /** Limites de caméra = l'espace courant, élargies et centrées si la pièce est plus petite que l'écran. */
   private fitBounds() {
     const cam = this.cameras.main
-    const r = AREAS[this.area]
+    // à l'intérieur, la caméra parcourt tout le bloc (salles et couloirs)
+    const r = this.area === 'city' ? AREAS.city : INTERIOR
     const vw = cam.width / cam.zoom
     const vh = cam.height / cam.zoom
     const w = Math.max(r.w * TILE, vw)
@@ -430,7 +432,11 @@ export class CityScene extends Phaser.Scene {
       }
     if (!blocked && this.area !== 'city') {
       const d = DOORS_IN.find((x) => x.id === this.area)!
-      if (this.player.y > d.gap.y * TILE + 8) this.useDoor(d.id, 'out')
+      // sortie : seulement par la brèche du mur du bas (le couloir du central passe aussi par ce mur)
+      if (this.player.y > d.gap.y * TILE + 8 && Math.abs(this.player.x - (d.gap.x + 1) * TILE) < TILE) this.useDoor(d.id, 'out')
+      // couloirs : la salle courante suit le joueur (dans un couloir, hors salle, on garde la précédente)
+      const a = areaOf(Math.floor(this.player.x / TILE), Math.floor((this.player.y - 2) / TILE))
+      if (a !== 'city' && a !== this.area) this.setArea(a)
     }
 
     this.updateNpcs(time, blocked)

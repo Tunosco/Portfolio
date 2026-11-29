@@ -1,4 +1,4 @@
-import { AREAS, buildCity, G, ZONES, type Area } from '../game/cityLayout'
+import { AREAS, buildCity, G, OPENINGS, ZONES, type Area } from '../game/cityLayout'
 
 const css = (c: number, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`
 let city: ReturnType<typeof buildCity> | null = null
@@ -32,6 +32,10 @@ export function drawAreaMap(ctx: CanvasRenderingContext2D, s: number, area: Area
   ctx.fillStyle = '#3a4560'
   for (const b of city.buildings) ctx.fillRect((b.x - R.x) * s, (b.y - R.y) * s, b.w * s, b.h * s)
   for (const w of [...city.solids, ...city.wallTops]) if (inside(w.x, w.y)) ctx.fillRect((w.x - R.x) * s, (w.y - R.y) * s, w.w * s, w.h * s)
+  // couloirs : en ville, passage entre deux toits ; dans une salle, ouverture colorée vers la salle voisine
+  ctx.fillStyle = 'rgba(157,123,255,0.85)'
+  for (const o of OPENINGS) if (o.area === area) ctx.fillRect((o.rect.x - R.x) * s, (o.rect.y - R.y) * s, o.rect.w * s, o.rect.h * s)
+  if (area === 'city') for (const b of city.bridges) ctx.fillRect((b.x - 1 - R.x) * s, (b.y + 0.5 - R.y) * s, (b.w + 2) * s, s)
   ctx.fillStyle = '#4fd1e8'
   for (const it of city.interactables) {
     if (it.id === 'secret-root' || !inside(it.x, it.y)) continue

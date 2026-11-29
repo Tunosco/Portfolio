@@ -115,6 +115,22 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
     g.fillStyle(0x4a5677, 1).fillRect(x + 2, y + 2, w - 4, 1)
     g.fillStyle(0x000000, 0.35).fillRect(x, y + h, w, 3)
   })
+  // passerelles des couloirs : au-dessus du joueur (on passe dessous), vitrage lumineux
+  const bridge = scene.add.graphics().setDepth(9000)
+  const glass = scene.add.graphics().setDepth(9001)
+  map.bridges.forEach((r) => {
+    const x = r.x * TILE - 3
+    const y = r.y * TILE
+    const w = r.w * TILE + 6
+    const h = r.h * TILE
+    bridge.fillStyle(0x0d1220, 1).fillRect(x, y, w, h)
+    bridge.fillStyle(0x2c3550, 1).fillRect(x + 1, y + 2, w - 2, h - 4)
+    bridge.fillStyle(0x4a5677, 1).fillRect(x + 1, y + 2, w - 2, 1)
+    bridge.fillStyle(0x000000, 0.35).fillRect(x, y + h, w, 4)
+    glass.fillStyle(0x9d7bff, 0.75).fillRect(x + 3, y + h / 2 - 2, w - 6, 4)
+    refs.addLight(x + w / 2, y + h / 2, 40, 0x9d7bff, 0.7)
+  })
+  refs.lit(bridge)
   map.lights.forEach((l) => refs.addLight(l.x * TILE, l.y * TILE, l.radius, l.color, l.intensity))
   return tm
 }
