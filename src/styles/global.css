@@ -357,6 +357,47 @@ kbd {
 .lead {
   font-size: 17px;
 }
+.charsheet {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  background: var(--panel-2);
+}
+.charsheet-main {
+  flex: 1;
+  min-width: 0;
+}
+.charsheet-name {
+  font: 20px var(--pixel);
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+.charsheet-stats {
+  margin: 0;
+}
+.charsheet-stats div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.charsheet-stats dt {
+  font: 14px var(--pixel);
+  color: var(--muted);
+}
+.charsheet-stats dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .charsheet {
+    flex-direction: column;
+  }
+}
 .callout {
   border-left: 2px solid var(--orange);
   padding: 8px 12px;

@@ -19,20 +19,20 @@ export const profile = {
     "J'aime les projets où la donnée sert une décision concrète : un pipeline qui tourne seul, un tableau de bord lisible, une analyse statistique qui tient la route.",
     "À côté des cours, je développe BridgeEvent avec le statut d'étudiant-entrepreneur de Pépite Méditerranée, et je construis des sites web et des outils d'automatisation en Python.",
   ],
-  /** Présentation alternative affichée par le serveur racine (salle des serveurs). */
+  /** Fiche de personnage affichée par le serveur racine (salle des serveurs). */
   altBio: [
-    'CLASSE ........ Data Scientist (apprenti)',
-    'NIVEAU ........ BUT SD, 2e année',
-    'RANG .......... 3e de promo aux semestres 1 et 2',
-    'GUILDE ........ Pépite Méditerranée (étudiant-entrepreneur)',
-    'QUÊTE ACTIVE .. Stage data, avril → juin 2027',
-    'TALENT ........ Diriger un camp scout sans perdre personne',
-  ],
+    ['Classe', 'Data Scientist (apprenti)'],
+    ['Niveau', 'BUT SD, 2e année'],
+    ['Rang', '3e de promo aux semestres 1 et 2'],
+    ['Guilde', 'Pépite Méditerranée (étudiant-entrepreneur)'],
+    ['Quête active', 'Stage data, avril → juin 2027'],
+    ['Talent', 'Diriger un camp scout sans perdre personne'],
+  ] as [string, string][],
 }
 
 export const links = {
-  email: null as string | null, // ex. 'prenom.nom@example.com' : À COMPLÉTER
-  linkedin: null as string | null, // ex. 'https://www.linkedin.com/in/ton-profil' : À COMPLÉTER
+  email: 'gabriel.prevost06@gmail.com' as string | null,
+  linkedin: 'https://www.linkedin.com/in/gabprevost' as string | null,
   github: 'https://github.com/Tunosco' as string | null, // compte du dépôt : à vérifier
   /** Endpoint de formulaire (Formspree, Getform…). null = le formulaire ouvre le client mail. */
   formEndpoint: null as string | null,

@@ -61,7 +61,7 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Gabriel a le statut d’étudiant-entrepreneur au sein de Pépite Méditerranée.',
       'Il y développe BridgeEvent, une plateforme qui met en relation des clients et des prestataires événementiels : bridgeevent.fr.',
-      'Pour lui écrire, l’antenne de contact est juste au-dessus de moi : e-mail, LinkedIn et GitHub. Sa borne BridgeEvent est au milieu de la place.',
+      'Pour lui écrire, sa boîte aux lettres est juste au-dessus de moi : e-mail, LinkedIn et GitHub. Sa borne BridgeEvent est au milieu de la place.',
     ],
     action: { label: 'Ouvrir les contacts', panel: 'contact' },
   },

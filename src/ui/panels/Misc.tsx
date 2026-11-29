@@ -3,6 +3,7 @@ import { PLACES } from '../../game/cityLayout'
 import { profile } from '../../data/profile'
 import { actions, FIXED_KEYS, KEY_PRESETS, useStore, type KeyAction } from '../../state/store'
 import { CityMapCanvas } from '../Minimap'
+import { Portrait } from '../Portrait'
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
 
@@ -150,29 +151,23 @@ export function MapPanel() {
   )
 }
 
-export function Note({ arg }: { arg?: string }) {
-  if (arg === 'teapot')
-    return (
-      <div className="terminal">
-        <div className="t-accent">HTTP/1.1 418 I’m a teapot</div>
-        <div className="t-out">Ce distributeur refuse de servir du café : il affirme être une théière.</div>
-        <div className="t-out">Référence : RFC 2324, protocole HTCPCP, publiée le 1er avril 1998.</div>
-      </div>
-    )
-  return null
-}
-
 export function Secret() {
   return (
     <div>
-      <p className="callout">Salle des serveurs trouvée. Tu fais partie des visiteurs curieux.</p>
-      <div className="terminal">
-        <div className="t-accent">root@data-city:~# cat /etc/profil</div>
-        {profile.altBio.map((l) => (
-          <div key={l} className="t-out">
-            {l}
-          </div>
-        ))}
+      <p className="callout">Le serveur racine a livré la fiche du personnage principal.</p>
+      <div className="charsheet">
+        <Portrait row={1} size={96} label={profile.firstName} />
+        <div className="charsheet-main">
+          <p className="charsheet-name">{profile.firstName}</p>
+          <dl className="charsheet-stats">
+            {profile.altBio.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
       <p className="muted">Si tu es arrivé jusqu’ici, tu as sans doute le goût du détail. Parlons-en :</p>
       <div className="row-actions">

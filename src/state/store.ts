@@ -18,7 +18,6 @@ export type PanelId =
   | 'map'
   | 'certifications'
   | 'secret'
-  | 'note'
 
 export type PanelState = { id: PanelId; arg?: string }
 

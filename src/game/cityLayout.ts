@@ -174,7 +174,7 @@ export const PLACES: Place[] = [
     color: ZONES.find((z) => z.id === d.id)!.color,
   })),
   { id: 'skills', name: 'Compétences, parcours, CV', sub: 'À gauche de la place', spawn: { x: 8, y: 15 }, color: 0x4fd1e8 },
-  { id: 'contact', name: 'Contact, missions, commandes', sub: 'À droite de la place', spawn: { x: 38, y: 14 }, color: 0x46e0b0 },
+  { id: 'contact', name: 'Contact, missions', sub: 'À droite de la place', spawn: { x: 38, y: 14 }, color: 0x46e0b0 },
 ]
 
 /* ---------------- objets de la carte ---------------- */
@@ -354,10 +354,9 @@ export function buildCity(): CityMap {
   npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 5, y: 21, facing: 'right' })
   npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 21, facing: 'left' })
 
-  // à droite : contact, journal des missions, commandes
-  interact({ id: 'contact', label: 'Antenne : me contacter', x: 35, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0x46e0b0, title: 'CONTACT' }, action: { type: 'panel', panel: 'contact' } })
+  // à droite : boîte aux lettres (contact), journal des missions
+  interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 35, y: 11, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 41, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  interact({ id: 'controls', label: 'Panneau : commandes', x: 35, y: 18, look: { holo: 'board', w: 3, h: 2, color: 0x4fd1e8, title: 'COMMANDES' }, action: { type: 'panel', panel: 'controls' } })
   npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 38, y: 14, facing: 'down', wander: 1 })
 
   // salle des serveurs, à ciel ouvert
@@ -366,8 +365,8 @@ export function buildCity(): CityMap {
   prop('server', 43, 20)
   interact({ id: 'secret-root', label: 'Serveur racine', x: 42, y: 23, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
 
-  // easter eggs : distributeur HTTP 418, habitant caché dans la ruelle entre deux bâtiments
-  interact({ id: 'teapot', label: 'Distributeur de boissons', x: 4, y: 25, look: { prop: 'vendGreen' }, action: { type: 'panel', panel: 'note', arg: 'teapot' } })
+  // distributeurs (décor) ; easter egg : habitant caché dans la ruelle entre deux bâtiments
+  prop('vendGreen', 4, 25)
   prop('vendOrange', 5, 25)
   npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 15, y: 1, facing: 'down' })
 

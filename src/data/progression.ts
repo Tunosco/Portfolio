@@ -19,7 +19,7 @@ export const missions = [
   { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments en haut de la place.' },
   { section: 'journey', title: 'Découvrir le parcours', hint: 'Le registre du parcours, en bas à gauche.' },
   { section: 'resume', title: 'Accéder au CV', hint: 'Le poste de travail, à droite du registre.' },
-  { section: 'contact', title: 'Trouver l’antenne de contact', hint: 'À droite de la place.' },
+  { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'À droite de la place.' },
 ] as const
 
 export type Achievement = {
