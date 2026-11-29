@@ -1,0 +1,143 @@
+import Phaser from 'phaser'
+import { PROPS, ROOFS, SIGNS, TILE, type Building, type CityMap, type Roof } from './cityLayout'
+import { pixelText } from './holo'
+
+const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
+
+/**
+ * Toit étiré en « 9-slice » à partir du bloc 2x2 encadré de Kenney :
+ * coins copiés tels quels, bords et centre étirés depuis une colonne/ligne neutre.
+ */
+function roofTexture(scene: Phaser.Scene, roof: Roof, w: number, h: number) {
+  const key = `roof-${roof}-${w}x${h}`
+  if (scene.textures.exists(key)) return key
+  const [c, r] = ROOFS[roof]
+  const src = scene.textures.get('city').getSourceImage() as HTMLImageElement
+  const W = w * TILE
+  const H = h * TILE
+  const tex = scene.textures.createCanvas(key, W, H)!
+  const ctx = tex.getContext()
+  ctx.imageSmoothingEnabled = false
+  const S = 32
+  const k = 11
+  const ox = c * TILE
+  const oy = r * TILE
+  const d = (sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number) =>
+    ctx.drawImage(src, ox + sx, oy + sy, sw, sh, dx, dy, dw, dh)
+  d(0, 0, k, k, 0, 0, k, k)
+  d(S - k, 0, k, k, W - k, 0, k, k)
+  d(0, S - k, k, k, 0, H - k, k, k)
+  d(S - k, S - k, k, k, W - k, H - k, k, k)
+  d(k, 0, 1, k, k, 0, W - 2 * k, k)
+  d(k, S - k, 1, k, k, H - k, W - 2 * k, k)
+  d(0, k, k, 1, 0, k, k, H - 2 * k)
+  d(S - k, k, k, 1, W - k, k, k, H - 2 * k)
+  d(k, k, 1, 1, k, k, W - 2 * k, H - 2 * k)
+  tex.refresh()
+  return key
+}
+
+export type WorldRefs = {
+  solids: Phaser.Physics.Arcade.StaticGroup
+  lit: (o: Phaser.GameObjects.GameObject & { setPipeline: (p: string) => unknown }) => void
+  addLight: (x: number, y: number, radius: number, color: number, intensity: number) => Phaser.GameObjects.Light | null
+}
+
+export function solidRect(scene: Phaser.Scene, solids: Phaser.Physics.Arcade.StaticGroup, x: number, y: number, w: number, h: number) {
+  const z = scene.add.zone(x + w / 2, y + h / 2, w, h)
+  scene.physics.add.existing(z, true)
+  solids.add(z)
+  return z
+}
+
+/** Construit tout le décor statique : sol, façades, toits, fenêtres, enseignes, accessoires. */
+export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, calm: boolean) {
+  const tm = scene.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: map.ground[0].length, height: map.ground.length })
+  const ts = tm.addTilesetImage('city', 'city', TILE, TILE, 0, 0, 0)!
+  for (const [name, data, depth] of [
+    ['ground', map.ground, 0],
+    ['walls', map.walls, 2],
+    ['overlay', map.overlay, 3],
+  ] as const) {
+    const layer = tm.createBlankLayer(name, ts)!
+    layer.putTilesAt(data as number[][], 0, 0)
+    layer.setDepth(depth)
+    refs.lit(layer)
+  }
+
+  // pseudo-aléatoire déterministe
+  let seed = 42
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+
+  map.buildings.forEach((b) => renderBuilding(scene, b, refs, rnd, calm))
+
+  // fenêtres : une partie est allumée (non soumise à l'éclairage = lumineuse)
+  const warm = [0xffd7a0, 0xbfeaff, 0xffc1e3]
+  map.windows.forEach((wd) => {
+    const img = scene.add.image(wd.x * TILE, wd.y * TILE, 'city', wd.tile).setOrigin(0).setDepth(3)
+    if (rnd() < 0.55) img.setTint(warm[Math.floor(rnd() * warm.length)])
+    else refs.lit(img)
+  })
+
+  map.signs.forEach((s) => {
+    const def = SIGNS[s.kind]
+    scene.add.image(s.x * TILE, s.y * TILE, 'city', `sign-${s.kind}`).setOrigin(0).setDepth(4)
+    refs.addLight(s.x * TILE + def.w / 2, s.y * TILE + def.h + 6, 48, def.color, 0.8)
+  })
+
+  map.labels.forEach((l) => {
+    const txt = pixelText(scene, l.x * TILE, l.y * TILE, l.text, 8, hex(l.color)).setDepth(5)
+    txt.setShadow(0, 0, hex(l.color), 6, false, true)
+    refs.addLight(l.x * TILE, l.y * TILE + 10, 64, l.color, 0.6)
+  })
+
+  map.props.forEach((p) => {
+    const def = PROPS[p.kind]
+    const x = p.x * TILE
+    const bottom = (p.y + 1) * TILE
+    const img = scene.add.image(x, bottom, 'city', `prop-${p.kind}`).setOrigin(0, 1).setDepth(bottom).setFlipX(!!p.flip)
+    refs.lit(img)
+    if (p.solid) solidRect(scene, refs.solids, x + 1, bottom - def.base, def.w - 2, def.base)
+    if ('light' in def && def.light) refs.addLight(x + def.w / 2, bottom + def.light.dy, def.light.radius, def.light.color, def.light.intensity)
+  })
+
+  map.solids.forEach((r) => solidRect(scene, refs.solids, r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE))
+  return tm
+}
+
+function renderBuilding(scene: Phaser.Scene, b: Building, refs: WorldRefs, rnd: () => number, calm: boolean) {
+  const roofH = b.h - 2
+  const roof = scene.add.image(b.x * TILE, b.y * TILE, roofTexture(scene, b.roof, b.w, roofH)).setOrigin(0).setDepth(1)
+  refs.lit(roof)
+  solidRect(scene, refs.solids, b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE)
+
+  // équipements de toit (climatiseurs, aérations) pour casser les grands aplats
+  const units = Math.floor((b.w * roofH) / 18)
+  for (let i = 0; i < units; i++) {
+    const ux = b.x + 1 + Math.floor(rnd() * (b.w - 2))
+    const uy = b.y + 1 + Math.floor(rnd() * Math.max(1, roofH - 2))
+    const frame = [25, 26, 27, 29, 30][Math.floor(rnd() * 5)] + 14 * 37
+    refs.lit(scene.add.image(ux * TILE, uy * TILE, 'city', frame).setOrigin(0).setDepth(1.5))
+  }
+
+  if (b.antenna) {
+    const ax = (b.x + b.w - 3) * TILE
+    const ay = (b.y + 1) * TILE
+    const g = scene.add.graphics().setDepth(1.6)
+    g.lineStyle(1, 0x8a96ad, 1).lineBetween(ax, ay + 20, ax, ay - 26)
+    g.lineBetween(ax - 6, ay - 10, ax + 6, ay - 10).lineBetween(ax - 4, ay - 18, ax + 4, ay - 18)
+    g.lineBetween(ax, ay + 20, ax - 8, ay + 28).lineBetween(ax, ay + 20, ax + 8, ay + 28)
+    refs.lit(g)
+    const beacon = scene.add.rectangle(ax, ay - 27, 3, 3, 0xff4f6a).setDepth(1.7)
+    const light = refs.addLight(ax, ay - 27, 50, 0xff4f6a, 1.5)
+    if (!calm)
+      scene.tweens.add({
+        targets: beacon,
+        alpha: { from: 1, to: 0.15 },
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        onUpdate: () => light?.setIntensity(beacon.alpha * 1.5),
+      })
+  }
+}

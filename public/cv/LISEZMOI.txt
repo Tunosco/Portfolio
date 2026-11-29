@@ -1,0 +1,1 @@
+Dépose ici ton CV sous le nom CV.pdf (chemin configurable dans src/data/profile.ts, objet cv).

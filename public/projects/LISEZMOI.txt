@@ -1,0 +1,1 @@
+Captures des projets (ex. bridgeevent.png), à référencer dans src/data/projects.ts (champ image).
