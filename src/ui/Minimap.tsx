@@ -45,7 +45,7 @@ export function CityMapCanvas({ scale, area, className }: { scale: number; area?
 export function Minimap() {
   return (
     <button className="minimap" onClick={() => actions.openPanel('map')} aria-label="Ouvrir la carte (M)" title="Carte (M)">
-      <CityMapCanvas scale={3} />
+      <CityMapCanvas scale={5} />
     </button>
   )
 }

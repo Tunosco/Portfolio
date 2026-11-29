@@ -3,9 +3,8 @@
  * Ajouter un objet dans `projects` suffit : une borne apparaît à l'endroit choisi (`wing`),
  * et une fiche dans le panneau Projets.
  *   universitaire, domaine → grande salle du bâtiment central (moitié gauche / moitié droite)
- *   jeux                   → bâtiment de gauche
+ *   jeux                   → bâtiment de gauche, « Développement »
  *   associatif             → bâtiment de droite
- *   place                  → borne en plein air sur la place
  *
  * Règle : ne rien inventer. Un champ inconnu reste `null` (ou []) et n'est pas affiché.
  * Illustration : déposer une image dans public/projects/ et renseigner `image`.
@@ -25,9 +24,8 @@ export type ProjectCategory = (typeof projectCategories)[number]
 export const wings = [
   { id: 'universitaire', title: 'Projets universitaires', short: 'UNIV', color: 0xe8c170, desc: 'Projets réalisés dans le cadre du BUT Science des Données. Bâtiment central.' },
   { id: 'domaine', title: 'Projets data', short: 'DATA', color: 0x4fd1e8, desc: 'Projets liés à mon domaine : data engineering, BI, analyse de données. Bâtiment central.' },
-  { id: 'jeux', title: 'Jeux vidéo et création', short: 'JEUX', color: 0xff4fa3, desc: 'Développement et création de jeux vidéo. Bâtiment de gauche.' },
+  { id: 'jeux', title: 'Développement', short: 'DEV', color: 0xff4fa3, desc: 'Développement web, jeux vidéo et projets personnels. Bâtiment de gauche.' },
   { id: 'associatif', title: 'Projets associatifs', short: 'ASSO', color: 0x46e0b0, desc: 'Projets menés dans le monde associatif. Bâtiment de droite. L’engagement scout est détaillé dans le parcours.' },
-  { id: 'place', title: 'Entrepreneuriat', short: 'PLACE', color: 0xffa24c, desc: 'Projets entrepreneuriaux, présentés sur la place.' },
 ] as const
 export type WingId = (typeof wings)[number]['id']
 
@@ -51,7 +49,7 @@ export const projects: Project[] = [
   {
     id: 'bridgeevent',
     title: 'BridgeEvent',
-    wing: 'place',
+    wing: 'jeux',
     categories: ['Développement Web', 'Projets personnels'],
     summary:
       'Plateforme de mise en relation entre clients et prestataires événementiels, développée dans le cadre de Pépite Méditerranée.',

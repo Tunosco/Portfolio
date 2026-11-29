@@ -30,7 +30,7 @@ export const dialogues: Record<string, Dialogue> = {
     row: 6,
     lines: [
       'Nouveau en ville ? ZQSD, WASD ou les flèches pour marcher, Maj pour courir, E ou Espace pour interagir. Les touches se changent dans le panneau Commandes, en haut à droite.',
-      'Les projets sont dans les trois bâtiments du haut : on entre par la porte. Au centre, universitaires et data ; à gauche, les jeux vidéo ; à droite, l’associatif. Compétences, parcours et CV à gauche de la place, contact à droite.',
+      'Suis le chemin. D’abord, compétences et certifications à gauche, avec Marthe pour le parcours et Claire pour le CV ; missions et salle des serveurs à droite. Plus loin, le bâtiment Développement à gauche, l’Associatif à droite, et en face le bâtiment des projets universitaires et data, avec la boîte aux lettres devant.',
       'Pressé ? Les boutons en haut de l’écran ouvrent directement les projets, les compétences, le CV et le contact.',
     ],
     action: { label: 'Ouvrir la carte de la ville', panel: 'map' },
@@ -61,7 +61,7 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Gabriel a le statut d’étudiant-entrepreneur au sein de Pépite Méditerranée.',
       'Il y développe BridgeEvent, une plateforme qui met en relation des clients et des prestataires événementiels : bridgeevent.fr.',
-      'Pour lui écrire, sa boîte aux lettres est juste au-dessus de moi : e-mail, LinkedIn et GitHub. Sa borne BridgeEvent est au milieu de la place.',
+      'Pour lui écrire, sa boîte aux lettres est juste à côté de moi : e-mail, LinkedIn et GitHub. Sa borne BridgeEvent est dans le bâtiment Développement, à gauche.',
     ],
     action: { label: 'Ouvrir les contacts', panel: 'contact' },
   },
@@ -91,7 +91,7 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Tiens, quelqu’un m’a trouvé. Peu de visiteurs se glissent dans cette ruelle entre deux bâtiments.',
       'Une anecdote : la musique que tu entends quand le son est activé n’existe dans aucun fichier. Ton navigateur la synthétise en direct.',
-      'Un autre secret : dans la salle des serveurs, en bas à droite de la place, le serveur racine a des choses à raconter.',
+      'Un autre secret : dans la salle des serveurs, à droite du chemin, le serveur racine a des choses à raconter.',
     ],
     secret: 'hidden-npc',
   },

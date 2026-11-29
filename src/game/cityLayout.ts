@@ -146,17 +146,20 @@ export const areaOf = (tx: number, ty: number): Area =>
 export type Door = { id: Exclude<Area, 'city'>; name: string; door: { x: number; y: number }; gap: { x: number; y: number } }
 const gapOf = (a: Rect) => ({ x: a.x + Math.floor(a.w / 2) - 1, y: a.y + a.h - 1 })
 export const DOORS_IN: Door[] = [
-  { id: 'jeux', name: 'Jeux vidéo et création', door: { x: 9, y: 6 }, gap: gapOf(AREAS.jeux) },
+  { id: 'jeux', name: 'Développement', door: { x: 14, y: 9 }, gap: gapOf(AREAS.jeux) },
   { id: 'central', name: 'Projets universitaires et data', door: { x: 24, y: 8 }, gap: gapOf(AREAS.central) },
-  { id: 'asso', name: 'Projets associatifs', door: { x: 39, y: 6 }, gap: gapOf(AREAS.asso) },
+  { id: 'asso', name: 'Projets associatifs', door: { x: 34, y: 9 }, gap: gapOf(AREAS.asso) },
 ]
+
+/** Salle des serveurs à ciel ouvert, à droite du chemin. */
+const SERVER_ROOM: Rect = { x: 28, y: 17, w: 7, h: 6 }
 
 /** Zones nommées (HUD, succès). La première qui contient la tuile l'emporte. */
 export type Zone = { id: string; name: string; color: number; rect: Rect; area: Area }
 export const ZONES: Zone[] = [
-  { id: 'servers', name: 'Salle des serveurs', color: 0xff4fa3, rect: { x: 39, y: 16, w: 6, h: 9 }, area: 'city' },
+  { id: 'servers', name: 'Salle des serveurs', color: 0xff4fa3, rect: SERVER_ROOM, area: 'city' },
   { id: 'central', name: 'Projets universitaires et data', color: 0x9d7bff, rect: AREAS.central, area: 'central' },
-  { id: 'jeux', name: 'Jeux vidéo et création', color: 0xff4fa3, rect: AREAS.jeux, area: 'jeux' },
+  { id: 'jeux', name: 'Développement', color: 0xff4fa3, rect: AREAS.jeux, area: 'jeux' },
   { id: 'asso', name: 'Projets associatifs', color: 0x46e0b0, rect: AREAS.asso, area: 'asso' },
   { id: 'plaza', name: 'Data City', color: 0xffa24c, rect: { x: 3, y: 0, w: MAP_W - 6, h: MAP_H - 3 }, area: 'city' },
 ]
@@ -165,7 +168,8 @@ export const BUILDING_ZONES = ['central', 'jeux', 'asso']
 /** Lieux proposés par la carte (téléportation). Coordonnées en tuiles (pieds du joueur). */
 export type Place = { id: string; name: string; sub: string; spawn: { x: number; y: number }; color: number }
 export const PLACES: Place[] = [
-  { id: 'plaza', name: 'Place centrale', sub: 'Gabriel, accueil', spawn: { x: 24, y: 16 }, color: 0xffa24c },
+  // premier lieu = point d'arrivée : juste devant Gabriel, face au chemin
+  { id: 'plaza', name: 'Entrée de la ville', sub: 'Gabriel, accueil', spawn: { x: 24, y: 24 }, color: 0xffa24c },
   ...DOORS_IN.map((d) => ({
     id: d.id,
     name: d.name,
@@ -173,8 +177,9 @@ export const PLACES: Place[] = [
     spawn: { x: d.gap.x, y: d.gap.y - 2 },
     color: ZONES.find((z) => z.id === d.id)!.color,
   })),
-  { id: 'skills', name: 'Compétences, parcours, CV', sub: 'À gauche de la place', spawn: { x: 8, y: 15 }, color: 0x4fd1e8 },
-  { id: 'contact', name: 'Contact, missions', sub: 'À droite de la place', spawn: { x: 38, y: 14 }, color: 0x46e0b0 },
+  { id: 'skills', name: 'Compétences, certifications', sub: 'À gauche du chemin', spawn: { x: 21, y: 17 }, color: 0x4fd1e8 },
+  { id: 'missions', name: 'Missions, salle des serveurs', sub: 'À droite du chemin', spawn: { x: 26, y: 15 }, color: 0xffa24c },
+  { id: 'contact', name: 'Boîte aux lettres', sub: 'Devant le bâtiment des projets', spawn: { x: 25, y: 11 }, color: 0x46e0b0 },
 ]
 
 /* ---------------- objets de la carte ---------------- */
@@ -321,64 +326,60 @@ export function buildCity(): CityMap {
     ground[14][MAP_W - 3 + i] = G.zebraH
   }
 
-  // les trois bâtiments, tous enterables
-  building({ x: 3, y: 0, w: 12, h: 7, roof: 'red', wall: 'brick', doors: [6], label: 'JEUX VIDÉO', color: 0xff4fa3 })
-  building({ x: 16, y: 0, w: 16, h: 9, roof: 'beige', wall: 'sand', doors: [8], label: 'PROJETS', color: 0x9d7bff })
-  building({ x: 33, y: 0, w: 12, h: 7, roof: 'light', wall: 'glass', doors: [6], label: 'ASSOCIATIF', color: 0x46e0b0 })
-  sign('vertical', 13, 5)
-  sign('orange', 17, 7)
-  sign('textTeal', 29, 7)
-  sign('teal', 34, 5)
+  // les trois bâtiments, resserrés pour tenir ensemble à l'écran ; le central est en retrait
+  building({ x: 10, y: 3, w: 8, h: 7, roof: 'red', wall: 'brick', doors: [4], label: 'DÉVELOPPEMENT', color: 0xff4fa3 })
+  building({ x: 19, y: 0, w: 10, h: 9, roof: 'beige', wall: 'sand', doors: [5], label: 'PROJETS', color: 0x9d7bff })
+  building({ x: 30, y: 3, w: 8, h: 7, roof: 'light', wall: 'glass', doors: [4], label: 'ASSOCIATIF', color: 0x46e0b0 })
+  sign('vertical', 16, 8)
+  sign('orange', 20, 7)
+  sign('textTeal', 26, 7)
+  sign('teal', 31, 8)
   for (const d of DOORS_IN)
     interact({ id: `door-${d.id}`, label: `Entrer : ${d.name}`, x: d.door.x, y: d.door.y, look: { none: true, w: 1 }, action: { type: 'door', door: d.id, dir: 'in' } })
 
-  // sols
+  // sols : un chemin qui monte de l'arrivée (en bas) jusqu'au bâtiment des projets, puis une allée vers les deux autres
+  fill({ x: 4, y: 13, w: 17, h: 11 }, G.plaza)
+  fill({ x: 27, y: 13, w: 17, h: 11 }, G.plaza)
+  fill({ x: 10, y: 10, w: 28, h: 2 }, G.cobble)
   fill({ x: 22, y: 9, w: 4, h: 18 }, G.cobble)
-  fill({ x: 18, y: 11, w: 12, h: 9 }, G.cobble)
-  fill({ x: 4, y: 9, w: 11, h: 15 }, G.plaza)
-  fill({ x: 33, y: 9, w: 11, h: 7 }, G.plaza)
-  fill({ x: 39, y: 16, w: 6, h: 9 }, G.concrete)
+  fill(SERVER_ROOM, G.concrete)
 
-  // accueil
-  npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 27, y: 13, facing: 'down' })
-  npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 20, y: 17, facing: 'right', wander: 1 })
-  interact({ id: 'welcome', label: 'Panneau « Welcome to Data City »', x: 31, y: 24, look: { holo: 'welcome', w: 9, h: 2, color: 0x4fd1e8 }, action: { type: 'panel', panel: 'map' } })
-  kiosks('place', 18, 22, 3, 3)
+  // arrivée : Gabriel face au visiteur, Nox un peu à l'écart
+  npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 24, y: 23, facing: 'down' })
+  npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 20, y: 25, facing: 'right', wander: 1 })
+  interact({ id: 'welcome', label: 'Panneau « Welcome to Data City »', x: 39, y: 25, look: { holo: 'welcome', w: 9, h: 2, color: 0x4fd1e8 }, action: { type: 'panel', panel: 'map' } })
 
-  // à gauche : compétences, certifications, parcours, CV
-  interact({ id: 'skills', label: 'Écran : compétences', x: 6, y: 11, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
-  interact({ id: 'certifications', label: 'Panneau : certifications', x: 12, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFS' }, action: { type: 'panel', panel: 'certifications' } })
-  interact({ id: 'journey', label: 'Registre : parcours', x: 6, y: 18, look: { holo: 'board', w: 3, h: 2, color: 0xe8c170, title: 'PARCOURS' }, action: { type: 'panel', panel: 'journey' } })
-  interact({ id: 'resume', label: 'Poste de travail : CV', x: 12, y: 18, look: { prop: 'terminal' }, action: { type: 'panel', panel: 'resume' } })
-  npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 9, y: 14, facing: 'down', wander: 1 })
-  npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 5, y: 21, facing: 'right' })
-  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 21, facing: 'left' })
+  // à gauche du chemin : compétences et certifications
+  interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
+  interact({ id: 'certifications', label: 'Panneau : certifications', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFS' }, action: { type: 'panel', panel: 'certifications' } })
+  npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 14, y: 17, facing: 'down', wander: 1 })
+  npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 7, y: 21, facing: 'right' })
+  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 22, facing: 'left' })
 
-  // à droite : boîte aux lettres (contact), journal des missions
-  interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 35, y: 11, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
-  interact({ id: 'journal', label: 'Panneau : journal des missions', x: 41, y: 11, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 38, y: 14, facing: 'down', wander: 1 })
+  // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
+  interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
+  ;[32, 33, 34].forEach((x) => prop('server', x, SERVER_ROOM.y + 1))
+  prop('server', 34, SERVER_ROOM.y + 4)
+  interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
 
-  // salle des serveurs, à ciel ouvert
-  ;[40, 41, 42, 43].forEach((x) => prop('server', x, 17))
-  prop('server', 40, 20)
-  prop('server', 43, 20)
-  interact({ id: 'secret-root', label: 'Serveur racine', x: 42, y: 23, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
+  // au bout du chemin : boîte aux lettres devant le bâtiment des projets
+  interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
+  npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 28, y: 11, facing: 'left', wander: 1 })
 
   // distributeurs (décor) ; easter egg : habitant caché dans la ruelle entre deux bâtiments
   prop('vendGreen', 4, 25)
   prop('vendOrange', 5, 25)
-  npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 15, y: 1, facing: 'down' })
+  npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 18, y: 1, facing: 'down' })
 
   // mobilier et éclairage
   lamps([[3, 8], [44, 8], [3, 26], [44, 26]], 'streetlight')
-  lamps([[18, 10], [29, 10], [18, 20], [29, 20]])
-  trees([[15, 9], [32, 9], [3, 15], [44, 15], [15, 25], [37, 25]])
-  prop('bench', 9, 23)
-  prop('bench', 36, 21)
-  prop('pot', 21, 9)
-  prop('pot', 26, 9)
-  prop('bin', 21, 26)
+  lamps([[21, 14], [26, 14], [21, 19], [26, 19]])
+  trees([[5, 3], [42, 3], [7, 8], [40, 8], [3, 15], [44, 15], [6, 13], [41, 13]])
+  prop('bench', 14, 24)
+  prop('bench', 37, 21)
+  prop('pot', 20, 9)
+  prop('pot', 27, 9)
+  prop('bin', 17, 26)
   prop('hydrant', 34, 26)
 
   /* ===================== INTÉRIEURS ===================== */

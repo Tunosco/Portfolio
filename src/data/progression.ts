@@ -14,12 +14,12 @@ export type Progress = {
 
 /** Une mission se valide quand la section correspondante est réellement ouverte. */
 export const missions = [
-  { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, au centre de la place.' },
-  { section: 'skills', title: 'Explorer les compétences', hint: 'Le terminal des compétences, à gauche de la place.' },
-  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments en haut de la place.' },
-  { section: 'journey', title: 'Découvrir le parcours', hint: 'Le registre du parcours, en bas à gauche.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Le poste de travail, à droite du registre.' },
-  { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'À droite de la place.' },
+  { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, à l’entrée de la ville.' },
+  { section: 'skills', title: 'Explorer les compétences', hint: 'L’écran des compétences, à gauche du chemin.' },
+  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments au bout du chemin.' },
+  { section: 'journey', title: 'Découvrir le parcours', hint: 'Parle à Marthe, l’archiviste, à gauche du chemin.' },
+  { section: 'resume', title: 'Accéder au CV', hint: 'Parle à Claire, la recruteuse, ou utilise le bouton CV en haut de l’écran.' },
+  { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'Devant le bâtiment des projets, au bout du chemin.' },
 ] as const
 
 export type Achievement = {
