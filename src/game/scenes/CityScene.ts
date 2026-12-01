@@ -401,16 +401,19 @@ export class CityScene extends Phaser.Scene {
     if (!blocked) {
       vx = +this.down('right') - +this.down('left') + virtualPad.x
       vy = +this.down('down') - +this.down('up') + virtualPad.y
-      const len = Math.hypot(vx, vy)
-      if (len > 1) {
-        vx /= len
-        vy /= len
+      // Normalisation en norme 1 : en diagonale, les deux composantes totalisent
+      // la même vitesse qu'un déplacement horizontal ou vertical.
+      const magnitude = Math.abs(vx) + Math.abs(vy)
+      if (magnitude > 1) {
+        vx /= magnitude
+        vy /= magnitude
       }
       run = this.down('run') || virtualPad.run
     }
-    const speed = run ? RUN : WALK
+    const moving = Math.abs(vx) + Math.abs(vy) > 0.15
+    const speed = moving && run ? RUN : WALK
     this.player.setVelocity(vx * speed, vy * speed)
-    if (Math.abs(vx) + Math.abs(vy) > 0.15) {
+    if (moving) {
       this.facing = facingOf(vx, vy, this.facing)
       this.player.anims.play(walkKey(PLAYER_ROW, this.facing), true)
       this.player.anims.timeScale = run ? 1.7 : 1

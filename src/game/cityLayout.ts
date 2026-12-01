@@ -310,7 +310,7 @@ export function buildCity(): CityMap {
     m.solids.push(r)
   }
   /** Kiosques des projets en anneau autour du panneau de section (cx, cy) : côtés, puis dessous, puis dessus. */
-  const RING: [number, number][] = [[-4, 0], [4, 0], [-3, 3], [3, 3], [-3, -3], [3, -3]]
+  const RING: [number, number][] = [[-5, 0], [5, 0], [-4, 4], [4, 4], [-4, -4], [4, -4]]
   const kiosks = (wing: string, cx: number, cy: number) =>
     projects
       .filter((p) => p.wing === wing)
@@ -373,7 +373,7 @@ export function buildCity(): CityMap {
 
   // à gauche du chemin : compétences et certifications
   interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
-  interact({ id: 'certifications', label: 'Panneau : certifications', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFS' }, action: { type: 'panel', panel: 'certifications' } })
+  interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
   npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 14, y: 17, facing: 'down', wander: 1 })
   npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 7, y: 21, facing: 'right' })
   npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 22, facing: 'left' })
@@ -434,6 +434,7 @@ export function buildCity(): CityMap {
       for (let x = a.x; x < a.x + a.w; x++) walls[a.y + row][x] = t(x === a.x ? 1 : x === a.x + a.w - 1 ? 3 : 2, 9 + row)
     m.solids.push({ x: a.x, y: a.y, w: a.w, h: 2 })
     const gap = gapOf(a)
+    wallTop({ x: a.x, y: a.y, w: a.w, h: 2 })
     wallTop({ x: a.x, y: a.y + 2, w: 1, h: a.h - 2 })
     wallTop({ x: a.x + a.w - 1, y: a.y + 2, w: 1, h: a.h - 2 })
     wallTop({ x: a.x, y: gap.y, w: gap.x - a.x, h: 1 })
