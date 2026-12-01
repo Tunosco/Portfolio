@@ -158,11 +158,11 @@ const HALL_L = hall(AREAS.jeux, AREAS.central)
 const HALL_R = hall(AREAS.central, AREAS.asso)
 export const CORRIDORS: Rect[] = [HALL_L, HALL_R]
 /** Ouvertures percées dans les murs latéraux des salles vers les couloirs. */
-export const OPENINGS: { area: Exclude<Area, 'city'>; rect: Rect; label: string }[] = [
-  { area: 'jeux', rect: { x: HALL_L.x - 1, y: HALL_L.y, w: 1, h: 2 }, label: 'PROJETS' },
-  { area: 'central', rect: { x: HALL_L.x + HALL_L.w, y: HALL_L.y, w: 1, h: 2 }, label: 'DÉVELOPPEMENT' },
-  { area: 'central', rect: { x: HALL_R.x - 1, y: HALL_R.y, w: 1, h: 2 }, label: 'ASSOCIATIF' },
-  { area: 'asso', rect: { x: HALL_R.x + HALL_R.w, y: HALL_R.y, w: 1, h: 2 }, label: 'PROJETS' },
+export const OPENINGS: { area: Exclude<Area, 'city'>; rect: Rect }[] = [
+  { area: 'jeux', rect: { x: HALL_L.x - 1, y: HALL_L.y, w: 1, h: 2 } },
+  { area: 'central', rect: { x: HALL_L.x + HALL_L.w, y: HALL_L.y, w: 1, h: 2 } },
+  { area: 'central', rect: { x: HALL_R.x - 1, y: HALL_R.y, w: 1, h: 2 } },
+  { area: 'asso', rect: { x: HALL_R.x + HALL_R.w, y: HALL_R.y, w: 1, h: 2 } },
 ]
 /** Tout le bloc des intérieurs (salles et couloirs) : la caméra y suit le joueur. */
 export const INTERIOR: Rect = { x: AREAS.jeux.x, y: 0, w: AREAS.asso.x + AREAS.asso.w - AREAS.jeux.x, h: AREAS.central.h }
@@ -309,16 +309,18 @@ export function buildCity(): CityMap {
     m.wallTops.push(r)
     m.solids.push(r)
   }
-  const kiosks = (wing: string, x0: number, y0: number, perRow: number, step: number) =>
+  /** Kiosques des projets en anneau autour du panneau de section (cx, cy) : côtés, puis dessous, puis dessus. */
+  const RING: [number, number][] = [[-4, 0], [4, 0], [-3, 3], [3, 3], [-3, -3], [3, -3]]
+  const kiosks = (wing: string, cx: number, cy: number) =>
     projects
       .filter((p) => p.wing === wing)
-      .slice(0, perRow * 2)
+      .slice(0, RING.length) // shortcut: 6 projets max par section, agrandir RING au-delà
       .forEach((p, k) =>
         interact({
           id: `project-${p.id}`,
           label: `Projet : ${p.title}`,
-          x: x0 + (k % perRow) * step,
-          y: y0 + Math.floor(k / perRow) * 3,
+          x: cx + RING[k][0],
+          y: cy + RING[k][1],
           look: { prop: 'kiosk' },
           action: { type: 'panel', panel: 'projects', arg: p.id },
         }),
@@ -427,7 +429,7 @@ export function buildCity(): CityMap {
   }
 
   /** Pièce vue de dessus : mur du fond en façade, murs latéraux et mur du bas percé d'une porte. */
-  const room = (a: Rect, title: string, color: number) => {
+  const room = (a: Rect) => {
     for (let row = 0; row < 2; row++)
       for (let x = a.x; x < a.x + a.w; x++) walls[a.y + row][x] = t(x === a.x ? 1 : x === a.x + a.w - 1 ? 3 : 2, 9 + row)
     m.solids.push({ x: a.x, y: a.y, w: a.w, h: 2 })
@@ -439,58 +441,42 @@ export function buildCity(): CityMap {
     m.solids.push({ x: a.x, y: a.y + a.h, w: a.w, h: 1 })
     fill({ x: gap.x, y: gap.y, w: 2, h: 1 }, G.cobble)
     for (let x = a.x + 3; x < a.x + a.w - 2; x += 5) m.windows.push({ x, y: a.y, tile: WINDOWS.brick })
-    if (title) m.labels.push({ text: title, x: a.x + a.w / 2, y: a.y + 0.9, color })
     const door = DOORS_IN.find((d) => d.gap.x === gap.x && d.gap.y === gap.y)!
     interact({ id: `exit-${door.id}`, label: 'Sortir : retour sur la place', x: gap.x, y: gap.y, look: { none: true, w: 2 }, action: { type: 'door', door: door.id, dir: 'out' } })
   }
 
   // bâtiment central : une grande salle, projets universitaires à gauche, projets data à droite
   const C = AREAS.central
-  room(C, '', 0)
+  room(C)
   fill({ x: C.x + 1, y: C.y + 2, w: 14, h: 10 }, G.sand)
   fill({ x: C.x + 15, y: C.y + 2, w: 14, h: 10 }, G.plaza)
   fill({ x: C.x + 1, y: C.y + 12, w: C.w - 2, h: 2 }, G.cobble)
   for (const [id, x0] of [['universitaire', C.x + 1], ['domaine', C.x + 15]] as const) {
     const w = wing(id)
-    m.labels.push({ text: w.title.toUpperCase(), x: x0 + 7, y: C.y + 0.9, color: w.color })
     m.lights.push({ x: x0 + 7, y: C.y + 7, color: w.color, radius: 130, intensity: 0.9 })
-    interact({ id: `board-${id}`, label: w.title, x: x0 + 7, y: C.y + 4, look: { holo: 'board', w: 3, h: 2, color: w.color, title: w.short }, action: { type: 'panel', panel: 'projects', arg: `wing:${id}` } })
-    kiosks(id, x0 + 2, C.y + 8, 4, 3)
+    interact({ id: `board-${id}`, label: w.title, x: x0 + 7, y: C.y + 7, look: { holo: 'board', w: 5, h: 2, color: w.color, title: w.short }, action: { type: 'panel', panel: 'projects', arg: `wing:${id}` } })
+    kiosks(id, x0 + 7, C.y + 7)
   }
   m.lights.push({ x: C.x + 15, y: C.y + 13, color: 0xffd7a0, radius: 120, intensity: 0.8 })
-  prop('drawers', C.x + 1, C.y + 2)
-  prop('drawers', C.x + 2, C.y + 2)
-  prop('server', C.x + 27, C.y + 2)
-  prop('server', C.x + 28, C.y + 2)
-  prop('pot', C.x + 14, C.y + 2)
-  prop('pot', C.x + 15, C.y + 2)
   npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: C.x + 10, y: C.y + 12, facing: 'down', wander: 1 })
 
   // bâtiment de gauche : jeux vidéo et création
   const J = AREAS.jeux
   const wj = wing('jeux')
-  room(J, wj.title.toUpperCase(), wj.color)
+  room(J)
   fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.concrete)
   m.lights.push({ x: J.x + 9, y: J.y + 6, color: wj.color, radius: 130, intensity: 0.9 })
-  interact({ id: 'board-jeux', label: wj.title, x: J.x + 9, y: J.y + 4, look: { holo: 'board', w: 3, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
-  kiosks('jeux', J.x + 3, J.y + 7, 4, 4)
-  prop('vendGreen', J.x + 1, J.y + 3)
-  prop('vendOrange', J.x + 2, J.y + 3)
-  prop('terminal', J.x + 16, J.y + 3)
-  prop('atm', J.x + 15, J.y + 3)
+  interact({ id: 'board-jeux', label: wj.title, x: J.x + 9, y: J.y + 6, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
+  kiosks('jeux', J.x + 9, J.y + 6)
 
   // bâtiment de droite : projets associatifs
   const A = AREAS.asso
   const wa = wing('associatif')
-  room(A, wa.title.toUpperCase(), wa.color)
+  room(A)
   fill({ x: A.x + 1, y: A.y + 2, w: A.w - 2, h: A.h - 3 }, G.sand)
   m.lights.push({ x: A.x + 9, y: A.y + 6, color: wa.color, radius: 130, intensity: 0.9 })
-  interact({ id: 'board-asso', label: wa.title, x: A.x + 9, y: A.y + 4, look: { holo: 'board', w: 3, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
-  kiosks('associatif', A.x + 3, A.y + 7, 4, 4)
-  prop('crate', A.x + 1, A.y + 2)
-  prop('boxes', A.x + 2, A.y + 2)
-  prop('bench', A.x + 15, A.y + 9)
-  prop('pot', A.x + 16, A.y + 2)
+  interact({ id: 'board-asso', label: wa.title, x: A.x + 9, y: A.y + 6, look: { holo: 'board', w: 5, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
+  kiosks('associatif', A.x + 9, A.y + 6)
 
   // couloirs entre les trois salles, fermés en haut et en bas
   for (const c of CORRIDORS) {
@@ -502,9 +488,6 @@ export function buildCity(): CityMap {
   for (const o of OPENINGS) {
     carve(o.rect)
     fill(o.rect, G.cobble)
-    // étiquette dans la salle, à côté de l'ouverture
-    const right = o.rect.x === AREAS[o.area].x + AREAS[o.area].w - 1
-    m.labels.push({ text: o.label, x: right ? o.rect.x - 3 : o.rect.x + 4, y: o.rect.y - 1.2, color: 0x9d7bff })
   }
 
   return m
