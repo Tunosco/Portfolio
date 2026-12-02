@@ -73,7 +73,7 @@ export function Intro() {
         <p>Parcours les différents quartiers pour découvrir mon univers, mes compétences et mes réalisations.</p>
         <ul className="intro-keys">
           <li>
-            <kbd>ZQSD</kbd> <kbd>WASD</kbd> <kbd>flèches</kbd> se déplacer, <kbd>Maj</kbd> courir
+            <kbd>ZQSD</kbd> <kbd>WASD</kbd> <kbd>flèches</kbd> courir, <kbd>Maj</kbd> marcher
           </li>
           <li>
             <kbd>E</kbd> ou <kbd>Espace</kbd> interagir, ou clic sur un objet

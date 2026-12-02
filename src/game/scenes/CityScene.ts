@@ -377,7 +377,7 @@ export class CityScene extends Phaser.Scene {
     if (this.transitioning) return
     const d = DOORS_IN.find((x) => x.id === id)!
     if (dir === 'in') this.moveTo((d.gap.x + 1) * TILE, (d.gap.y - 1) * TILE, 'up')
-    else this.moveTo((d.door.x + 0.5) * TILE, (d.door.y + 3) * TILE, 'down')
+    else this.moveTo((d.door.x + 1) * TILE, (d.door.y + 3) * TILE, 'down')
   }
 
   private teleport(id: string) {
@@ -401,22 +401,23 @@ export class CityScene extends Phaser.Scene {
     if (!blocked) {
       vx = +this.down('right') - +this.down('left') + virtualPad.x
       vy = +this.down('down') - +this.down('up') + virtualPad.y
-      // Normalisation en norme 1 : en diagonale, les deux composantes totalisent
-      // la même vitesse qu'un déplacement horizontal ou vertical.
-      const magnitude = Math.abs(vx) + Math.abs(vy)
-      if (magnitude > 1) {
-        vx /= magnitude
-        vy /= magnitude
-      }
       run = this.down('run') || virtualPad.run
     }
-    const moving = Math.abs(vx) + Math.abs(vy) > 0.15
-    const speed = moving && run ? RUN : WALK
-    this.player.setVelocity(vx * speed, vy * speed)
+    const moving = Math.hypot(vx, vy) > 0.15
+    // Le déplacement rapide est le comportement par défaut ; Maj force la marche.
+    const speed = moving && !run ? RUN : WALK
+    const directionMagnitude = Math.hypot(vx, vy)
+    if (directionMagnitude > 0) {
+      // Normalise la direction : la vitesse résultante est √(vx² + vy²),
+      // sans additionner les composantes horizontale et verticale.
+      this.player.setVelocity((vx / directionMagnitude) * speed, (vy / directionMagnitude) * speed)
+    } else {
+      this.player.setVelocity(0, 0)
+    }
     if (moving) {
       this.facing = facingOf(vx, vy, this.facing)
       this.player.anims.play(walkKey(PLAYER_ROW, this.facing), true)
-      this.player.anims.timeScale = run ? 1.7 : 1
+      this.player.anims.timeScale = !run ? 1.7 : 1
     } else {
       this.player.anims.stop()
       this.player.setFrame(idleFrame(PLAYER_ROW, this.facing))
@@ -429,9 +430,10 @@ export class CityScene extends Phaser.Scene {
     // portes : on entre en poussant contre la porte, on sort en franchissant la brèche du mur du bas
     if (!blocked && this.area === 'city' && vy < 0)
       for (const d of DOORS_IN) {
-        const dx = Math.abs(this.player.x - (d.door.x + 0.5) * TILE)
-        // la hitbox (5 px de haut) bute sur la façade : les pieds s'arrêtent 5 px sous le bas du mur
-        if (dx < 7 && this.player.y <= (d.door.y + 1) * TILE + 7 && this.player.y > d.door.y * TILE) this.useDoor(d.id, 'in')
+        const dx = Math.abs(this.player.x - (d.door.x + 1) * TILE)
+        // La porte occupe deux cases : son axe est au centre de ces deux cases.
+        // La hitbox (5 px de haut) bute sur la façade avant l'ouverture.
+        if (dx < TILE && this.player.y <= (d.door.y + 1) * TILE + 7 && this.player.y > d.door.y * TILE) this.useDoor(d.id, 'in')
       }
     if (!blocked && this.area !== 'city') {
       const d = DOORS_IN.find((x) => x.id === this.area)!

@@ -12,7 +12,7 @@ const ACTIONS: { id: KeyAction; label: string }[] = [
   { id: 'down', label: 'Reculer (bas)' },
   { id: 'left', label: 'Gauche' },
   { id: 'right', label: 'Droite' },
-  { id: 'run', label: 'Courir (maintenir)' },
+  { id: 'run', label: 'Marcher (maintenir)' },
   { id: 'interact', label: 'Interagir, parler' },
 ]
 // touches réservées : fermer les fenêtres, naviguer au clavier

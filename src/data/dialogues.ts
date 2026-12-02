@@ -29,7 +29,7 @@ export const dialogues: Record<string, Dialogue> = {
     name: 'Nox, informaticien de garde',
     row: 6,
     lines: [
-      'Nouveau en ville ? ZQSD, WASD ou les flèches pour marcher, Maj pour courir, E ou Espace pour interagir. Les touches se changent dans le panneau Commandes, en haut à droite.',
+      'Nouveau en ville ? ZQSD, WASD ou les flèches pour courir, Maj pour marcher, E ou Espace pour interagir. Les touches se changent dans le panneau Commandes, en haut à droite.',
       'Suis le chemin. D’abord, compétences et certifications à gauche, avec Marthe pour le parcours et Claire pour le CV ; missions et salle des serveurs à droite. Plus loin, le bâtiment Développement à gauche, l’Associatif à droite, et en face le bâtiment des projets universitaires et data, avec la boîte aux lettres devant.',
       'Pressé ? Les boutons en haut de l’écran ouvrent directement les projets, les compétences, le CV et le contact.',
     ],

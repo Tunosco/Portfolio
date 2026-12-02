@@ -98,6 +98,7 @@ export function Projects({ arg }: { arg?: string }) {
   const [filter, setFilter] = useState<string>('Toutes')
   const [wing, setWing] = useState<string>(arg?.startsWith('wing:') ? arg.slice(5) : 'toutes')
   const wingInfo = wings.find((w) => w.id === wing)
+  const centralProjects = projects.filter((x) => x.wing === 'universitaire' || x.wing === 'domaine')
   const seen = useStore((s) => s.progress.projects)
 
   useEffect(() => {
@@ -108,17 +109,20 @@ export function Projects({ arg }: { arg?: string }) {
   if (p) return <ProjectDetail p={p} onBack={() => setSelected(null)} />
 
   const list = projects.filter(
-    (x) => (wing === 'toutes' || x.wing === wing) && (filter === 'Toutes' || x.categories.includes(filter as Project['categories'][number])),
+    (x) =>
+      (wing === 'toutes' || (wing === 'central' ? x.wing === 'universitaire' || x.wing === 'domaine' : x.wing === wing)) &&
+      (filter === 'Toutes' || x.categories.includes(filter as Project['categories'][number])),
   )
   return (
     <div>
       <div className="chips" role="group" aria-label="Filtrer par bâtiment">
-        {[{ id: 'toutes', title: 'Tous les lieux' }, ...wings].map((w) => (
+        {[{ id: 'toutes', title: 'Tous les lieux' }, { id: 'central', title: 'Projets data et universitaires' }, ...wings].map((w) => (
           <button key={w.id} className="chip" aria-pressed={wing === w.id} onClick={() => setWing(w.id)}>
-            {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : projects.filter((x) => x.wing === w.id).length}</span>
+            {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : w.id === 'central' ? centralProjects.length : projects.filter((x) => x.wing === w.id).length}</span>
           </button>
         ))}
       </div>
+      {wing === 'central' && <p className="muted">Tous les projets liés à la data et à l’université sont réunis dans la salle centrale.</p>}
       {wingInfo && <p className="muted">{wingInfo.desc}</p>}
       <div className="chips" role="group" aria-label="Filtrer par catégorie">
         {['Toutes', ...projectCategories].map((c) => {
