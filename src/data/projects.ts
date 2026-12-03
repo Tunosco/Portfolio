@@ -2,9 +2,9 @@
  * Projets exposés dans les bâtiments de la place.
  * Ajouter un objet dans `projects` suffit : une borne apparaît à l'endroit choisi (`wing`),
  * et une fiche dans le panneau Projets.
- *   universitaire, domaine â†’ grande salle du bÃ¢timent central (moitiÃ© gauche / moitiÃ© droite)
- *   jeux                   â†’ bÃ¢timent de gauche, Â« DÃ©veloppement Â»
- *   associatif             â†’ bÃ¢timent de droite
+ *   universitaire, domaine → grande salle du bâtiment central (moitié gauche / moitié droite)
+ *   jeux                   → bâtiment de gauche, « Développement »
+ *   associatif             → bâtiment de droite
  *
  * Règle : ne rien inventer. Un champ inconnu reste `null` (ou []) et n'est pas affiché.
  * Illustration : déposer une image dans public/projects/ et renseigner `image`.
@@ -78,21 +78,6 @@ export const projects: Project[] = [  {
     image: null,
   },
   {
-    id: 'battle-marketing',
-    title: 'Battle d’analyse de données marketing',
-    wing: 'universitaire',
-    categories: ['Data Science'],
-    summary: 'Battle d’analyse de données marketing.',
-    problem: null,
-    goals: [],
-    stack: [],
-    myRole: null,
-    results: [],
-    github: null,
-    demo: null,
-    image: null,
-  },
-  {
     id: 'projet-ratp',
     title: 'Projet RATP',
     wing: 'domaine',
@@ -124,7 +109,7 @@ export const projects: Project[] = [  {
   },
   {
     id: 'bridgeevent',
-    title: 'BridgeEvent',
+    title: 'BridgeEvent (JavaScript)',
     wing: 'jeux',
     categories: ['Développement Web', 'Projets personnels'],
     summary:
@@ -134,9 +119,9 @@ export const projects: Project[] = [  {
       'Réunir prestataires et clients sur une même plateforme.',
       'Faciliter la prise de contact pour un événement.',
     ],
-    stack: ['Supabase', 'Brevo (SMTP)'], // Ã€ COMPLÃ‰TER : front-end, hÃ©bergementâ€¦
-    myRole: 'Porteur du projet en tant quâ€™Ã©tudiant-entrepreneur : conception et dÃ©veloppement de la plateforme.',
-    results: [], // Ã€ COMPLÃ‰TER avec des rÃ©sultats vÃ©rifiables
+    stack: ['Supabase', 'Brevo (SMTP)'], // À COMPLÉTER : front-end, hébergement…
+    myRole: 'Porteur du projet en tant qu’étudiant-entrepreneur : conception et développement de la plateforme.',
+    results: [], // À COMPLÉTER avec des résultats vérifiables
     github: null,
     demo: 'https://bridgeevent.fr',
     image: null,
@@ -155,7 +140,7 @@ export const projects: Project[] = [  {
       'Restituer les mesures dans Power BI.',
     ],
     stack: ['Microsoft Fabric', 'API Open-Meteo', 'Power BI'],
-    myRole: null, // Ã€ COMPLÃ‰TER
+    myRole: null, // À COMPLÉTER
     results: ['15 villes françaises suivies, rafraîchissement toutes les 15 minutes.'],
     github: null,
     demo: null,
@@ -163,15 +148,15 @@ export const projects: Project[] = [  {
   },
   {
     id: 'data-city',
-    title: 'Data City, portfolio jouable',
+    title: 'Data City, portfolio jouable (TypeScript)',
     wing: 'jeux',
     categories: ['Jeux vidéo', 'Développement Web', 'Projets personnels'],
     summary:
       'Ce portfolio : une ville cyberpunk en pixel art à explorer, avec personnages, dialogues, missions, succès et ambiance sonore générée par le navigateur.',
     problem: 'Présenter un parcours data de façon mémorable sans perdre en lisibilité pour un recruteur pressé.',
-    goals: ['Rendre lâ€™exploration agrÃ©able au clavier, Ã  la souris et au tactile.', 'Garder un accÃ¨s direct Ã  chaque section depuis la barre du haut.'],
+    goals: ['Rendre l’exploration agréable au clavier, à la souris et au tactile.', 'Garder un accès direct à chaque section depuis la barre du haut.'],
     stack: ['Phaser 3', 'React', 'TypeScript', 'Vite', 'Web Audio API'],
-    myRole: null, // Ã€ COMPLÃ‰TER
+    myRole: null, // À COMPLÉTER
     results: [],
     github: 'https://github.com/Tunosco/Portfolio',
     demo: null,
@@ -183,17 +168,17 @@ export const projects: Project[] = [  {
     wing: 'universitaire',
     categories: ['Développement Web'],
     summary:
-      'Application de suivi dâ€™athlÃ¨tes (projet Sport du BUT) : donnÃ©es de capteurs, consentement RGPD par catÃ©gorie et accÃ¨s sÃ©parÃ©s selon le rÃ´le.',
+      'Application de suivi d’athlètes (projet Sport du BUT) : données de capteurs, consentement RGPD par catégorie et accès séparés selon le rôle.',
     problem: 'Exploiter des données de santé sensibles (fréquence cardiaque, GPS, sommeil) sans exposer plus que nécessaire.',
     goals: [
       'Recueillir un consentement RGPD distinct pour chaque catégorie de données.',
       'Réserver le dossier médical au médecin grâce à des accès par rôle.',
-      'Proposer un indicateur de forme explicable, dans lâ€™esprit de lâ€™AI Act.',
+      'Proposer un indicateur de forme explicable, dans l’esprit de l’AI Act.',
     ],
     stack: ['React', 'Tailwind CSS v4', 'Supabase'],
-    myRole: null, // Ã€ COMPLÃ‰TER
+    myRole: null, // À COMPLÉTER
     results: [],
-    github: null, // Ã€ COMPLÃ‰TER si le dÃ©pÃ´t est public
+    github: null, // À COMPLÉTER si le dépôt est public
     demo: null,
     image: null,
   },
@@ -204,15 +189,15 @@ export const projects: Project[] = [  {
     categories: ['Data Engineering', 'Business Intelligence'],
     summary:
       'Entrepôt de données des sessions Parcoursup 2018 à 2025 : architecture médaillon, modèle en étoile et rapport Power BI.',
-    problem: 'Comparer huit sessions de vÅ“ux alors que certaines dÃ©finitions dâ€™indicateurs changent dâ€™une annÃ©e Ã  lâ€™autre.',
+    problem: 'Comparer huit sessions de vœux alors que certaines définitions d’indicateurs changent d’une année à l’autre.',
     goals: [
       'Organiser les données en couches Bronze, Silver et Gold dans un Lakehouse.',
       'Construire un Warehouse en étoile et un modèle sémantique Direct Lake.',
       'Fiabiliser les chargements avec un pipeline et des contrôles qualité.',
     ],
     stack: ['Microsoft Fabric', 'Lakehouse', 'Warehouse', 'Power BI', 'DAX'],
-    myRole: null, // Ã€ COMPLÃ‰TER
-    results: ['DonnÃ©es de 2018 Ã  2025, comptÃ©es en vÅ“ux et non en candidats.'],
+    myRole: null, // À COMPLÉTER
+    results: ['Données de 2018 à 2025, comptées en vœux et non en candidats.'],
     github: null,
     demo: null,
     image: null,
@@ -233,12 +218,47 @@ export const projects: Project[] = [  {
     image: null,
   },
   {
-    id: 'infographies',
-    title: 'Infographies',
+    id: 'powerbi',
+    title: 'Ventes d’un hypermarché (Power BI)',
     wing: 'domaine',
+    categories: ['Business Intelligence'],
+    summary: 'Rapport Power BI pour un chef d’entreprise : 10 000 lignes de ventes sur 4 ans et 15 pays, du nettoyage au tableau de bord.',
+    problem: 'Quelles zones, quels pays, quels produits font vraiment la rentabilité ?',
+    goals: [],
+    stack: ['Power BI'],
+    myRole: null,
+    results: ['2,65 M€ de chiffre d’affaires et 373 k€ de profit sur 2017-2020, dont 165 k€ perdus en remises.'],
+    github: null,
+    demo: null,
+    image: null,
+  },
+  {
+    id: 'crypto-fabric',
+    title: 'Cryptomonnaies en temps réel',
+    wing: 'domaine',
+    categories: ['Data Engineering', 'Business Intelligence'],
+    summary:
+      'Chaîne de données complète sur Microsoft Fabric pour suivre BTC, ETH, SOL, BNB et XRP : collecte Binance et CoinGecko, couches Bronze, Silver et Gold, Warehouse et rapport Power BI.',
+    problem: 'Suivre cinq cryptomonnaies en continu sans perdre l’historique ni dépasser les quotas des API.',
+    goals: [
+      'Collecter les prix (Binance), la capitalisation et l’offre (CoinGecko).',
+      'Reprendre après interruption et signaler les mouvements inhabituels sans les supprimer.',
+      'Alimenter un rapport Power BI sans intervention manuelle.',
+    ],
+    stack: ['Microsoft Fabric', 'API Binance', 'API CoinGecko', 'Power BI'],
+    myRole: null,
+    results: ['109 689 bougies de marché pour 5 cryptomonnaies.'],
+    github: null,
+    demo: null,
+    image: null,
+  },
+  {
+    id: 'evaluation-performance',
+    title: 'Évaluation de la performance des entreprises technologiques',
+    wing: 'universitaire',
     categories: ['Data Science'],
-    summary: 'Création d’infographies pour présenter des données.',
-    problem: null,
+    summary: 'Étude de groupe sur les indicateurs financiers et d’innovation qui mesurent la performance dans le secteur technologique.',
+    problem: 'La relation entre innovation et performance diffère-t-elle selon la taille de l’entreprise (startup, scale-up, grand groupe) ?',
     goals: [],
     stack: [],
     myRole: null,
@@ -248,16 +268,16 @@ export const projects: Project[] = [  {
     image: null,
   },
   {
-    id: 'powerbi',
-    title: 'PowerBI',
-    wing: 'domaine',
-    categories: ['Business Intelligence'],
-    summary: 'Réalisation de tableaux de bord avec Power BI.',
+    id: 'winfirme',
+    title: 'Simulation de gestion Win-Firme',
+    wing: 'universitaire',
+    categories: ['Projets universitaires'],
+    summary: 'Simulation de gestion d’entreprise en équipe : production et vente de lunettes de soleil, avec compte rendu des décisions et des résultats.',
     problem: null,
     goals: [],
-    stack: ['Power BI'],
+    stack: [],
     myRole: null,
-    results: [],
+    results: ['En fin de simulation : 22,9 M€ de trésorerie nette, aucune dette financière et 24,3 M€ de résultats cumulés (2025-2033).'],
     github: null,
     demo: null,
     image: null,
@@ -342,26 +362,62 @@ export const projects: Project[] = [  {
     title: 'Direction de camp scout',
     wing: 'associatif',
     categories: ['Projets associatifs'],
-    summary: 'Organisation et direction de camps scouts en tant quâ€™animateur puis directeur de camp.',
+    summary: 'Organisation et direction de camps scouts en tant qu’animateur puis directeur de camp.',
     problem: null,
-    goals: ['PrÃ©parer le camp et son budget.', 'Encadrer lâ€™Ã©quipe dâ€™animation et les jeunes.'],
+    goals: ['Préparer le camp et son budget.', 'Encadrer l’équipe d’animation et les jeunes.'],
     stack: [],
-    myRole: 'Directeur de camp : gestion dâ€™Ã©quipe, organisation, budget.',
-    results: [], // Ã€ COMPLÃ‰TER : nombre de jeunes, durÃ©e, budgetâ€¦
+    myRole: 'Directeur de camp : gestion d’équipe, organisation, budget.',
+    results: [], // À COMPLÉTER : nombre de jeunes, durée, budget…
     github: null,
     demo: null,
     image: null,
   },
   {
     id: 'unity',
-    title: 'Jeux vidéo avec Unity',
+    title: 'Jeux vidéo avec Unity (C#)',
     wing: 'jeux',
     categories: ['Jeux vidéo', 'Projets personnels'],
     summary: 'Deux jeux développés avec Unity : un clone de Flappy Bird et un jeu de survie en 2,5D.',
     problem: null,
     goals: ['Apprendre le moteur Unity sur deux genres différents.'],
     stack: ['Unity', 'C#'],
-    myRole: null, // Ã€ COMPLÃ‰TER
+    myRole: null, // À COMPLÉTER
+    results: [],
+    github: null,
+    demo: null,
+    image: null,
+  },
+  {
+    id: 'bots-python',
+    title: 'Automatisation de jeux vidéo (Python)',
+    wing: 'jeux',
+    categories: ['Jeux vidéo', 'Projets personnels'],
+    summary:
+      'Bots Python qui jouent à des jeux de stratégie mobile à la place du joueur : ils repèrent les éléments du jeu à l’écran par reconnaissance d’images, puis cliquent et saisissent les commandes.',
+    problem: null,
+    goals: [
+      'Repérer ressources, boutons et monstres à l’écran par reconnaissance d’images, avec un seuil de confiance par élément.',
+      'Parcourir la carte par coordonnées, envoyer les troupes collecter, aider la guilde, activer un bouclier, trier les quêtes.',
+      'Arrêter le bot à tout moment avec la touche Espace.',
+    ],
+    stack: ['Python', 'pyautogui', 'keyboard', 'pywin32'],
+    myRole: null,
+    results: ['Mode d’emploi rédigé pour que d’autres joueurs installent et lancent le bot de récolte.'],
+    github: null,
+    demo: null,
+    image: null,
+  },
+  {
+    id: 'calculatrice-polynomes',
+    title: 'Calculatrice de polynômes (Java)',
+    wing: 'jeux',
+    categories: ['Projets universitaires'],
+    summary:
+      'Programme Java en console qui lit des polynômes à plusieurs variables puis les additionne, soustrait, multiplie ou divise (quotient et reste).',
+    problem: null,
+    goals: ['Modéliser polynômes et monômes en programmation orientée objet.', 'Valider chaque saisie et redemander en cas d’erreur.'],
+    stack: ['Java'],
+    myRole: null,
     results: [],
     github: null,
     demo: null,
@@ -369,7 +425,7 @@ export const projects: Project[] = [  {
   },
   {
     id: 'morpion',
-    title: 'Morpion en Python',
+    title: 'Morpion (Python)',
     wing: 'jeux',
     categories: ['Jeux vidéo'],
     summary: 'Jeu de morpion écrit en Python en programmation orientée objet, réalisé au lycée.',

@@ -1,8 +1,159 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react'
 import { projectCategories, projects, wings, type Project } from '../../data/projects'
+import slides from '../../data/slides.json' // généré par tools/build_slides.py
 import { actions, useStore } from '../../state/store'
 import { asset } from './Sections'
+
+type Deck = { title: string; dir: string; pages: number }
+
+/** Visionneuse des documents du projet : une image par page, flèches du clavier ou boutons. */
+function Slides({ decks, project }: { decks: Deck[]; project: string }) {
+  const [d, setD] = useState(0)
+  const [page, setPage] = useState(1)
+  const [zoom, setZoom] = useState(1)
+  const [full, setFull] = useState(false)
+  const view = useRef<HTMLDivElement>(null)
+  const deck = decks[d]
+  const go = (n: number) => (setPage(Math.min(deck.pages, Math.max(1, n))), setZoom(1))
+  const zoomBy = (k: number) => setZoom((z) => Math.min(4, Math.max(1, z + k)))
+  const src = (n: number) => asset(`${deck.dir}/${String(n).padStart(2, '0')}.jpg`)
+  useEffect(() => {
+    if (full) view.current?.focus()
+  }, [full])
+
+  // clic = zoom ×2 centré sur le point cliqué (ou retour à 100 %) ; clic maintenu = déplacer la page
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null)
+  const anchor = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null)
+  useLayoutEffect(() => {
+    const v = view.current
+    const a = anchor.current
+    anchor.current = null
+    if (!v || !a) return
+    const img = v.querySelector('img')!
+    v.scrollLeft = img.offsetLeft + a.fx * img.offsetWidth - a.cx
+    v.scrollTop = img.offsetTop + a.fy * img.offsetHeight - a.cy
+  }, [zoom])
+  const toggleZoom = (e: React.PointerEvent) => {
+    const v = view.current!
+    const r = v.querySelector('img')!.getBoundingClientRect()
+    const box = v.getBoundingClientRect()
+    anchor.current = { fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height, cx: e.clientX - box.left, cy: e.clientY - box.top }
+    setZoom((z) => (z > 1 ? 1 : 2))
+  }
+  const pointer = {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      const v = view.current!
+      drag.current = { x: e.clientX, y: e.clientY, left: v.scrollLeft, top: v.scrollTop, moved: false }
+      v.setPointerCapture(e.pointerId)
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const g = drag.current
+      if (!g) return
+      const dx = e.clientX - g.x
+      const dy = e.clientY - g.y
+      if (Math.abs(dx) + Math.abs(dy) > 4) g.moved = true
+      view.current!.scrollLeft = g.left - dx
+      view.current!.scrollTop = g.top - dy
+    },
+    // au toucher, le glissement natif fait défiler (pointercancel) ; un simple appui arrive ici
+    onPointerUp: (e: React.PointerEvent) => {
+      const g = drag.current
+      drag.current = null
+      if (e.pointerType === 'mouse' ? g && !g.moved : true) toggleZoom(e)
+    },
+  }
+
+  const content = (
+    <>
+      {decks.length > 1 && (
+        <div className="chips" role="group" aria-label="Choisir un document">
+          {decks.map((x, i) => (
+            <button key={x.dir} className="chip" aria-pressed={i === d} onClick={() => (setD(i), setPage(1), setZoom(1))}>
+              {x.title} <span className="chip-count">{x.pages}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div
+        ref={view}
+        className={`slides-view${zoom > 1 ? ' is-zoomed' : ''}`}
+        tabIndex={0}
+        {...pointer}
+        onKeyDown={(e) => {
+          const act: Record<string, () => void> = {
+            ArrowLeft: () => go(page - 1),
+            ArrowRight: () => go(page + 1),
+            '+': () => zoomBy(1),
+            '=': () => zoomBy(1),
+            '-': () => zoomBy(-1),
+          }
+          const fn = act[e.key]
+          if (!fn) return
+          e.preventDefault()
+          fn()
+        }}
+      >
+        <img
+          src={src(page)}
+          alt={`${deck.title}, page ${page} sur ${deck.pages}`}
+          // fiche : pleine largeur ; plein écran : page entière visible, puis zoom en hauteur
+          style={full ? (zoom > 1 ? { height: `${zoom * 100}%` } : { maxWidth: '100%', maxHeight: '100%', margin: 'auto' }) : { width: `${zoom * 100}%` }}
+          draggable={false}
+        />
+        {page < deck.pages && <link rel="prefetch" href={src(page + 1)} />}
+      </div>
+      <div className="slides-nav">
+        <button className="btn btn-ghost btn-small" onClick={() => go(page - 1)} disabled={page === 1} aria-label="Page précédente">
+          <ChevronLeft size={15} />
+        </button>
+        <span aria-live="polite">
+          {deck.title} · {page} / {deck.pages}
+        </span>
+        <button className="btn btn-ghost btn-small" onClick={() => go(page + 1)} disabled={page === deck.pages} aria-label="Page suivante">
+          <ChevronRight size={15} />
+        </button>
+        <span className="slides-tools">
+          <button className="btn btn-ghost btn-small" onClick={() => zoomBy(-1)} disabled={zoom === 1} aria-label="Dézoomer">
+            <ZoomOut size={15} />
+          </button>
+          <span aria-live="polite">{zoom * 100} %</span>
+          <button className="btn btn-ghost btn-small" onClick={() => zoomBy(1)} disabled={zoom === 4} aria-label="Zoomer">
+            <ZoomIn size={15} />
+          </button>
+          <button className="btn btn-ghost btn-small" onClick={() => setFull(!full)} aria-pressed={full}>
+            {full ? <Minimize2 size={15} /> : <Maximize2 size={15} />} {full ? 'Quitter le plein écran' : 'Plein écran'}
+          </button>
+        </span>
+      </div>
+    </>
+  )
+  // le plein écran sort du panneau (portail) pour couvrir toute la page, y compris sur iPhone
+  return full ? (
+    createPortal(
+      <section
+        className="slides slides-fullscreen"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${deck.title}, plein écran`}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return
+          e.stopPropagation() // Échap quitte le plein écran sans fermer le panneau
+          setFull(false)
+        }}
+      >
+        {content}
+      </section>,
+      document.body,
+    )
+  ) : (
+    <section className="slides" aria-label={`Documents du projet ${project}`}>
+      {content}
+    </section>
+  )
+}
 
 export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }) {
   return (
@@ -22,6 +173,7 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
       </p>
       {p.image && <img className="project-image" src={asset(p.image)} alt={`Capture du projet ${p.title}`} loading="lazy" />}
       <p className="lead">{p.summary}</p>
+      {p.id in slides && <Slides key={p.id} decks={slides[p.id as keyof typeof slides]} project={p.title} />}
       <dl className="facts">
         {p.problem && (
           <>
@@ -156,7 +308,7 @@ export function Projects({ arg }: { arg?: string }) {
         ))}
       </ul>
       <p className="muted small">
-        {seen.length}/{projects.length} fiches consultées.
+        {projects.filter((x) => seen.includes(x.id)).length}/{projects.length} fiches consultées.
       </p>
     </div>
   )

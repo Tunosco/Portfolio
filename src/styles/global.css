@@ -598,6 +598,62 @@ kbd {
   border: 1px solid var(--line);
   margin: 12px 0;
 }
+.slides {
+  margin: 14px 0;
+}
+.slides-view {
+  display: flex;
+  align-items: flex-start;
+  max-height: 75vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  cursor: zoom-in;
+  user-select: none;
+}
+.slides-view.is-zoomed {
+  cursor: grab;
+}
+.slides-view.is-zoomed:active {
+  cursor: grabbing;
+}
+.slides-view:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.slides-view img {
+  display: block;
+  flex: none;
+  height: auto; /* largeur fixée en ligne : 100 % = toute la largeur, puis ×2, ×3, ×4 */
+}
+.slides-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.slides-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.slides-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.slides-fullscreen .slides-view {
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
 .facts {
   display: grid;
   grid-template-columns: 160px 1fr;

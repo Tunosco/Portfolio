@@ -1,0 +1,137 @@
+{
+  "crypto-fabric": [
+    {
+      "title": "Rapport Power BI",
+      "dir": "projects/crypto-fabric/1",
+      "pages": 5
+    }
+  ],
+  "meteo-fabric": [
+    {
+      "title": "Rapport Power BI",
+      "dir": "projects/meteo-fabric/1",
+      "pages": 4
+    }
+  ],
+  "parcoursup-fabric": [
+    {
+      "title": "Rapport Power BI",
+      "dir": "projects/parcoursup-fabric/1",
+      "pages": 6
+    }
+  ],
+  "demographie-francaise": [
+    {
+      "title": "Rapport Power BI",
+      "dir": "projects/demographie-francaise/1",
+      "pages": 5
+    },
+    {
+      "title": "Compte rendu",
+      "dir": "projects/demographie-francaise/2",
+      "pages": 10
+    }
+  ],
+  "projet-ratp": [
+    {
+      "title": "Cahier des charges",
+      "dir": "projects/projet-ratp/1",
+      "pages": 29
+    }
+  ],
+  "powerbi": [
+    {
+      "title": "Présentation",
+      "dir": "projects/powerbi/1",
+      "pages": 10
+    }
+  ],
+  "pib-bien-etre": [
+    {
+      "title": "Présentation",
+      "dir": "projects/pib-bien-etre/1",
+      "pages": 22
+    },
+    {
+      "title": "Compte rendu",
+      "dir": "projects/pib-bien-etre/2",
+      "pages": 4
+    }
+  ],
+  "ia-vie-quotidienne-travail": [
+    {
+      "title": "Résultats de l’enquête",
+      "dir": "projects/ia-vie-quotidienne-travail/1",
+      "pages": 37
+    }
+  ],
+  "evaluation-performance": [
+    {
+      "title": "Présentation",
+      "dir": "projects/evaluation-performance/1",
+      "pages": 17
+    }
+  ],
+  "uk-after-brexit": [
+    {
+      "title": "Présentation",
+      "dir": "projects/uk-after-brexit/1",
+      "pages": 8
+    }
+  ],
+  "winfirme": [
+    {
+      "title": "Compte rendu",
+      "dir": "projects/winfirme/1",
+      "pages": 10
+    }
+  ],
+  "sportshield": [
+    {
+      "title": "Poster",
+      "dir": "projects/sportshield/1",
+      "pages": 3
+    },
+    {
+      "title": "Guide de la plateforme",
+      "dir": "projects/sportshield/2",
+      "pages": 12
+    },
+    {
+      "title": "Guide de test",
+      "dir": "projects/sportshield/3",
+      "pages": 10
+    }
+  ],
+  "bridgeevent": [
+    {
+      "title": "Présentation Pépite",
+      "dir": "projects/bridgeevent/1",
+      "pages": 11
+    },
+    {
+      "title": "Affiche",
+      "dir": "projects/bridgeevent/2",
+      "pages": 1
+    }
+  ],
+  "calculatrice-polynomes": [
+    {
+      "title": "Exécution et code source",
+      "dir": "projects/calculatrice-polynomes/1",
+      "pages": 13
+    }
+  ],
+  "bots-python": [
+    {
+      "title": "Bot de récolte",
+      "dir": "projects/bots-python/1",
+      "pages": 6
+    },
+    {
+      "title": "Bot de quêtes",
+      "dir": "projects/bots-python/2",
+      "pages": 3
+    }
+  ]
+}
