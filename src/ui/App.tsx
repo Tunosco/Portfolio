@@ -117,14 +117,18 @@ export function App() {
 
   return (
     <>
-      <PhaserGame />
+      <div className="game-layout">
+        {screen === 'game' && <Hud />}
+        <main className="game-stage">
+          <PhaserGame />
+        </main>
+      </div>
       <p className="sr-only">
         Data City est un portfolio jouable : une ville en pixel art à explorer. Les boutons du haut de l’écran ouvrent directement chaque section (projets, compétences, CV, contact) sans avoir à se déplacer.
       </p>
 
       {screen === 'game' && (
         <>
-          <Hud />
           <Minimap />
           {touch && !panel && !dialogue && <TouchControls />}
         </>

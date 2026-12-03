@@ -24,12 +24,31 @@ html,
 body,
 #root {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
   background: var(--bg);
   color: var(--text);
   font: 15px/1.6 var(--sans);
   font-variant-ligatures: none;
   overflow: hidden;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+}
+.game-layout {
+  display: flex;
+  flex: 1;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+.game-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.game-stage .game-host {
+  position: absolute;
+  inset: 0;
 }
 button,
 input,
@@ -139,17 +158,15 @@ kbd {
 
 /* ---------- HUD ---------- */
 .hud {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 10;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 8px 14px;
-  background: rgba(7, 11, 20, 0.86);
-  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-strong);
 }
 .hud-id {
   display: flex;
