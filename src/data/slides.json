@@ -41,9 +41,9 @@
   ],
   "powerbi": [
     {
-      "title": "Présentation",
+      "title": "Rapport Power BI",
       "dir": "projects/powerbi/1",
-      "pages": 10
+      "pages": 8
     }
   ],
   "pib-bien-etre": [

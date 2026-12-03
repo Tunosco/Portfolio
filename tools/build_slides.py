@@ -36,7 +36,7 @@ SOURCES = {
         ('Compte rendu', UNI / 'Démographie française' / 'prevost.pdf'),
     ],
     'projet-ratp': [('Cahier des charges', UNI / 'Projet RATP avec PowerBI' / 'Cahier des Charges.pdf')],
-    'powerbi': [('Présentation', UNI / 'Ventes hypermarché (PowerBI)' / 'Ventes Hypermarché 2017-2020.pdf')],
+    'powerbi': [('Rapport Power BI', DOCS.parent / 'Ventes_Hypermarché.pdf')],
     'pib-bien-etre': [
         ('Présentation', UNI / 'Le PIB et le Bien être' / 'LE PIB ET LE BIEN-ÊTRE .pdf'),
         ('Compte rendu', UNI / 'Le PIB et le Bien être' / 'Rapport.pdf'),

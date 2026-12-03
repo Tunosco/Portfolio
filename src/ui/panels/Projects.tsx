@@ -238,9 +238,6 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
           )}
         </div>
       )}
-      {import.meta.env.DEV && (!p.myRole || !p.results.length || !p.github) && (
-        <p className="dev-note">Mode dev : champs vides dans src/data/projects.ts (contribution, résultats ou GitHub). Ils restent masqués pour les visiteurs.</p>
-      )}
     </article>
   )
 }
