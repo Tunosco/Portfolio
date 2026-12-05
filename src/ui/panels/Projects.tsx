@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, ExternalLink, Maximize2, Minimize2, ZoomIn, ZoomOut } from 'lucide-react'
 import { projectCategories, projects, wings, type Project } from '../../data/projects'
 import slides from '../../data/slides.json' // généré par tools/build_slides.py
 import { actions, useStore } from '../../state/store'
@@ -236,6 +236,15 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
               <ExternalLink size={15} /> Code sur GitHub
             </a>
           )}
+        </div>
+      )}
+      {p.downloads && p.downloads.length > 0 && (
+        <div className="row-actions">
+          {p.downloads.map((file) => (
+            <a key={file.url} className="btn btn-ghost" href={asset(file.url)} download>
+              <Download size={15} /> {file.label}
+            </a>
+          ))}
         </div>
       )}
     </article>
