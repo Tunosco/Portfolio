@@ -24,7 +24,7 @@ import {
 import { faceTowards, facingOf, idleFrame, PLAYER_ROW, walkKey } from '../characters'
 import { drawHolo, pixelText } from '../holo'
 import { approachZone, InteractionPrompt, runAction, type Target } from '../interactions'
-import { renderWorld, solidRect } from '../world'
+import { renderWorld, solidRect, type TrafficSignal } from '../world'
 import {
   actions,
   codesFor,
@@ -56,9 +56,17 @@ type Car = {
   speed: number
 }
 
+type SignalColor = 'red' | 'yellow' | 'green'
+
 const WALK = 62
 const RUN = 112
 const NPC_SPEED = 22
+const TRAFFIC_GREEN = 12_000
+const TRAFFIC_YELLOW = 2_000
+const TRAFFIC_ALL_RED = 1_000
+const TRAFFIC_HALF_CYCLE = TRAFFIC_GREEN + TRAFFIC_YELLOW + TRAFFIC_ALL_RED
+const TRAFFIC_CYCLE = TRAFFIC_HALF_CYCLE * 2
+const SIGNAL_APPROACH = 3 * TILE
 
 export class CityScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite
@@ -68,6 +76,7 @@ export class CityScene extends Phaser.Scene {
   private prompt!: InteractionPrompt
   private npcs: NpcObj[] = []
   private cars: Car[] = []
+  private trafficSignals: TrafficSignal[] = []
   private playerLight: Phaser.GameObjects.Light | null = null
   private rain?: Phaser.GameObjects.Particles.ParticleEmitter
   private rainZone = new Phaser.Geom.Rectangle(0, 0, 400, 1)
@@ -93,7 +102,7 @@ export class CityScene extends Phaser.Scene {
       if (this.webgl) o.setPipeline('Light2D')
     }
     const addLight = (x: number, y: number, r: number, c: number, i: number) => (this.webgl ? this.lights.addLight(x, y, r, c, i) : null)
-    renderWorld(this, map, { solids, lit, addLight }, this.calm)
+    this.trafficSignals = renderWorld(this, map, { solids, lit, addLight }, this.calm)
 
     const targets: Target[] = []
     this.createInteractables(map, targets, solids)
@@ -449,7 +458,7 @@ export class CityScene extends Phaser.Scene {
     }
 
     this.updateNpcs(time, blocked)
-    this.updateCars()
+    this.updateCars(time)
 
     if (blocked) this.prompt.hide()
     else {
@@ -522,12 +531,70 @@ export class CityScene extends Phaser.Scene {
     })
   }
 
-  private updateCars() {
+  private trafficStates(time: number): Record<'horizontal' | 'vertical', SignalColor> {
+    const phase = time % TRAFFIC_CYCLE
+    if (phase < TRAFFIC_GREEN) return { vertical: 'green', horizontal: 'red' }
+    if (phase < TRAFFIC_GREEN + TRAFFIC_YELLOW) return { vertical: 'yellow', horizontal: 'red' }
+    if (phase < TRAFFIC_HALF_CYCLE) return { vertical: 'red', horizontal: 'red' }
+    if (phase < TRAFFIC_HALF_CYCLE + TRAFFIC_GREEN) return { vertical: 'red', horizontal: 'green' }
+    if (phase < TRAFFIC_HALF_CYCLE + TRAFFIC_GREEN + TRAFFIC_YELLOW)
+      return { vertical: 'red', horizontal: 'yellow' }
+    return { vertical: 'red', horizontal: 'red' }
+  }
+
+  private updateTrafficLights(time: number) {
+    const states = this.trafficStates(time)
+    const colors: Record<SignalColor, number> = {
+      red: 0xff4343,
+      yellow: 0xffc83d,
+      green: 0x43df70,
+    }
+    const inactive: Record<SignalColor, number> = {
+      red: 0x401d25,
+      yellow: 0x423921,
+      green: 0x1d3d2c,
+    }
+    for (const signal of this.trafficSignals) {
+      const state = states[signal.axis]
+      if (signal.state === state) continue
+      signal.state = state
+      signal.graphics.clear()
+      signal.lamps.forEach((lamp, index) => {
+        const color = (['red', 'yellow', 'green'] as const)[index]
+        signal.graphics.fillStyle(color === state ? colors[color] : inactive[color], 1)
+          .fillCircle(lamp.x, lamp.y, color === state ? 2 : 2.5)
+        if (color === state)
+          signal.graphics.fillStyle(colors[color], 0.35).fillCircle(lamp.x, lamp.y, 4)
+      })
+    }
+  }
+
+  private stoppedAtSignal(car: Car, states: Record<'horizontal' | 'vertical', SignalColor>) {
+    const axis = car.axis === 'x' ? 'horizontal' : 'vertical'
+    if (states[axis] === 'green') return false
+
+    const sprite = car.sprite
+    let distance: number
+    if (car.axis === 'y') {
+      const stopLine = car.dir === 1 ? 14 * TILE - 8 : 17 * TILE + 8
+      const front = car.dir === 1 ? sprite.y - 2 : sprite.y - 25
+      distance = car.dir === 1 ? stopLine - front : front - stopLine
+    } else {
+      const stopLine = car.dir === 1 ? 24 * TILE - 8 : 25 * TILE + 8
+      const front = car.dir === 1 ? sprite.x + 16 : sprite.x - 16
+      distance = car.dir === 1 ? stopLine - front : front - stopLine
+    }
+    return distance >= 0 && distance <= SIGNAL_APPROACH
+  }
+
+  private updateCars(time: number) {
     const W = MAP_W * TILE
     const H = MAP_H * TILE
+    const states = this.trafficStates(time)
+    this.updateTrafficLights(time)
     for (const c of this.cars) {
       const s = c.sprite
-      const v = this.blockedAhead(c) ? 0 : c.dir * c.speed
+      const v = this.blockedAhead(c) || this.stoppedAtSignal(c, states) ? 0 : c.dir * c.speed
       s.setVelocity(c.axis === 'x' ? v : 0, c.axis === 'y' ? v : 0)
       // sortie d'écran : la voiture réapparaît de l'autre côté
       if (c.axis === 'x' && (s.x > W + 30 || s.x < -30)) s.body!.reset(c.dir === 1 ? -30 : W + 30, s.y)

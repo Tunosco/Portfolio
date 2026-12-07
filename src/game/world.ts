@@ -43,6 +43,13 @@ export type WorldRefs = {
   addLight: (x: number, y: number, radius: number, color: number, intensity: number) => Phaser.GameObjects.Light | null
 }
 
+export type TrafficSignal = {
+  axis: 'horizontal' | 'vertical'
+  graphics: Phaser.GameObjects.Graphics
+  lamps: { x: number; y: number }[]
+  state: 'red' | 'yellow' | 'green' | null
+}
+
 export function solidRect(scene: Phaser.Scene, solids: Phaser.Physics.Arcade.StaticGroup, x: number, y: number, w: number, h: number) {
   const z = scene.add.zone(x + w / 2, y + h / 2, w, h)
   scene.physics.add.existing(z, true)
@@ -52,6 +59,7 @@ export function solidRect(scene: Phaser.Scene, solids: Phaser.Physics.Arcade.Sta
 
 /** Construit tout le décor statique : sol, façades, toits, fenêtres, enseignes, accessoires. */
 export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, calm: boolean) {
+  const trafficSignals: TrafficSignal[] = []
   const tm = scene.make.tilemap({ tileWidth: TILE, tileHeight: TILE, width: map.ground[0].length, height: map.ground.length })
   const ts = tm.addTilesetImage('city', 'city', TILE, TILE, 0, 0, 0)!
   for (const [name, data, depth] of [
@@ -161,6 +169,21 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
         .setDisplaySize(displayW, poleHeight)
       refs.lit(pole)
     }
+    if (isTrafficLightBack || isTrafficLightDown || trafficLightTexture) {
+      const headTop = isTrafficLightBack
+        ? bottom - trafficLightBackPoleHeight - imageHeight
+        : bottom - displayH
+      const lampX = x + (isTrafficLightBack || isTrafficLightDown ? displayW / 2 : displayW - 2)
+      const lampYs = isTrafficLightBack
+        ? [headTop + 4, headTop + 12, headTop + 20]
+        : [headTop + 8, headTop + 16, headTop + 24]
+      trafficSignals.push({
+        axis: trafficLightTexture ? 'horizontal' : 'vertical',
+        graphics: scene.add.graphics().setDepth(isTrafficLightBack ? depth - 1 : depth + 2),
+        lamps: lampYs.map((y) => ({ x: lampX, y })),
+        state: null,
+      })
+    }
     if (p.solid) {
       if (p.kind === 'fence') solidRect(scene, refs.solids, x, bottom - displayH, displayW, displayH)
       else {
@@ -202,7 +225,7 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
   })
   refs.lit(bridge)
   map.lights.forEach((l) => refs.addLight(l.x * TILE, l.y * TILE, l.radius, l.color, l.intensity))
-  return tm
+  return trafficSignals
 }
 
 function renderBuilding(scene: Phaser.Scene, b: Building, refs: WorldRefs, rnd: () => number, calm: boolean) {
