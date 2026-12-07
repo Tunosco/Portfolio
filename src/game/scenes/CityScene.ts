@@ -255,10 +255,10 @@ export class CityScene extends Phaser.Scene {
     solids: Phaser.Physics.Arcade.StaticGroup,
     lit: (o: { setPipeline: (p: string) => unknown }) => void,
   ) {
-    const group = this.physics.add.group({ immovable: true, allowGravity: false })
+    const group = this.physics.add.group({ allowGravity: false })
     for (const def of map.npcs) {
       const sprite = this.physics.add.sprite((def.x + 0.5) * TILE, (def.y + 1) * TILE, 'chars', idleFrame(def.row, def.facing))
-      sprite.setOrigin(0.5, 1).setImmovable(true)
+      sprite.setOrigin(0.5, 1).setPushable(false)
       sprite.body!.setSize(8, 5).setOffset(4, 11)
       group.add(sprite)
       lit(sprite)
@@ -286,15 +286,19 @@ export class CityScene extends Phaser.Scene {
     this.physics.add.collider(this.player, group)
   }
 
-  /** Voitures solides : deux sur la route du bas, une sur chaque route latérale. */
+  /** Voitures solides : deux sur la route du bas et sur chaque route latérale. */
   private createCars(lit: (o: { setPipeline: (p: string) => unknown }) => void) {
     const W = MAP_W * TILE
     const H = MAP_H * TILE
+    const leftRoadCenterX = 1.5 * TILE
+    const rightRoadCenterX = (MAP_W - 1.5) * TILE
     const defs: { color: CarColor; axis: 'x' | 'y'; dir: 1 | -1; x: number; y: number; speed: number }[] = [
       { color: 'green', axis: 'x', dir: -1, x: W * 0.7, y: (MAP_H - 2) * TILE + 2, speed: 40 },
       { color: 'orange', axis: 'x', dir: 1, x: W * 0.2, y: MAP_H * TILE - 1, speed: 46 },
-      { color: 'gray', axis: 'y', dir: 1, x: 1.5 * TILE, y: H * 0.3, speed: 38 },
-      { color: 'green', axis: 'y', dir: -1, x: (MAP_W - 1.5) * TILE, y: H * 0.6, speed: 42 },
+      { color: 'gray', axis: 'y', dir: 1, x: leftRoadCenterX - TILE * 0.75, y: H * 0.3, speed: 38 },
+      { color: 'green', axis: 'y', dir: -1, x: leftRoadCenterX + TILE * 0.75, y: H * 0.6, speed: 40 },
+      { color: 'orange', axis: 'y', dir: 1, x: rightRoadCenterX - TILE * 0.75, y: H * 0.3, speed: 42 },
+      { color: 'green', axis: 'y', dir: -1, x: rightRoadCenterX + TILE * 0.75, y: H * 0.6, speed: 42 },
     ]
     const tex = this.textures.get('city')
     defs.forEach((d, i) => {

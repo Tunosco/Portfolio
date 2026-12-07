@@ -63,6 +63,14 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
     layer.putTilesAt(data as number[][], 0, 0)
     layer.setDepth(depth)
     refs.lit(layer)
+    // battant droit des portes : même tuile que le gauche, retournée horizontalement
+    if (name === 'overlay')
+      for (const b of map.buildings)
+        for (const d of b.doors)
+          for (const y of [b.y + b.h - 2, b.y + b.h - 1]) {
+            const tile = layer.getTileAt(b.x + d + 1, y)
+            if (tile) tile.flipX = true
+          }
   }
 
   // pseudo-aléatoire déterministe
@@ -93,12 +101,74 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
 
   map.props.forEach((p) => {
     const def = PROPS[p.kind]
+    const displayW = def.displayW ?? def.w
+    const displayH = def.displayH ?? def.h
     const x = p.x * TILE
     const bottom = (p.y + 1) * TILE
-    const img = scene.add.image(x, bottom, 'city', `prop-${p.kind}`).setOrigin(0, 1).setDepth(bottom).setFlipX(!!p.flip)
-    refs.lit(img)
-    if (p.solid) solidRect(scene, refs.solids, x + 1, bottom - def.base, def.w - 2, def.base)
-    if ('light' in def && def.light) refs.addLight(x + def.w / 2, bottom + def.light.dy, def.light.radius, def.light.color, def.light.intensity)
+    const isTrafficLightBack = p.kind === 'trafficLightBack'
+    const isTrafficLightDown = p.kind === 'trafficLightDown'
+    const trafficLightBackPoleHeight = 2 * TILE
+    const imageHeight = isTrafficLightBack ? (displayH - trafficLightBackPoleHeight) / 2 : displayH
+    const trafficLightTexture = p.kind === 'trafficLight'
+      ? 'traffic-light'
+      : null
+    const img = isTrafficLightDown
+      ? null
+      : trafficLightTexture
+      ? scene.add.image(x + displayW / 2, bottom - displayH / 2, trafficLightTexture)
+      : scene.add.image(
+        x + displayW / 2,
+        isTrafficLightBack ? bottom - trafficLightBackPoleHeight - imageHeight / 2 : bottom - displayH / 2,
+        'city',
+        `prop-${p.kind}`,
+      )
+    const depth = p.depth ?? bottom
+    if (img) {
+      img
+        .setOrigin(0.5)
+        .setDepth(depth)
+        .setRotation(p.rotation ?? 0)
+        .setFlipX(!!p.flip)
+        .setDisplaySize(displayW, imageHeight)
+      refs.lit(img)
+    }
+    if (isTrafficLightDown) {
+      const head = scene.add.image(
+        x + displayW / 2,
+        bottom - displayH + 29 / 2,
+        'traffic-light-down',
+        'head',
+      )
+        .setOrigin(0.5)
+        .setDepth(depth + 1)
+        .setDisplaySize(displayW, 29)
+      const pole = scene.add.image(
+        x + displayW / 2,
+        bottom - displayH + 23 + 25 / 2,
+        'traffic-light-down',
+        'pole',
+      )
+        .setOrigin(0.5)
+        .setDepth(depth - 1)
+        .setDisplaySize(displayW, 25)
+      refs.lit(pole)
+    }
+    if (isTrafficLightBack) {
+      const poleHeight = trafficLightBackPoleHeight
+      const pole = scene.add.image(x + displayW / 2, bottom - poleHeight / 2, 'traffic-light-down', 'pole')
+        .setOrigin(0.5)
+        .setDepth(depth - 1)
+        .setDisplaySize(displayW, poleHeight)
+      refs.lit(pole)
+    }
+    if (p.solid) {
+      if (p.kind === 'fence') solidRect(scene, refs.solids, x, bottom - displayH, displayW, displayH)
+      else {
+        const base = isTrafficLightBack ? def.base : def.base * (displayH / def.h)
+        solidRect(scene, refs.solids, x + 1, bottom - base, displayW - 2, base)
+      }
+    }
+    if ('light' in def && def.light) refs.addLight(x + displayW / 2, bottom + def.light.dy, def.light.radius, def.light.color, def.light.intensity)
   })
 
   map.solids.forEach((r) => solidRect(scene, refs.solids, r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE))

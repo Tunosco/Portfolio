@@ -76,10 +76,7 @@ export function drawHolo(
   }
   c.add(content)
 
-  if (kind === 'welcome') {
-    c.add(pixelText(scene, W / 2, top + 9, 'WELCOME TO DATA CITY', 9, hex(color)))
-    c.add(pixelText(scene, W / 2, top + 21, 'une ville, plusieurs projets, des données à explorer', 6, '#ece6da'))
-  } else if (title) {
+  if (title) {
     c.add(pixelText(scene, W / 2, top + 6, title, 6, hex(color)))
   }
 

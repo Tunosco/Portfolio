@@ -36,15 +36,17 @@ body,
   flex-direction: column;
 }
 .game-layout {
-  display: flex;
-  flex: 1;
-  min-height: 100dvh;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
 }
 .game-stage {
+  /* toujours la rangée 1fr, même sans HUD (menu) : sinon hauteur 0 et Phaser démarre avec un canvas vide */
+  grid-row: 2;
   position: relative;
-  flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
 .game-stage .game-host {
   position: absolute;
@@ -165,7 +167,7 @@ kbd {
   align-items: center;
   gap: 16px;
   padding: 8px 14px;
-  background: var(--panel);
+  background: var(--panel-2);
   border-bottom: 1px solid var(--line-strong);
 }
 .hud-id {

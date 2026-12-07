@@ -85,6 +85,29 @@ export const dialogues: Record<string, Dialogue> = {
     ],
     action: { label: 'Consulter le parcours', panel: 'journey' },
   },
+  'vendor-coffee': {
+    name: 'Hugo, vendeur de café',
+    row: 3,
+    lines: [
+      'Un café ? Ici, les développeurs du bâtiment d’à côté sont mes meilleurs clients.',
+      'Petit conseil : fais le tour de la place avant d’entrer dans les bâtiments, chaque coin a quelque chose à montrer.',
+    ],
+  },
+  'vendor-crepes': {
+    name: 'Rosa, marchande de crêpes',
+    row: 5,
+    lines: [
+      'Crêpes au sucre, au chocolat ou à la confiture ! Je les fais cuire devant toi.',
+      'La carte (touche M) te ramène où tu veux si tu te perds dans Data City.',
+    ],
+  },
+  'vendor-fruits': {
+    name: 'Malik, marchand de fruits',
+    row: 7,
+    lines: [
+      'Des fruits frais, tout juste arrivés. Le chantier de l’autre côté de la place fait du bruit, mais ça n’empêche pas les clients de venir.',
+    ],
+  },
   hidden: {
     name: 'Byte, habitant discret',
     row: 8,

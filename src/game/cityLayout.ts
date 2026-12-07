@@ -30,6 +30,7 @@ export const G = {
   grass2: t(1, 24),
   concrete: t(2, 24),
   cobble: t(8, 24),
+  dirt: t(4, 24),
   parkP: t(13, 24),
 }
 
@@ -65,6 +66,8 @@ export type PropDef = {
   w: number
   h: number
   base: number
+  displayW?: number
+  displayH?: number
   light?: { color: number; radius: number; intensity: number; dy: number }
 }
 const tileProp = (c: number, r: number, rows = 1, base = 10, light?: PropDef['light']): PropDef => ({
@@ -79,14 +82,24 @@ const tileProp = (c: number, r: number, rows = 1, base = 10, light?: PropDef['li
 export const PROPS = {
   lamp: tileProp(1, 16, 3, 6, { color: 0xffa65c, radius: 64, intensity: 0.9, dy: -34 }),
   streetlight: tileProp(8, 16, 3, 6, { color: 0x9fd8ff, radius: 76, intensity: 0.75, dy: -40 }),
-  bench: tileProp(15, 15, 1, 8),
+  trafficLight: { ...tileProp(2, 13, 3, 6), displayW: TILE, displayH: 3 * TILE },
+  /** Feu vu de face : tête orientée vers le bas (vers le joueur), mât au-dessus. */
+  trafficLightDown: { ...tileProp(2, 13, 3, 6), displayW: TILE, displayH: 3 * TILE },
+  trafficLightBack: { ...tileProp(1, 15, 1, 6), displayW: TILE, displayH: 5 * TILE },
+  benchLong: { ...tileProp(17, 15), w: 2 * TILE },
+  // bancs vus de profil : le dossier est du côté opposé au regard
+  benchFaceLeft: tileProp(16, 14, 3, 40),
+  benchFaceRight: tileProp(19, 14, 3, 40),
+  // mêmes bancs étirés sur 4 cases de haut : autour de la fontaine du parc de gauche
+  benchFaceLeftTall: { ...tileProp(16, 14, 3, 40), displayW: TILE, displayH: 4 * TILE },
+  benchFaceRightTall: { ...tileProp(19, 14, 3, 40), displayW: TILE, displayH: 4 * TILE },
   kiosk: tileProp(24, 8),
   atm: tileProp(25, 8),
   terminal: tileProp(26, 8),
   server: tileProp(27, 8),
   vendOrange: tileProp(28, 7, 2, 10),
   vendGreen: tileProp(29, 7, 2, 10),
-  bin: tileProp(33, 3, 1, 8),
+  binBrown: tileProp(16, 13, 1, 8), // poubelle marron (bois)
   barrel: tileProp(32, 3, 1, 8),
   hydrant: tileProp(15, 14, 1, 6),
   cone: tileProp(14, 18, 1, 6),
@@ -98,11 +111,27 @@ export const PROPS = {
   treeB: tileProp(31, 10, 2, 6),
   treeC: tileProp(35, 10, 2, 6),
   pot: tileProp(33, 12, 1, 8),
+  dirtPatch: tileProp(4, 24), // tuile de terre posée hors grille (fosse d'arbre décalée)
+  bush: tileProp(31, 13, 1, 8),
+  bushB: tileProp(33, 13, 1, 8),
+  bushCone: tileProp(34, 13, 1, 8),
+  bushConeB: tileProp(36, 13, 1, 8),
+  fence: tileProp(22, 14, 1, 8),
   statue: tileProp(35, 2, 2, 12),
+  // statue sans son socle herbeux, et socle dans l'eau à mettre dessous (fontaine)
+  statueTop: tileProp(35, 2, 1, 12),
+  statueWomanTop: tileProp(36, 2, 1, 12),
+  statueBaseWater: tileProp(29, 6, 1, 12),
   tires: tileProp(14, 14, 1, 8),
   stall: tileProp(34, 14, 2, 12),
   stallB: tileProp(35, 14, 2, 12),
-  fountain: { x: 26 * TILE, y: 4 * TILE, w: 58, h: 48, base: 44 },
+  stallC: tileProp(36, 14, 2, 12),
+  cart: tileProp(32, 14, 2, 12), // chariot ambulant
+  mesh: tileProp(16, 17, 2, 8), // panneau de grillage de chantier
+  meshV: tileProp(22, 20, 1, 16), // grillage de chantier vu de côté (barre verticale)
+  fountain: { x: 26 * TILE, y: 4 * TILE, w: 48, h: 48, base: 44, displayW: 3 * TILE, displayH: 2 * TILE },
+  // même fontaine étirée sur 4 cases de haut : parc de gauche
+  fountainTall: { x: 26 * TILE, y: 4 * TILE, w: 48, h: 48, base: 44, displayW: 3 * TILE, displayH: 4 * TILE },
 } satisfies Record<string, PropDef>
 export type PropKind = keyof typeof PROPS
 
@@ -153,7 +182,7 @@ export const DOORS_IN: Door[] = [
 ]
 
 /** Couloirs entre les intérieurs : Développement ↔ Projets ↔ Associatif, à mi-hauteur des salles. */
-const hall = (l: Rect, r: Rect): Rect => ({ x: l.x + l.w, y: AREAS.jeux.y + 5, w: r.x - l.x - l.w, h: 2 })
+const hall = (l: Rect, r: Rect): Rect => ({ x: l.x + l.w, y: AREAS.jeux.y + 7, w: r.x - l.x - l.w, h: 2 })
 const HALL_L = hall(AREAS.jeux, AREAS.central)
 const HALL_R = hall(AREAS.central, AREAS.asso)
 export const CORRIDORS: Rect[] = [HALL_L, HALL_R]
@@ -168,7 +197,7 @@ export const OPENINGS: { area: Exclude<Area, 'city'>; rect: Rect }[] = [
 export const INTERIOR: Rect = { x: AREAS.jeux.x, y: 0, w: AREAS.asso.x + AREAS.asso.w - AREAS.jeux.x, h: AREAS.central.h }
 
 /** Salle des serveurs à ciel ouvert, à droite du chemin. */
-const SERVER_ROOM: Rect = { x: 28, y: 17, w: 7, h: 6 }
+const SERVER_ROOM: Rect = { x: 26, y: 17, w: 7, h: 6 }
 
 /** Zones nommées (HUD, succès). La première qui contient la tuile l'emporte. */
 export type Zone = { id: string; name: string; color: number; rect: Rect; area: Area }
@@ -213,9 +242,9 @@ export type Building = {
   color?: number
   antenna?: boolean
 }
-export type PlacedProp = { kind: PropKind; x: number; y: number; flip?: boolean; solid?: boolean }
+export type PlacedProp = { kind: PropKind; x: number; y: number; flip?: boolean; rotation?: number; solid?: boolean; depth?: number }
 export type PlacedSign = { kind: SignKind; x: number; y: number }
-export type HoloKind = 'board' | 'screen' | 'map' | 'welcome'
+export type HoloKind = 'board' | 'screen' | 'map'
 export type Action =
   | { type: 'panel'; panel: PanelId; arg?: string }
   | { type: 'talk'; npc: string }
@@ -276,6 +305,10 @@ export function buildCity(): CityMap {
     for (let y = r.y; y < r.y + r.h; y++)
       for (let x = r.x; x < r.x + r.w; x++) if (y >= 0 && y < WORLD_H && x >= 0 && x < WORLD_W) ground[y][x] = tile
   }
+  const parks: Array<Rect & { tile: number }> = [
+    { x: 5, y: 14, w: 9, h: 10, tile: G.grass },
+    { x: 34, y: 14, w: 9, h: 10, tile: G.grass },
+  ]
   const building = (b: Building) => {
     m.buildings.push(b)
     const [l, mid, r] = WALLS[b.wall]
@@ -297,6 +330,20 @@ export function buildCity(): CityMap {
     if (b.label) m.labels.push({ text: b.label, x: b.x + b.w / 2, y: b.y + b.h - 2.5, color: b.color ?? 0x4fd1e8 })
   }
   const prop = (kind: PropKind, x: number, y: number, extra: Partial<PlacedProp> = {}) => m.props.push({ kind, x, y, solid: true, ...extra })
+  const parkFences = (park: Rect) => {
+    const openingX = park.x + Math.floor(park.w / 2)
+    const openingY = park.y + Math.floor((park.h - 2) / 2)
+    for (let x = park.x; x < park.x + park.w; x++) {
+      if (x === openingX) continue
+      prop('fence', x, park.y)
+      prop('fence', x, park.y + park.h - 1)
+    }
+    for (let y = park.y + 1; y < park.y + park.h - 1; y++) {
+      if (y === openingY || y === openingY + 1) continue
+      prop('fence', park.x, y, { rotation: Math.PI * 1.5 })
+      prop('fence', park.x + park.w - 1, y, { rotation: Math.PI / 2 })
+    }
+  }
   const sign = (kind: SignKind, x: number, y: number) => {
     m.signs.push({ kind, x, y })
     const w = SIGNS[kind].w / TILE
@@ -306,7 +353,6 @@ export function buildCity(): CityMap {
   const interact = (i: Interactable) => m.interactables.push(i)
   const npc = (n: Npc) => m.npcs.push(n)
   const lamps = (pts: [number, number][], kind: PropKind = 'lamp', flip = false) => pts.forEach(([x, y]) => prop(kind, x, y, { flip }))
-  const trees = (pts: [number, number][]) => pts.forEach(([x, y], i) => prop((['tree', 'treeB', 'treeC'] as const)[i % 3], x, y))
   const wallTop = (r: Rect) => {
     m.wallTops.push(r)
     m.solids.push(r)
@@ -327,21 +373,30 @@ export function buildCity(): CityMap {
           action: { type: 'panel', panel: 'projects', arg: p.id },
         }),
       )
-  const centralProjectPositions: [number, number][] = [
-    [-12, -4], [-6, -4], [0, -4], [6, -4], [12, -4],
-    [-12, 0], [12, 0],
-    [-12, 4], [-6, 4], [0, 4], [6, 4], [12, 4],
-  ]
+  const centralProjectPositions: Record<string, [number, number]> = {
+    winfirme: [-12, -4],
+    'uk-after-brexit': [-6, -4],
+    'ia-vie-quotidienne-travail': [0, -4],
+    sportshield: [6, -4],
+    'projet-ratp': [12, -4],
+    'pib-bien-etre': [-12, 0],
+    'evaluation-performance': [12, 0],
+    'parcoursup-fabric': [-12, 4],
+    'crypto-fabric': [-6, 4],
+    'demographie-francaise': [0, 4],
+    powerbi: [6, 4],
+    'meteo-fabric': [12, 4],
+  }
   const centralKiosks = (cx: number, cy: number) =>
     projects
       .filter((p) => p.wing === 'universitaire' || p.wing === 'domaine')
-      .slice(0, centralProjectPositions.length)
-      .forEach((p, k) =>
+      .filter((p) => p.id in centralProjectPositions)
+      .forEach((p) =>
         interact({
           id: `project-${p.id}`,
           label: `Projet : ${p.title}`,
-          x: cx + centralProjectPositions[k][0],
-          y: cy + centralProjectPositions[k][1],
+          x: cx + centralProjectPositions[p.id][0],
+          y: cy + centralProjectPositions[p.id][1],
           look: { prop: 'kiosk' },
           action: { type: 'panel', panel: 'projects', arg: p.id },
         }),
@@ -363,10 +418,9 @@ export function buildCity(): CityMap {
   }
   for (let x = 4; x < MAP_W - 3; x += 2) ground[MAP_H - 2][x] = G.dashH
   for (let i = 0; i < 3; i++) {
-    ground[MAP_H - 3 + i][23] = G.zebraV
-    ground[MAP_H - 3 + i][24] = G.zebraV
-    ground[14][i] = G.zebraH
-    ground[14][MAP_W - 3 + i] = G.zebraH
+    ground[14][i] = G.zebraV
+    ground[14][MAP_W - 3 + i] = G.zebraV
+    ground[MAP_H - 3 + i][MAP_W / 2] = G.zebraH
   }
 
   // les trois bâtiments, resserrés pour tenir ensemble à l'écran ; le central est en retrait
@@ -383,52 +437,147 @@ export function buildCity(): CityMap {
   fill({ x: 27, y: 13, w: 17, h: 11 }, G.plaza)
   fill({ x: 10, y: 10, w: 28, h: 2 }, G.cobble)
   fill({ x: 22, y: 9, w: 4, h: 18 }, G.cobble)
-  fill(SERVER_ROOM, G.concrete)
+  fill(SERVER_ROOM, G.plaza)
+  parks.forEach((park) => {
+    fill({ x: park.x - 1, y: park.y - 1, w: park.w + 2, h: park.h + 2 }, G.cobble)
+    // herbe à l'intérieur et sous toute la rangée du bas (coins et entrée compris) ; entrées du haut et des côtés, et ailleurs sous les barrières, pavés
+    fill({ x: park.x + 1, y: park.y + 1, w: park.w - 2, h: park.h - 1 }, park.tile)
+    fill({ x: park.x, y: park.y + park.h - 1, w: park.w, h: 1 }, park.tile)
+    // entrées (mêmes trous que parkFences) : terre
+    const ox = park.x + Math.floor(park.w / 2)
+    const oy = park.y + Math.floor((park.h - 2) / 2)
+    fill({ x: ox, y: park.y, w: 1, h: 1 }, G.dirt)
+    fill({ x: ox, y: park.y + park.h - 1, w: 1, h: 1 }, G.dirt)
+    fill({ x: park.x, y: oy, w: 1, h: 2 }, G.dirt)
+    fill({ x: park.x + park.w - 1, y: oy, w: 1, h: 2 }, G.dirt)
+  })
+  // à droite du chemin : même sol qu'à gauche (x 15-21), en miroir pour que la bordure longe aussi le chemin
+  for (let y = 12; y <= 25; y++) for (let i = 0; i < 7; i++) ground[y][26 + i] = ground[y][21 - i]
 
   // arrivée : Gabriel face au visiteur, Nox un peu à l'écart
   npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 24, y: 23, facing: 'down' })
   npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 20, y: 25, facing: 'right', wander: 1 })
-  interact({ id: 'welcome', label: 'Panneau « Welcome to Data City »', x: 39, y: 25, look: { holo: 'welcome', w: 9, h: 2, color: 0x4fd1e8 }, action: { type: 'panel', panel: 'map' } })
-
   // à gauche du chemin : compétences et certifications
   interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
   interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
   npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 14, y: 17, facing: 'down', wander: 1 })
   npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 7, y: 21, facing: 'right' })
-  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 13, y: 22, facing: 'left' })
+  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 14, y: 22, facing: 'left' })
 
   // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  ;[32, 33, 34].forEach((x) => prop('server', x, SERVER_ROOM.y + 1))
-  prop('server', 34, SERVER_ROOM.y + 4)
   interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
 
   // au bout du chemin : boîte aux lettres devant le bâtiment des projets
   interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
   npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 28, y: 11, facing: 'left', wander: 1 })
 
-  // distributeurs (décor) ; easter egg : habitant caché dans la ruelle entre deux bâtiments
-  prop('vendGreen', 4, 25)
-  prop('vendOrange', 5, 25)
+  // easter egg : habitant caché dans la ruelle entre deux bâtiments
   npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 18, y: 1, facing: 'down' })
 
   // mobilier et éclairage
-  lamps([[3, 8], [3, 26]], 'streetlight', true)
-  lamps([[44, 8], [44, 26]], 'streetlight')
-  lamps([[21, 14], [21, 19]], 'lamp', true)
-  lamps([[26, 14], [26, 19]])
-  trees([[5, 3], [42, 3], [7, 8], [40, 8], [3, 15], [44, 15], [6, 13], [41, 13]])
-  prop('bench', 14, 24)
-  prop('bench', 37, 21)
+  lamps([[3, 8], [3, 26]], 'lamp')
+  lamps([[44, 8], [44, 26]], 'lamp', true)
+  lamps([[21, 14], [21, 19]], 'streetlight')
+  lamps([[26, 14], [26, 19]], 'streetlight', true)
+  prop('trafficLightDown', 3, 16)
+  prop('trafficLightBack', 44, 12)
+  prop('trafficLight', 26, 26)
+  parks.forEach(parkFences)
+  // poubelles sur les pavés autour des parcs, à droite des entrées du haut et du bas
+  parks.forEach((park) => {
+    const x = park.x + Math.floor(park.w / 2) + 1
+    prop('binBrown', x, park.y - 1)
+    prop('binBrown', x, park.y + park.h)
+  })
+  parks.forEach((park, i) => {
+    const fountain = PROPS.fountain
+    const displayW = fountain.displayW ?? fountain.w
+    const displayH = fountain.displayH ?? fountain.h
+    const fx = park.x + park.w / 2 - displayW / (2 * TILE)
+    const fy = park.y + park.h / 2 + displayH / (2 * TILE) - 1
+    // les deux parcs sont identiques : fontaine agrandie d'une case vers le haut et d'une vers le bas, statue au centre du bassin
+    // (dessinée devant la fontaine), un banc de chaque côté tourné vers elle
+    prop('fountainTall', fx, fy + 1)
+    prop('statueBaseWater', fx + 1, fy - 0.5, { solid: false, depth: (fy + 2) * TILE + 1 })
+    // statue d'homme à gauche, de femme à droite
+    prop(i === 0 ? 'statueTop' : 'statueWomanTop', fx + 1, fy - 1.5, { solid: false, depth: (fy + 2) * TILE + 1 })
+    prop('benchFaceRightTall', fx - 1, fy + 0.5)
+    prop('benchFaceLeftTall', fx + displayW / TILE, fy + 0.5)
+    // buissons dans les coins et de part et d'autre de l'entrée du bas ; les allées vers les entrées restent libres
+    const x0 = park.x + 1
+    const x1 = park.x + park.w - 2
+    const yTop = park.y + 1
+    const yBot = park.y + park.h - 2
+    prop('bushCone', x0, yTop)
+    prop('bushConeB', x1, yTop)
+    prop('bushCone', x0, yBot)
+    prop('bushConeB', x1, yBot)
+    prop('bush', fx, yBot)
+    prop('bushB', fx + displayW / TILE - 1, yBot)
+  })
   prop('pot', 20, 9)
   prop('pot', 27, 9)
-  prop('bin', 17, 26)
-  prop('hydrant', 34, 26)
+  prop('pot', 11, 9)
+  prop('pot', 16, 9)
+  prop('pot', 31, 9)
+  prop('pot', 36, 9)
+  prop('binBrown', 17, 26)
+  // bouches à incendie : deux le long de chaque route (gauche, droite, bas), une case en retrait du trottoir ;
+  // sur les côtés, entre deux arbres d'alignement
+  ;[[4, 7], [4, 22], [43, 7], [43, 22], [13, 25], [34, 25]].forEach(([x, y]) => prop('hydrant', x, y))
+  // arbres d'alignement tous les 5 pas, une case de trottoir entre eux et la route, sur une fosse de terre ;
+  // le chemin d'arrivée (x 22-25) reste libre, d'où un écart plus grand au milieu de la rangée du bas
+  const trees: [number, number][] = [
+    ...[5, 10, 15, 20].flatMap((y): [number, number][] => [[4, y], [MAP_W - 5, y]]),
+    ...[4, 9, 14, 19].flatMap((x): [number, number][] => [[x, MAP_H - 5.5], [MAP_W - 1 - x, MAP_H - 5.5]]), // rangée du bas remontée d'une demi-case
+  ]
+  // à gauche du bâtiment Développement : vendeurs ambulants, chacun à côté de son stand
+  prop('stall', 5, 3)
+  npc({ id: 'vendor-coffee', name: 'Hugo, vendeur de café', row: 3, x: 6, y: 3, facing: 'down' })
+  prop('stallB', 8, 3)
+  npc({ id: 'vendor-crepes', name: 'Rosa, marchande de crêpes', row: 5, x: 9, y: 3, facing: 'down' })
+  prop('cart', 7, 7)
+  npc({ id: 'vendor-fruits', name: 'Malik, marchand de fruits', row: 7, x: 8, y: 7, facing: 'left' })
+
+  // à droite du bâtiment Associatif : chantier (x 38-42, y 2-8) où l'on dépave
+  // D = pavés retirés (terre), . = pavés encore en place
+  ;['DD..', 'DDD.', '.DDD', '..DD'].forEach((row, dy) =>
+    [...row].forEach((c, dx) => (ground[3 + dy][38 + dx] = c === 'D' ? G.dirt : G.cobble)),
+  )
+  fill({ x: 38, y: 2, w: 5, h: 1 }, G.cobble)
+  fill({ x: 38, y: 7, w: 5, h: 2 }, G.cobble)
+  fill({ x: 42, y: 3, w: 1, h: 4 }, G.cobble)
+  for (let x = 38; x <= 42; x++) {
+    prop('mesh', x, 2)
+    prop('mesh', x, 8)
+  }
+  for (let y = 3; y <= 6; y++) {
+    prop('meshV', 38, y)
+    prop('meshV', 42, y)
+  }
+  prop('barrel', 40, 6)
+  prop('cone', 41, 5)
+  prop('tires', 41, 3)
+  prop('crate', 39, 6)
+  prop('cone', 40, 4)
+
+  trees.forEach(([x, y], i) => {
+    // fosse décalée d'une demi-case vers le bas : hors grille, donc dessinée comme accessoire juste au-dessus du sol
+    prop('dirtPatch', x, y + 0.5, { solid: false, depth: 1 })
+    prop((i >> 1) % 2 ? 'treeB' : 'tree', x, y) // alterne d'une paire symétrique à l'autre
+  })
 
   // couloirs vus de dehors : une passerelle couverte enjambe la ruelle entre le central et chaque voisin
   const buildingOf = (id: Area) => m.buildings.find((b) => b.label && DOORS_IN.find((d) => d.id === id)?.door.x === b.x + b.doors[0])!
+  const bridgeH = 2
   for (const [l, r] of [[buildingOf('jeux'), buildingOf('central')], [buildingOf('central'), buildingOf('asso')]])
-    m.bridges.push({ x: l.x + l.w, y: Math.max(l.y, r.y) + 1, w: r.x - l.x - l.w, h: 2 })
+    m.bridges.push({
+      x: l.x + l.w,
+      y: (l.y + l.h / 2 + r.y + r.h / 2) / 2 - bridgeH / 2,
+      w: r.x - l.x - l.w,
+      h: bridgeH,
+    })
 
   /* ===================== INTÉRIEURS ===================== */
   /** Retire un rectangle des murs et obstacles (découpe les rectangles qu'il chevauche). */
@@ -473,12 +622,13 @@ export function buildCity(): CityMap {
   fill({ x: C.x + 1, y: C.y + 12, w: C.w - 2, h: 2 }, G.cobble)
   const centralX = C.x + Math.floor(C.w / 2)
   const centralY = C.y + 7
-  m.lights.push({ x: centralX, y: centralY, color: 0x9d7bff, radius: 150, intensity: 1 })
+  const centralBoardY = centralY + 1
+  m.lights.push({ x: centralX, y: centralBoardY, color: 0x9d7bff, radius: 150, intensity: 1 })
   interact({
     id: 'board-central-projects',
     label: 'Projets data et universitaires',
     x: centralX,
-    y: centralY,
+    y: centralBoardY,
     look: { holo: 'board', w: 5, h: 2, color: 0x9d7bff, title: 'PROJETS' },
     action: { type: 'panel', panel: 'projects', arg: 'central' },
   })
@@ -491,18 +641,22 @@ export function buildCity(): CityMap {
   const wj = wing('jeux')
   room(J)
   fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.concrete)
-  m.lights.push({ x: J.x + 9, y: J.y + 7, color: wj.color, radius: 130, intensity: 0.9 })
-  interact({ id: 'board-jeux', label: wj.title, x: J.x + 9, y: J.y + 7, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
-  kiosks('jeux', J.x + 9, J.y + 7)
+  const jeuxX = J.x + 9
+  const jeuxY = J.y + 7
+  m.lights.push({ x: jeuxX, y: jeuxY + 1, color: wj.color, radius: 130, intensity: 0.9 })
+  interact({ id: 'board-jeux', label: wj.title, x: jeuxX, y: jeuxY + 1, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
+  kiosks('jeux', jeuxX, jeuxY)
 
   // bâtiment de droite : projets associatifs
   const A = AREAS.asso
   const wa = wing('associatif')
   room(A)
   fill({ x: A.x + 1, y: A.y + 2, w: A.w - 2, h: A.h - 3 }, G.sand)
-  m.lights.push({ x: A.x + 9, y: A.y + 7, color: wa.color, radius: 130, intensity: 0.9 })
-  interact({ id: 'board-asso', label: wa.title, x: A.x + 9, y: A.y + 7, look: { holo: 'board', w: 5, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
-  kiosks('associatif', A.x + 9, A.y + 7)
+  const assoX = A.x + 9
+  const assoY = A.y + 7
+  m.lights.push({ x: assoX, y: assoY + 1, color: wa.color, radius: 130, intensity: 0.9 })
+  interact({ id: 'board-asso', label: wa.title, x: assoX, y: assoY + 1, look: { holo: 'board', w: 5, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
+  kiosks('associatif', assoX, assoY)
 
   // couloirs entre les trois salles, fermés en haut et en bas
   for (const c of CORRIDORS) {
