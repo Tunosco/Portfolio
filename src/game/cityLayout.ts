@@ -374,8 +374,8 @@ export function buildCity(): CityMap {
         }),
       )
   const centralProjectPositions: Record<string, [number, number]> = {
-    winfirme: [-12, -4],
-    'uk-after-brexit': [-6, -4],
+    'cas23-fraudes-cac40': [-6, -4],
+    'uk-after-brexit': [-12, -4],
     'ia-vie-quotidienne-travail': [0, -4],
     sportshield: [6, -4],
     'projet-ratp': [12, -4],

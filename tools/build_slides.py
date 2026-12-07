@@ -44,7 +44,10 @@ SOURCES = {
     'ia-vie-quotidienne-travail': [('Résultats de l’enquête', UNI / "Etude sur l'utilisation de l'IA" / 'Résultats Enquête IA.pdf')],
     'evaluation-performance': [('Présentation', UNI / 'Evaluation de la performance' / 'Présentation  Évaluation de la performance dans les entreprises technologiques .pdf')],
     'uk-after-brexit': [('Présentation', UNI / 'UK after Brexit' / 'Presentation - UK after Brexit.pdf')],
-    'winfirme': [('Compte rendu', UNI / 'WinFirme' / 'Version finale CR simu de gestion.pdf')],
+    'cas23-fraudes-cac40': [
+        ('Rapport Fabric', DOCS.parent / 'Fabric_Cas23_Fraudes_CAC40.pdf'),
+        ('Rapport d’analyse', DOCS.parent / 'Rapport_Cas23_Fraudes_CAC40.pdf'),
+    ],
     'sportshield': [
         ('Poster', UNI / 'SportShield' / 'SportShield_Poster.pdf'),
         ('Guide de la plateforme', UNI / 'SportShield' / 'Guide_Plateforme_SportShield.pdf'),

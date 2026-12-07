@@ -79,11 +79,16 @@
       "pages": 8
     }
   ],
-  "winfirme": [
+  "cas23-fraudes-cac40": [
     {
-      "title": "Compte rendu",
-      "dir": "projects/winfirme/1",
-      "pages": 10
+      "title": "Rapport Fabric",
+      "dir": "projects/cas23-fraudes-cac40/1",
+      "pages": 8
+    },
+    {
+      "title": "Rapport d’analyse",
+      "dir": "projects/cas23-fraudes-cac40/2",
+      "pages": 8
     }
   ],
   "sportshield": [
