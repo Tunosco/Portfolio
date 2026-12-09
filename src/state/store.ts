@@ -76,6 +76,7 @@ export type State = {
   panel: PanelState | null
   dialogue: string | null // id du PNJ
   sound: boolean
+  night: boolean
   zone: string | null
   area: 'city' | 'central' | 'jeux' | 'asso'
   bindings: Bindings
@@ -86,6 +87,14 @@ export type State = {
 
 const STORAGE_KEY = 'datacity.progress.v1'
 const SOUND_KEY = 'datacity.sound'
+const NIGHT_KEY = 'datacity.night'
+const loadNight = () => {
+  try {
+    return localStorage.getItem(NIGHT_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
 const emptyProgress = (): Progress => ({ zones: [], sections: [], projects: [], secrets: [], achievements: [], introSeen: false })
 
 function loadProgress(): Progress {
@@ -102,6 +111,7 @@ let state: State = {
   panel: null,
   dialogue: null,
   sound: false, // coupé par défaut, activé seulement par une action du visiteur
+  night: loadNight(), // nuit par défaut : c'est l'ambiance d'origine de la ville
   zone: null,
   area: 'city',
   bindings: loadBindings(),
@@ -264,6 +274,14 @@ export const actions = {
     set({ sound: on })
     try {
       localStorage.setItem(SOUND_KEY, on ? '1' : '0')
+    } catch {
+      /* ignoré */
+    }
+  },
+  setNight(on: boolean) {
+    set({ night: on })
+    try {
+      localStorage.setItem(NIGHT_KEY, on ? '1' : '0')
     } catch {
       /* ignoré */
     }

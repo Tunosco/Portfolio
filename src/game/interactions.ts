@@ -67,7 +67,7 @@ export class InteractionPrompt {
   private layout(t: Target) {
     this.text.setText(t.label)
     const kw = Math.max(9, this.key.width + 4)
-    const total = this.text.width + kw + 9
+    const total = t.label ? this.text.width + kw + 9 : kw + 4 // sans libellé : la touche seule
     this.bg.clear()
     this.bg.fillStyle(0x070b14, 0.92).fillRect(-total / 2, -6, total, 12)
     this.bg.lineStyle(1, 0x4fd1e8, 0.8).strokeRect(-total / 2 + 0.5, -5.5, total - 1, 11)

@@ -78,9 +78,16 @@ MAN_BEARD = MAN.replace(
     "....hSESSESh....\n.ttthHHHHHHhttt.\ntTTTTHHSSHHTTTTt",
 )
 assert MAN_BEARD != MAN
+# cheveux tirés en arrière, queue de cheval qui dépasse derrière l'oreille droite
+MAN_PONYTAIL = MAN.replace(
+    "....hSSSSSSh....\n....sSESSESs....\n.tttsSSSSSSsttt.",
+    "....hSSSSSShh...\n....sSESSESsH...\n.tttsSSSSSSsHtt.",
+)
+assert MAN_PONYTAIL != MAN
 
 SKIN = {  # S, s, E, M
     "claire": ((229, 196, 157), (170, 143, 111), (114, 88, 57), (196, 110, 110)),
+    "mate": ((214, 172, 130), (163, 128, 92), (96, 70, 44), (176, 100, 90)),  # blanche légèrement foncée
     "yanis": ((200, 164, 128), (156, 118, 80), (156, 118, 80), (160, 100, 80)),  # = ligne 6
     "basanee": ((198, 152, 104), (146, 106, 68), (70, 46, 28), (160, 90, 80)),
     "foncee": ((166, 116, 74), (118, 80, 48), (50, 32, 20), (130, 70, 60)),
@@ -91,6 +98,7 @@ HAIR = {  # H, h
     "bruns": ((104, 66, 38), (70, 44, 24)),
     "auburn": ((168, 82, 44), (118, 54, 28)),
     "blonds": ((226, 212, 168), (191, 177, 131)),
+    "marron_fonce": ((74, 48, 30), (50, 32, 20)),
     "chatains": ((161, 125, 82), (114, 88, 57)),  # = ancienne ligne 5
 }
 PANTS = {"P": (79, 79, 79), "p": (64, 64, 64), "b": (176, 128, 82), "k": (64, 64, 64)}
@@ -115,19 +123,29 @@ CHARACTERS = [
     woman("claire", "noirs", (150, 110, 190), (70, 70, 84)),     # 11 Yasmine (hôtesse)
     woman("noire", "noirs", (222, 172, 58), (70, 70, 84)),       # 12 Kayliah
     man("yanis", "noirs", (196, 72, 88), MAN_BEARD),             # 13 Bilel
-    man("noire", "noirs", (76, 150, 96)),                        # 14 Yasser
-    man("basanee", "bruns", (70, 94, 130), MAN_LONG_HAIR),       # 15 Milhane
+    man("noire", "noirs", (76, 150, 96)),                        # 14 Yasser, vigile
+    man("basanee", "bruns", (70, 94, 130), MAN_LONG_HAIR),       # 15 Milhane, vigile
     man("claire", "blonds", (210, 120, 50)),                     # 16 Maksym, marchand de fruits
     man("noire", "noirs", (160, 132, 196)),                      # 17 Nestor, vendeur de café
     man("claire", "chatains", (156, 145, 120)),                  # 18 Iban, marchand de crêpes
     woman("claire", "bruns", (84, 150, 110), (70, 70, 84)),      # 19 Alysée, habitante discrète
+    man("basanee", "noirs", (44, 52, 70)),                       # 20 Irariana, hôte des associations
+    man("yanis", "noirs", (44, 52, 70), MAN_BEARD),              # 21 Mohammed-Redha, hôte des associations
+    woman("yanis", "noirs", (226, 132, 150), (70, 70, 84)),      # 22 Lily, au parc
+    man("claire", "bruns", (64, 120, 160)),                      # 23 Baptiste, au parc
+    man("mate", "noirs", (120, 120, 128), MAN_PONYTAIL),         # 24 Bradley, au parc
+    man("mate", "noirs", (180, 60, 50)),                         # 25 Samuel, promeneur
+    man("yanis", "marron_fonce", (90, 130, 70)),                 # 26 Ethan, promeneur
+    woman("noire", "noirs", (60, 150, 160), (70, 70, 84)),       # 27 Elodie, cliente de Nestor
+    woman("noire", "noirs", (200, 110, 60), (96, 64, 48)),       # 28 Mariame, promeneuse
+    woman("yanis", "noirs", (240, 236, 224), (70, 90, 130)),     # 29 Maryam, promeneuse
 ]
 
 
 def draw(tpl, skin, hair, extra):
     S, s, E, M = SKIN[skin]
     H, h = HAIR[hair]
-    pal = {"S": S, "s": s, "E": E, "M": M, "H": H, "h": h, **extra}
+    pal = {"S": S, "s": s, "E": E, "M": M, "H": H, "h": h, "G": (24, 24, 28), **extra}
     rows = tpl.splitlines()
     assert len(rows) == T and all(len(r) == T for r in rows), "gabarit 16x16 attendu"
     im = Image.new("RGBA", (T, T))

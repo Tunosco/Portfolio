@@ -260,7 +260,7 @@ export type Interactable = {
   action: Action
 }
 export type Facing = 'down' | 'left' | 'right' | 'up'
-export type Npc = { id: string; name: string; row: number; x: number; y: number; facing: Facing; wander?: number }
+export type Npc = { id: string; name: string; row: number; x: number; y: number; facing: Facing; wander?: number; follow?: string /* id du PNJ qu'il accompagne */ }
 export type Light = { x: number; y: number; color: number; radius: number; intensity: number }
 
 export type CityMap = {
@@ -416,36 +416,28 @@ export function buildCity(): CityMap {
   building({ x: 30, y: 0, w: 8, h: 9, roof: 'light', wall: 'glass', doors: [3], label: 'ASSOCIATIF', color: 0x46e0b0 })
   sign('orange', 20, 7)
   sign('textTeal', 26, 7)
+  // vigiles plantés devant les portes latérales (axe de la porte = door.x + 1) ; CityScene les décale
+  // sur le côté une fois la salle des projets visitée
+  npc({ id: 'guard-jeux', name: 'Yasser, vigile du Développement', row: 14, x: 13.5, y: 9, facing: 'down' })
+  npc({ id: 'guard-asso', name: 'Milhane, vigile de l’Associatif', row: 15, x: 33.5, y: 9, facing: 'down' })
   for (const d of DOORS_IN)
     interact({ id: `door-${d.id}`, label: `Entrer : ${d.name}`, x: d.door.x, y: d.door.y, look: { none: true, w: 2 }, action: { type: 'door', door: d.id, dir: 'in' } })
 
-  // sols : un chemin qui monte de l'arrivée (en bas) jusqu'au bâtiment des projets, puis une allée vers les deux autres
-  fill({ x: 4, y: 13, w: 17, h: 11 }, G.plaza)
-  fill({ x: 27, y: 13, w: 17, h: 11 }, G.plaza)
-  fill({ x: 10, y: 10, w: 28, h: 2 }, G.cobble)
-  fill({ x: 22, y: 9, w: 4, h: 18 }, G.cobble)
-  fill(SERVER_ROOM, G.plaza)
+  // trois sols : trottoir (2 cases le long des routes, avec les arbres), place (dalles), chemin (pavés)
+  fill({ x: 5, y: 0, w: MAP_W - 10, h: MAP_H - 5 }, G.plaza)
+  fill({ x: 22, y: 10, w: 4, h: MAP_H - 15 }, G.cobble) // de l'arrivée au bâtiment des projets ; le trottoir reste continu
+  fill({ x: 5, y: 10, w: MAP_W - 10, h: 2 }, G.cobble) // allée devant les trois façades, d'un trottoir à l'autre
   parks.forEach((park) => {
-    fill({ x: park.x - 1, y: park.y - 1, w: park.w + 2, h: park.h + 2 }, G.cobble)
-    // herbe à l'intérieur et sous toute la rangée du bas (coins et entrée compris) ; entrées du haut et des côtés, et ailleurs sous les barrières, pavés
+    // herbe à l'intérieur et sous toute la rangée du bas ; ailleurs sous les barrières, dalles de la place
     fill({ x: park.x + 1, y: park.y + 1, w: park.w - 2, h: park.h - 1 }, park.tile)
     fill({ x: park.x, y: park.y + park.h - 1, w: park.w, h: 1 }, park.tile)
-    // entrées (mêmes trous que parkFences) : terre
-    const ox = park.x + Math.floor(park.w / 2)
-    const oy = park.y + Math.floor((park.h - 2) / 2)
-    fill({ x: ox, y: park.y, w: 1, h: 1 }, G.dirt)
-    fill({ x: ox, y: park.y + park.h - 1, w: 1, h: 1 }, G.dirt)
-    fill({ x: park.x, y: oy, w: 1, h: 2 }, G.dirt)
-    fill({ x: park.x + park.w - 1, y: oy, w: 1, h: 2 }, G.dirt)
   })
-  // à droite du chemin : même sol qu'à gauche (x 15-21), en miroir pour que la bordure longe aussi le chemin
-  for (let y = 12; y <= 25; y++) for (let i = 0; i < 7; i++) ground[y][26 + i] = ground[y][21 - i]
 
   // à gauche du chemin : compétences et certifications
   interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 20, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
   interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS ET DIPLÔMES', x: 18, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
   // milieu du chemin central : Ambre parle d'elle-même la première fois qu'on s'approche
-  npc({ id: 'recruiter', name: 'Ambre, recruteuse', row: 10, x: 23, y: 17, facing: 'down' })
+  npc({ id: 'recruiter', name: 'Ambre, recruteuse', row: 10, x: 23.5, y: 17, facing: 'down' })
 
   // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
@@ -456,6 +448,16 @@ export function buildCity(): CityMap {
 
   // easter egg : habitante cachée dans la ruelle entre deux bâtiments
   npc({ id: 'hidden', name: 'Alysée, habitante discrète', row: 19, x: 18, y: 1, facing: 'down' })
+
+  // parc de gauche : trois amis discutent en haut, à droite de l'entrée (laissée libre)
+  npc({ id: 'park-baptiste', name: 'Baptiste, au parc', row: 23, x: 11, y: 15, facing: 'down' })
+  npc({ id: 'park-lily', name: 'Lily, au parc', row: 22, x: 10, y: 16, facing: 'right' })
+  npc({ id: 'park-bradley', name: 'Bradley, au parc', row: 24, x: 12, y: 16, facing: 'left' })
+  // promeneurs : Samuel et Ethan côte à côte devant les façades, Mariame et Maryam chacune de son côté
+  npc({ id: 'walker-samuel', name: 'Samuel, promeneur', row: 25, x: 16, y: 12, facing: 'down', wander: 3 })
+  npc({ id: 'walker-ethan', name: 'Ethan, promeneur', row: 26, x: 17, y: 12, facing: 'down', follow: 'walker-samuel' })
+  npc({ id: 'walker-mariam', name: 'Mariame, promeneuse', row: 28, x: 38, y: 12, facing: 'down', wander: 3 })
+  npc({ id: 'walker-maryam', name: 'Maryam, promeneuse', row: 29, x: 16, y: 24, facing: 'down', wander: 2 })
 
   // mobilier et éclairage
   lamps([[3, 8], [3, 26]], 'lamp')
@@ -517,19 +519,15 @@ export function buildCity(): CityMap {
   // à gauche du bâtiment Développement : vendeurs ambulants, chacun à côté de son stand
   prop('stall', 5, 3)
   npc({ id: 'vendor-coffee', name: 'Nestor, vendeur de café', row: 17, x: 6, y: 3, facing: 'down' })
+  npc({ id: 'client-elodie', name: 'Elodie, cliente de Nestor', row: 27, x: 6, y: 4.3, facing: 'up' })
   prop('stallB', 8, 3)
   npc({ id: 'vendor-crepes', name: 'Iban, marchand de crêpes', row: 18, x: 9, y: 3, facing: 'down' })
   prop('cart', 7, 7)
   npc({ id: 'vendor-fruits', name: 'Maksym, marchand de fruits', row: 16, x: 8, y: 7, facing: 'left' })
 
   // à droite du bâtiment Associatif : chantier (x 38-40, y 2-8) adossé au mur, où l'on dépave
-  // D = pavés retirés (terre), . = pavés encore en place
-  ;['D.', 'DD', 'DD', '.D'].forEach((row, dy) =>
-    [...row].forEach((c, dx) => (ground[3 + dy][38 + dx] = c === 'D' ? G.dirt : G.cobble)),
-  )
-  fill({ x: 38, y: 2, w: 3, h: 1 }, G.cobble)
-  fill({ x: 38, y: 7, w: 3, h: 2 }, G.cobble)
-  fill({ x: 40, y: 3, w: 1, h: 4 }, G.cobble)
+  // D = dalles retirées (terre), . = dalles encore en place
+  ;['D.', 'DD', 'DD', '.D'].forEach((row, dy) => [...row].forEach((c, dx) => c === 'D' && (ground[3 + dy][38 + dx] = G.dirt)))
   for (let x = 38; x <= 40; x++) {
     prop('mesh', x, 2)
     prop('mesh', x, 8)
@@ -590,7 +588,7 @@ export function buildCity(): CityMap {
     wallTop({ x: a.x, y: gap.y, w: gap.x - a.x, h: 1 })
     wallTop({ x: gap.x + 2, y: gap.y, w: a.x + a.w - gap.x - 2, h: 1 })
     m.solids.push({ x: a.x, y: a.y + a.h, w: a.w, h: 1 })
-    fill({ x: gap.x, y: gap.y, w: 2, h: 1 }, G.cobble)
+    fill({ x: gap.x, y: gap.y, w: 2, h: 1 }, G.sand)
     const door = DOORS_IN.find((d) => d.gap.x === gap.x && d.gap.y === gap.y)!
     interact({ id: `exit-${door.id}`, label: 'Sortir : retour sur la place', x: gap.x, y: gap.y, look: { none: true, w: 2 }, action: { type: 'door', door: door.id, dir: 'out' } })
   }
@@ -598,8 +596,7 @@ export function buildCity(): CityMap {
   // bâtiment central : une seule salle et un panneau central pour tous les projets data et universitaires
   const C = AREAS.central
   room(C)
-  fill({ x: C.x + 1, y: C.y + 2, w: C.w - 2, h: 10 }, G.sand)
-  fill({ x: C.x + 1, y: C.y + 12, w: C.w - 2, h: 2 }, G.cobble)
+  fill({ x: C.x + 1, y: C.y + 2, w: C.w - 2, h: 12 }, G.sand)
   const centralX = C.x + Math.floor(C.w / 2)
   const centralY = C.y + 7
   const centralBoardY = centralY + 1
@@ -618,7 +615,7 @@ export function buildCity(): CityMap {
   const J = AREAS.jeux
   const wj = wing('jeux')
   room(J)
-  fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.concrete)
+  fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.sand)
   const jeuxX = J.x + 9
   const jeuxY = J.y + 7
   interact({ id: 'board-jeux', label: wj.title, x: jeuxX, y: jeuxY + 1, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
@@ -638,14 +635,14 @@ export function buildCity(): CityMap {
 
   // couloirs entre les trois salles, fermés en haut et en bas
   for (const c of CORRIDORS) {
-    fill(c, G.cobble)
+    fill(c, G.sand)
     wallTop({ x: c.x, y: c.y - 1, w: c.w, h: 1 })
     wallTop({ x: c.x, y: c.y + c.h, w: c.w, h: 1 })
     m.lights.push({ x: c.x + c.w / 2, y: c.y + 1, color: 0x9d7bff, radius: 70, intensity: 1 })
   }
   for (const o of OPENINGS) {
     carve(o.rect)
-    fill(o.rect, G.cobble)
+    fill(o.rect, G.sand)
   }
 
   // hôtes : un à droite de chaque porte, un sous chaque ouverture de couloir (hors du passage)

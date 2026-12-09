@@ -1,4 +1,4 @@
-import { Cpu, FileText, FolderKanban, Keyboard, Mail, ScrollText, Volume2, VolumeX } from 'lucide-react'
+import { Cpu, FileText, FolderKanban, Keyboard, Mail, Moon, ScrollText, Sun, Volume2, VolumeX } from 'lucide-react'
 import { ZONES } from '../game/cityLayout'
 import { missions } from '../data/progression'
 import { profile } from '../data/profile'
@@ -32,6 +32,7 @@ export function Hud() {
   const sections = useStore((s) => s.progress.sections)
   const zoneId = useStore((s) => s.zone)
   const sound = useStore((s) => s.sound)
+  const night = useStore((s) => s.night)
   const done = missions.filter((m) => sections.includes(m.section)).length
   const zone = ZONES.find((z) => z.id === zoneId)
 
@@ -94,6 +95,19 @@ export function Hud() {
         >
           {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
           <span className="hud-btn-label">Son</span>
+        </button>
+        <button
+          className="hud-btn"
+          onClick={(e) => {
+            blurAfterClick(e)
+            actions.setNight(!night)
+          }}
+          aria-pressed={night}
+          aria-label={night ? 'Passer en mode jour' : 'Passer en mode nuit'}
+          title={night ? 'Passer en mode jour' : 'Passer en mode nuit'}
+        >
+          {night ? <Moon size={17} /> : <Sun size={17} />}
+          <span className="hud-btn-label">{night ? 'Nuit' : 'Jour'}</span>
         </button>
         <button
           className="btn btn-controls"

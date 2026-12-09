@@ -27,8 +27,8 @@ export const hosts: { id: string; area: HostArea; name: string; row: number }[] 
   { id: 'host-central-door', area: 'central', name: 'Yasmine, hôtesse des projets', row: 11 },
   { id: 'host-central-hall-l', area: 'central', name: 'Kayliah, hôtesse des projets', row: 12 },
   { id: 'host-central-hall-r', area: 'central', name: 'Nicoleta, hôtesse des projets', row: 9 },
-  { id: 'host-asso-door', area: 'asso', name: 'Milhane, hôte des associations', row: 15 },
-  { id: 'host-asso-hall', area: 'asso', name: 'Yasser, hôte des associations', row: 14 },
+  { id: 'host-asso-door', area: 'asso', name: 'Mohammed-Redha, hôte des associations', row: 21 },
+  { id: 'host-asso-hall', area: 'asso', name: 'Irariana, hôte des associations', row: 20 },
 ]
 const hostDialogue = (h: (typeof hosts)[number]): Dialogue => {
   const r = ROOMS[h.area]
@@ -79,6 +79,72 @@ export const dialogues: Record<string, Dialogue> = {
     lines: [
       'Des fruits frais, tout juste arrivés. Le chantier de l’autre côté de la place fait du bruit, mais ça n’empêche pas les clients de venir.',
     ],
+  },
+  'guard-jeux': {
+    name: 'Yasser, vigile du Développement',
+    row: 14,
+    lines: [
+      'Halte. Le bâtiment Développement n’est pas encore ouvert pour toi.',
+      'Commence par la salle des projets, le bâtiment du milieu. Reviens ensuite, je te laisserai passer.',
+    ],
+  },
+  'guard-jeux-ok': {
+    name: 'Yasser, vigile du Développement',
+    row: 14,
+    lines: ['Tu as vu la salle des projets, c’est bon. Tu peux entrer.'],
+  },
+  'guard-asso': {
+    name: 'Milhane, vigile de l’Associatif',
+    row: 15,
+    lines: [
+      'Désolé, on ne passe pas encore. La visite commence par la salle des projets, juste à côté.',
+      'Une fois que tu l’auras explorée, la porte sera ouverte.',
+    ],
+  },
+  'guard-asso-ok': {
+    name: 'Milhane, vigile de l’Associatif',
+    row: 15,
+    lines: ['La salle des projets est faite. Bienvenue au bâtiment associatif.'],
+  },
+  'client-elodie': {
+    name: 'Elodie, cliente de Nestor',
+    row: 27,
+    lines: ['Je prends toujours un café ici avant de visiter. Les vendeurs connaissent la place mieux que personne, parle-leur.'],
+  },
+  'park-lily': {
+    name: 'Lily, au parc',
+    row: 22,
+    lines: ['On vient souvent discuter près de la fontaine. Il y a la même de l’autre côté de la place, mais avec une statue de femme.'],
+  },
+  'park-baptiste': {
+    name: 'Baptiste, au parc',
+    row: 23,
+    lines: ['Tu cherches le travail de Gabriel ? Commence par le bâtiment du milieu, au bout du chemin pavé : c’est la salle des projets.'],
+  },
+  'park-bradley': {
+    name: 'Bradley, au parc',
+    row: 24,
+    lines: ['Les vigiles des deux autres bâtiments ne laissent passer qu’après la salle des projets. Inutile d’insister.'],
+  },
+  'walker-samuel': {
+    name: 'Samuel, promeneur',
+    row: 25,
+    lines: ['On fait le tour de la place avec Ethan. Si tu te perds, la carte (touche M) montre tout le quartier.'],
+  },
+  'walker-ethan': {
+    name: 'Ethan, promeneur',
+    row: 26,
+    lines: ['Samuel marche trop vite. Toi, prends ton temps : le panneau des missions, à droite du chemin, liste ce qu’il reste à voir.'],
+  },
+  'walker-mariam': {
+    name: 'Mariame, promeneuse',
+    row: 28,
+    lines: ['Je me balade seule, c’est calme par ici. Pour écrire à Gabriel, la boîte aux lettres est devant le bâtiment des projets.'],
+  },
+  'walker-maryam': {
+    name: 'Maryam, promeneuse',
+    row: 29,
+    lines: ['On me confond souvent avec Mariame, mais on ne s’écrit pas pareil. Le CV de Gabriel s’ouvre avec le bouton CV, en haut de l’écran.'],
   },
   hidden: {
     name: 'Alysée, habitante discrète',

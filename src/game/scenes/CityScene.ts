@@ -82,6 +82,7 @@ export class CityScene extends Phaser.Scene {
   private rainZone = new Phaser.Geom.Rectangle(0, 0, 400, 1)
   private calm = prefersReducedMotion()
   private webgl = false
+  private dayLights = new Map<Phaser.GameObjects.Light, number>() // halos des projets importants, gardés le jour → couleur de nuit
   private zoneTimer = 0
   private unblockAt = 0
   private interactQueued = false
@@ -99,7 +100,7 @@ export class CityScene extends Phaser.Scene {
   create() {
     const map = buildCity()
     this.webgl = this.renderer.type === Phaser.WEBGL
-    if (this.webgl) this.lights.enable().setAmbientColor(0x2c3352)
+    if (this.webgl) this.lights.enable()
 
     const solids = this.physics.add.staticGroup()
     const lit = (o: { setPipeline: (p: string) => unknown }) => {
@@ -141,9 +142,24 @@ export class CityScene extends Phaser.Scene {
     const touch = matchMedia('(pointer: coarse)').matches
     this.prompt = new InteractionPrompt(this, targets, touch)
     this.applyBindings(getState().bindings)
+    // jour / nuit : lumière ambiante, et les halos (lumières ponctuelles) seulement la nuit
+    let night: boolean | null = null
+    const applyNight = () => {
+      if (night === getState().night) return
+      night = getState().night
+      if (this.webgl) {
+        this.lights.setAmbientColor(night ? 0x2c3352 : 0xc9cedb)
+        this.lights.lights.forEach((l) => l.setVisible(night! || this.dayLights.has(l)))
+        // le jour : couleur à mi-intensité (chaque canal RVB divisé par 2) pour que la légende blanche ressorte
+        this.dayLights.forEach((color, l) => l.setColor(night ? color : (color >> 1) & 0x7f7f7f))
+      }
+      cam.setBackgroundColor(night ? '#070b14' : '#8a93a6')
+    }
+    applyNight()
     const unsubscribe = subscribe(() => {
       const b = getState().bindings
       if (b !== this.bindings) this.applyBindings(b)
+      applyNight()
     })
     // file d'événements : une frappe très brève (appui + relâchement dans la même frame) compte aussi
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
@@ -220,7 +236,10 @@ export class CityScene extends Phaser.Scene {
             .setWordWrapWidth(70)
             .setDepth(bottom + 1)
             .setAlpha(1)
-        if (this.webgl) this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, glow ? 56 : 34, glow ?? 0x4fd1e8, glow ? 1.4 : 0.6)
+        if (this.webgl) {
+          const light = this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, glow ? 56 : 34, glow ?? 0x4fd1e8, glow ? 1.4 : 0.6)
+          if (glow) this.dayLights.set(light, glow)
+        }
       } else if ('holo' in it.look) {
         w = it.look.w
         left = it.x - Math.floor(w / 2)
@@ -247,7 +266,8 @@ export class CityScene extends Phaser.Scene {
         topY = (it.y - 1) * TILE
       }
       const cx = (left + w / 2) * TILE
-      targets.push({ id: it.id, label: it.label, zone: approachZone(left, it.y, w), anchor: { x: cx, y: topY - 9 }, run })
+      // panneaux et bornes affichent déjà leur titre : l'invite ne montre que la touche (portes : libellé gardé)
+      targets.push({ id: it.id, label: 'none' in it.look ? it.label : '', zone: approachZone(left, it.y, w), anchor: { x: cx, y: topY - 9 }, run })
       if (!it.id.startsWith('exit-')) this.marker(cx, topY - 3)
     }
   }
@@ -310,7 +330,7 @@ export class CityScene extends Phaser.Scene {
           obj.facing = f
           sprite.anims.stop()
           sprite.setVelocity(0, 0).setFrame(idleFrame(def.row, f))
-          runAction({ type: 'talk', npc: def.id })
+          runAction({ type: 'talk', npc: def.id.startsWith('guard-') && !this.locked(def.id.slice(6)) ? `${def.id}-ok` : def.id })
         },
       }
       const obj: NpcObj = { def, sprite, facing: def.facing, home: new Phaser.Math.Vector2(sprite.x, sprite.y), next: 0, target }
@@ -388,6 +408,9 @@ export class CityScene extends Phaser.Scene {
     actions.setArea(area)
     if (entered && !this.greeted.has(area)) {
       this.greeted.add(area)
+      // salle des projets vue : les vigiles s'écartent de deux cases et libèrent les portes
+      if (area === 'central')
+        for (const n of this.npcs.filter((g) => g.def.id.startsWith('guard-'))) n.sprite.setPosition(n.sprite.x + 2 * TILE, n.sprite.y)
       this.greet(area)
     }
   }
@@ -436,13 +459,31 @@ export class CityScene extends Phaser.Scene {
   private useDoor(id: Door['id'], dir: 'in' | 'out') {
     if (this.transitioning) return
     const d = DOORS_IN.find((x) => x.id === id)!
+    if (dir === 'in' && this.locked(id)) {
+      // recule le joueur pour ne pas relancer le dialogue en poussant contre la porte
+      this.player.setY(Math.max(this.player.y, (d.door.y + 3) * TILE))
+      this.npcs.find((n) => n.def.id === `guard-${id}`)?.target.run()
+      return
+    }
     if (dir === 'in') this.moveTo((d.gap.x + 1) * TILE, (d.gap.y - 1) * TILE, 'up')
     else this.moveTo((d.door.x + 1) * TILE, (d.door.y + 3) * TILE, 'down')
+  }
+
+  /** Développement et Associatif restent fermés tant que la salle des projets n'a pas été visitée pendant cette visite
+   *  (greeted, pas la progression sauvegardée : sinon un ancien passage ouvrirait les portes d'office). */
+  private locked(id: string) {
+    return (id === 'jeux' || id === 'asso') && !this.greeted.has('central')
   }
 
   private teleport(id: string) {
     const p = PLACES.find((x) => x.id === id)
     if (!p) return
+    if (this.locked(id)) {
+      const d = DOORS_IN.find((x) => x.id === id)!
+      this.moveTo((d.door.x + 1) * TILE, (d.door.y + 3) * TILE, 'up')
+      this.npcs.find((n) => n.def.id === `guard-${id}`)?.target.run()
+      return
+    }
     this.moveTo((p.spawn.x + 0.5) * TILE, (p.spawn.y + 1) * TILE, 'up')
   }
 
@@ -508,10 +549,10 @@ export class CityScene extends Phaser.Scene {
     this.updateNpcs(time, blocked)
     this.updateCars(time)
 
-    // Ambre parle d'elle-même la première fois qu'on passe à moins de 2 tuiles
+    // Ambre parle d'elle-même la première fois qu'on passe : zone de 3 tuiles autour d'elle, plus large que le chemin (4 tuiles)
     if (!blocked && !this.greeted.has('recruiter')) {
       const claire = this.npcs.find((n) => n.def.id === 'recruiter')
-      if (claire && Phaser.Math.Distance.Between(this.player.x, this.player.y, claire.sprite.x, claire.sprite.y) < 2 * TILE) {
+      if (claire && Math.abs(this.player.x - claire.sprite.x) < 3 * TILE && Math.abs(this.player.y - claire.sprite.y) < 3 * TILE) {
         this.greeted.add('recruiter')
         claire.target.run()
       }
@@ -544,7 +585,28 @@ export class CityScene extends Phaser.Scene {
       n.target.zone.setTo(s.x - 20, s.y - 18, 40, 46)
       n.target.anchor = { x: s.x, y: s.y - 24 }
       s.setDepth(s.y)
-      const talking = getState().dialogue === n.def.id
+      const d = getState().dialogue
+      // un duo s'arrête ensemble quand on parle à l'un des deux
+      const talking = d === n.def.id || (!!d && (d === n.def.follow || this.npcs.some((o) => o.def.id === d && o.def.follow === n.def.id)))
+      if (n.def.follow && !blocked && !talking && !this.calm) {
+        // marche à côté de son compagnon, une case à sa droite
+        const lead = this.npcs.find((o) => o.def.id === n.def.follow)!
+        const dx = lead.sprite.x + TILE - s.x
+        const dy = lead.sprite.y - s.y
+        const len = Math.hypot(dx, dy)
+        if (len < 3) {
+          n.facing = lead.facing
+          s.setVelocity(0, 0)
+          s.anims.stop()
+          s.setFrame(idleFrame(n.def.row, n.facing))
+        } else {
+          const v = NPC_SPEED * (len > TILE ? 1.4 : 1) // rattrape son retard
+          n.facing = facingOf(dx, dy, n.facing)
+          s.setVelocity((dx / len) * v, (dy / len) * v)
+          s.anims.play(walkKey(n.def.row, n.facing), true)
+        }
+        continue
+      }
       if (!n.def.wander || blocked || talking || this.calm) {
         if (s.body!.velocity.lengthSq() > 0) {
           s.setVelocity(0, 0)
