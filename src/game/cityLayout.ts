@@ -4,8 +4,9 @@
  *
  * Unités : tuiles de 16 px. Feuille : public/assets/tiles/city.png (Kenney, 37 colonnes).
  */
-import { projects, wings } from '../data/projects'
+import { featured, projects, wings } from '../data/projects'
 import type { PanelId } from '../state/store'
+import { hosts } from '../data/dialogues'
 
 export const TILE = 16
 /** La place occupe x 0-47, y 0-29 ; les intérieurs des bâtiments sont rangés à part, à droite. */
@@ -216,7 +217,7 @@ export const BUILDING_ZONES = ['central', 'jeux', 'asso']
 export type Place = { id: string; name: string; sub: string; spawn: { x: number; y: number }; color: number }
 export const PLACES: Place[] = [
   // premier lieu = point d'arrivée : juste devant Gabriel, face au chemin
-  { id: 'plaza', name: 'Entrée de la ville', sub: 'Gabriel, accueil', spawn: { x: 24, y: 24 }, color: 0xffa24c },
+  { id: 'plaza', name: 'Entrée de la ville', sub: 'Accueil', spawn: { x: 24, y: 24 }, color: 0xffa24c },
   ...DOORS_IN.map((d) => ({
     id: d.id,
     name: d.name,
@@ -255,7 +256,7 @@ export type Interactable = {
   label: string
   x: number // tuile
   y: number
-  look: { prop: PropKind } | { holo: HoloKind; w: number; h: number; color: number; title?: string } | { none: true; w: number }
+  look: { prop: PropKind; glow?: number } | { holo: HoloKind; w: number; h: number; color: number; title?: string } | { none: true; w: number }
   action: Action
 }
 export type Facing = 'down' | 'left' | 'right' | 'up'
@@ -359,48 +360,34 @@ export function buildCity(): CityMap {
   }
   /** Kiosques des projets en anneau autour d'un panneau. */
   const RING: [number, number][] = [[-5, 0], [5, 0], [-4, 4], [4, 4], [-4, -4], [4, -4]]
-  const kiosks = (wing: string, cx: number, cy: number) =>
-    projects
-      .filter((p) => p.wing === wing)
-      .slice(0, RING.length)
-      .forEach((p, k) =>
-        interact({
-          id: `project-${p.id}`,
-          label: `Projet : ${p.title}`,
-          x: cx + RING[k][0],
-          y: cy + RING[k][1],
-          look: { prop: 'kiosk' },
-          action: { type: 'panel', panel: 'projects', arg: p.id },
-        }),
-      )
+  /** Borne d'un projet ; les projets mis en avant brillent à la couleur de la salle. */
+  const kiosk = (area: keyof typeof featured, id: string, x: number, y: number) => {
+    const p = projects.find((q) => q.id === id)!
+    const glow = featured[area].includes(id) ? ZONES.find((z) => z.id === area)!.color : undefined
+    interact({ id: `project-${p.id}`, label: `Projet : ${p.title}`, x, y, look: { prop: 'kiosk', glow }, action: { type: 'panel', panel: 'projects', arg: p.id } })
+  }
+  /** order : identifiants des projets, dans l'ordre des places de RING. */
+  const kiosks = (area: 'jeux' | 'asso', order: string[], cx: number, cy: number) =>
+    order.slice(0, RING.length).forEach((id, k) => kiosk(area, id, cx + RING[k][0], cy + RING[k][1]))
   const centralProjectPositions: Record<string, [number, number]> = {
     'cas23-fraudes-cac40': [-6, -4],
     'uk-after-brexit': [-12, -4],
-    'ia-vie-quotidienne-travail': [0, -4],
+    'ia-vie-quotidienne-travail': [6, 4],
     sportshield: [6, -4],
     'projet-ratp': [12, -4],
-    'pib-bien-etre': [-12, 0],
+    'pib-bien-etre': [-6, 4],
     'evaluation-performance': [12, 0],
     'parcoursup-fabric': [-12, 4],
-    'crypto-fabric': [-6, 4],
+    'crypto-fabric': [-12, 0],
     'demographie-francaise': [0, 4],
-    powerbi: [6, 4],
+    powerbi: [0, -4],
     'meteo-fabric': [12, 4],
   }
   const centralKiosks = (cx: number, cy: number) =>
     projects
       .filter((p) => p.wing === 'universitaire' || p.wing === 'domaine')
       .filter((p) => p.id in centralProjectPositions)
-      .forEach((p) =>
-        interact({
-          id: `project-${p.id}`,
-          label: `Projet : ${p.title}`,
-          x: cx + centralProjectPositions[p.id][0],
-          y: cy + centralProjectPositions[p.id][1],
-          look: { prop: 'kiosk' },
-          action: { type: 'panel', panel: 'projects', arg: p.id },
-        }),
-      )
+      .forEach((p) => kiosk('central', p.id, cx + centralProjectPositions[p.id][0], cy + centralProjectPositions[p.id][1]))
   const wing = (id: string) => wings.find((w) => w.id === id)!
 
   /* ===================== LA PLACE (x 0-47, y 0-29) ===================== */
@@ -454,15 +441,11 @@ export function buildCity(): CityMap {
   // à droite du chemin : même sol qu'à gauche (x 15-21), en miroir pour que la bordure longe aussi le chemin
   for (let y = 12; y <= 25; y++) for (let i = 0; i < 7; i++) ground[y][26 + i] = ground[y][21 - i]
 
-  // arrivée : Gabriel face au visiteur, Nox un peu à l'écart
-  npc({ id: 'gabriel', name: 'Gabriel', row: 1, x: 24, y: 23, facing: 'down' })
-  npc({ id: 'guide', name: 'Nox, informaticien de garde', row: 6, x: 20, y: 25, facing: 'right', wander: 1 })
   // à gauche du chemin : compétences et certifications
   interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
   interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
-  npc({ id: 'researcher', name: 'Dr. Lina, chercheuse en Data Science', row: 2, x: 14, y: 17, facing: 'down', wander: 1 })
-  npc({ id: 'archivist', name: 'Marthe, archiviste', row: 7, x: 7, y: 21, facing: 'right' })
-  npc({ id: 'recruiter', name: 'Claire, recruteuse', row: 5, x: 14, y: 22, facing: 'left' })
+  // milieu du chemin central : Ambre parle d'elle-même la première fois qu'on s'approche
+  npc({ id: 'recruiter', name: 'Ambre, recruteuse', row: 10, x: 23, y: 17, facing: 'down' })
 
   // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
@@ -470,7 +453,6 @@ export function buildCity(): CityMap {
 
   // au bout du chemin : boîte aux lettres devant le bâtiment des projets
   interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
-  npc({ id: 'entrepreneur', name: 'Inès, entrepreneuse', row: 4, x: 28, y: 11, facing: 'left', wander: 1 })
 
   // easter egg : habitant caché dans la ruelle entre deux bâtiments
   npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 18, y: 1, facing: 'down' })
@@ -534,33 +516,31 @@ export function buildCity(): CityMap {
   ]
   // à gauche du bâtiment Développement : vendeurs ambulants, chacun à côté de son stand
   prop('stall', 5, 3)
-  npc({ id: 'vendor-coffee', name: 'Hugo, vendeur de café', row: 3, x: 6, y: 3, facing: 'down' })
+  npc({ id: 'vendor-coffee', name: 'Nestor, vendeur de café', row: 17, x: 6, y: 3, facing: 'down' })
   prop('stallB', 8, 3)
-  npc({ id: 'vendor-crepes', name: 'Rosa, marchande de crêpes', row: 5, x: 9, y: 3, facing: 'down' })
+  npc({ id: 'vendor-crepes', name: 'Iban, marchand de crêpes', row: 18, x: 9, y: 3, facing: 'down' })
   prop('cart', 7, 7)
-  npc({ id: 'vendor-fruits', name: 'Malik, marchand de fruits', row: 7, x: 8, y: 7, facing: 'left' })
+  npc({ id: 'vendor-fruits', name: 'Maksym, marchand de fruits', row: 16, x: 8, y: 7, facing: 'left' })
 
-  // à droite du bâtiment Associatif : chantier (x 38-42, y 2-8) où l'on dépave
+  // à droite du bâtiment Associatif : chantier (x 38-40, y 2-8) adossé au mur, où l'on dépave
   // D = pavés retirés (terre), . = pavés encore en place
-  ;['DD..', 'DDD.', '.DDD', '..DD'].forEach((row, dy) =>
+  ;['D.', 'DD', 'DD', '.D'].forEach((row, dy) =>
     [...row].forEach((c, dx) => (ground[3 + dy][38 + dx] = c === 'D' ? G.dirt : G.cobble)),
   )
-  fill({ x: 38, y: 2, w: 5, h: 1 }, G.cobble)
-  fill({ x: 38, y: 7, w: 5, h: 2 }, G.cobble)
-  fill({ x: 42, y: 3, w: 1, h: 4 }, G.cobble)
-  for (let x = 38; x <= 42; x++) {
+  fill({ x: 38, y: 2, w: 3, h: 1 }, G.cobble)
+  fill({ x: 38, y: 7, w: 3, h: 2 }, G.cobble)
+  fill({ x: 40, y: 3, w: 1, h: 4 }, G.cobble)
+  for (let x = 38; x <= 40; x++) {
     prop('mesh', x, 2)
     prop('mesh', x, 8)
   }
-  for (let y = 3; y <= 6; y++) {
-    prop('meshV', 38, y)
-    prop('meshV', 42, y)
-  }
-  prop('barrel', 40, 6)
-  prop('cone', 41, 5)
-  prop('tires', 41, 3)
-  prop('crate', 39, 6)
-  prop('cone', 40, 4)
+  for (let y = 3; y <= 7; y++) prop('meshV', 40, y)
+  // le grillage du bas ne bloque que sa demi-case basse : on ferme le coin jusqu'à lui
+  m.solids.push({ x: 40, y: 3, w: 1, h: 6 })
+  prop('tires', 39, 3)
+  prop('cone', 38, 4)
+  prop('crate', 38, 6)
+  prop('barrel', 39, 6)
 
   trees.forEach(([x, y], i) => {
     // fosse décalée d'une demi-case vers le bas : hors grille, donc dessinée comme accessoire juste au-dessus du sol
@@ -623,7 +603,6 @@ export function buildCity(): CityMap {
   const centralX = C.x + Math.floor(C.w / 2)
   const centralY = C.y + 7
   const centralBoardY = centralY + 1
-  m.lights.push({ x: centralX, y: centralBoardY, color: 0x9d7bff, radius: 150, intensity: 1 })
   interact({
     id: 'board-central-projects',
     label: 'Projets data et universitaires',
@@ -634,7 +613,6 @@ export function buildCity(): CityMap {
   })
   centralKiosks(centralX, centralY)
   m.lights.push({ x: C.x + 15, y: C.y + 13, color: 0xffd7a0, radius: 120, intensity: 0.8 })
-  npc({ id: 'dev', name: 'Sam, collègue développeur', row: 3, x: C.x + 10, y: C.y + 12, facing: 'down', wander: 1 })
 
   // bâtiment de gauche : jeux vidéo et création
   const J = AREAS.jeux
@@ -643,9 +621,9 @@ export function buildCity(): CityMap {
   fill({ x: J.x + 1, y: J.y + 2, w: J.w - 2, h: J.h - 3 }, G.concrete)
   const jeuxX = J.x + 9
   const jeuxY = J.y + 7
-  m.lights.push({ x: jeuxX, y: jeuxY + 1, color: wj.color, radius: 130, intensity: 0.9 })
   interact({ id: 'board-jeux', label: wj.title, x: jeuxX, y: jeuxY + 1, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
-  kiosks('jeux', jeuxX, jeuxY)
+  // places de RING : [-5,0] [5,0] [-4,4] [4,4] [-4,-4] [4,-4]
+  kiosks('jeux', ['bots-python', 'unity', 'bridgeevent', 'data-city', 'sportshield', 'calculatrice-polynomes'], jeuxX, jeuxY)
 
   // bâtiment de droite : projets associatifs
   const A = AREAS.asso
@@ -654,9 +632,9 @@ export function buildCity(): CityMap {
   fill({ x: A.x + 1, y: A.y + 2, w: A.w - 2, h: A.h - 3 }, G.sand)
   const assoX = A.x + 9
   const assoY = A.y + 7
-  m.lights.push({ x: assoX, y: assoY + 1, color: wa.color, radius: 130, intensity: 0.9 })
   interact({ id: 'board-asso', label: wa.title, x: assoX, y: assoY + 1, look: { holo: 'board', w: 5, h: 2, color: wa.color, title: wa.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:associatif' } })
-  kiosks('associatif', assoX, assoY)
+  // solidarité internationale et ferme-refuge à la place de No Finish Line et de la Roya
+  kiosks('asso', ['rassemblement-regional-scouts', 'habitants-roya', 'ferme-refuge', 'solidarite-internationale', 'no-finish-line', 'camp-scout'], assoX, assoY)
 
   // couloirs entre les trois salles, fermés en haut et en bas
   for (const c of CORRIDORS) {
@@ -668,6 +646,20 @@ export function buildCity(): CityMap {
   for (const o of OPENINGS) {
     carve(o.rect)
     fill(o.rect, G.cobble)
+  }
+
+  // hôtes : un à droite de chaque porte, un sous chaque ouverture de couloir (hors du passage)
+  // dans chaque salle, les hôtes prennent les places dans l'ordre : porte, puis couloirs de gauche à droite
+  for (const area of ['jeux', 'central', 'asso'] as const) {
+    const g = gapOf(AREAS[area])
+    const spots: { x: number; y: number; facing: Facing }[] = [{ x: g.x + 3, y: g.y - 2, facing: 'left' }]
+    for (const o of OPENINGS.filter((q) => q.area === area)) {
+      const left = o.rect.x === AREAS[area].x
+      spots.push({ x: o.rect.x + (left ? 1 : -1), y: o.rect.y + o.rect.h, facing: left ? 'left' : 'right' })
+    }
+    const mine = hosts.filter((h) => h.area === area)
+    if (mine.length !== spots.length) throw new Error(`hôtes de ${area} : ${mine.length} pour ${spots.length} entrées`)
+    mine.forEach((h, i) => npc({ id: h.id, name: h.name, row: h.row, ...spots[i] }))
   }
 
   return m

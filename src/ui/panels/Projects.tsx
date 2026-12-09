@@ -254,7 +254,9 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
 export function Projects({ arg }: { arg?: string }) {
   const [selected, setSelected] = useState<string | null>(arg && projects.some((p) => p.id === arg) ? arg : null)
   const [filter, setFilter] = useState<string>('Toutes')
-  const [wing, setWing] = useState<string>(arg?.startsWith('wing:') ? arg.slice(5) : 'toutes')
+  // Ouvert depuis un panneau extérieur : on reste sur ce lieu, sans boutons vers les autres panneaux.
+  const fromBoard = arg === 'central' || !!arg?.startsWith('wing:')
+  const [wing, setWing] = useState<string>(arg === 'central' ? 'central' : arg?.startsWith('wing:') ? arg.slice(5) : 'toutes')
   const wingInfo = wings.find((w) => w.id === wing)
   const centralProjects = projects.filter((x) => x.wing === 'universitaire' || x.wing === 'domaine')
   const seen = useStore((s) => s.progress.projects)
@@ -273,13 +275,15 @@ export function Projects({ arg }: { arg?: string }) {
   )
   return (
     <div>
-      <div className="chips" role="group" aria-label="Filtrer par bâtiment">
-        {[{ id: 'toutes', title: 'Tous les lieux' }, { id: 'central', title: 'Projets data et universitaires' }, ...wings].map((w) => (
-          <button key={w.id} className="chip" aria-pressed={wing === w.id} onClick={() => setWing(w.id)}>
-            {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : w.id === 'central' ? centralProjects.length : projects.filter((x) => x.wing === w.id).length}</span>
-          </button>
-        ))}
-      </div>
+      {!fromBoard && (
+        <div className="chips" role="group" aria-label="Filtrer par bâtiment">
+          {[{ id: 'toutes', title: 'Tous les lieux' }, { id: 'central', title: 'Projets data et universitaires' }, ...wings].map((w) => (
+            <button key={w.id} className="chip" aria-pressed={wing === w.id} onClick={() => setWing(w.id)}>
+              {w.title} <span className="chip-count">{w.id === 'toutes' ? projects.length : w.id === 'central' ? centralProjects.length : projects.filter((x) => x.wing === w.id).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {wing === 'central' && <p className="muted">Tous les projets liés à la data et à l’université sont réunis dans la salle centrale.</p>}
       {wingInfo && <p className="muted">{wingInfo.desc}</p>}
       <div className="chips" role="group" aria-label="Filtrer par catégorie">

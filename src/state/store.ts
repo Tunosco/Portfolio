@@ -5,7 +5,6 @@
 import { useSyncExternalStore } from 'react'
 import { achievements, missions, type Progress } from '../data/progression'
 import { sfx } from '../audio/sound'
-
 export type PanelId =
   | 'about'
   | 'skills'

@@ -14,11 +14,9 @@ export type Progress = {
 
 /** Une mission se valide quand la section correspondante est réellement ouverte. */
 export const missions = [
-  { section: 'about', title: 'Découvrir le profil', hint: 'Parle à Gabriel, à l’entrée de la ville.' },
   { section: 'skills', title: 'Explorer les compétences', hint: 'L’écran des compétences, à gauche du chemin.' },
   { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments au bout du chemin.' },
-  { section: 'journey', title: 'Découvrir le parcours', hint: 'Parle à Marthe, l’archiviste, à gauche du chemin.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Parle à Claire, la recruteuse, ou utilise le bouton CV en haut de l’écran.' },
+  { section: 'resume', title: 'Accéder au CV', hint: 'Parle à Ambre, la recruteuse, au milieu du chemin, ou utilise le bouton CV en haut de l’écran.' },
   { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'Devant le bâtiment des projets, au bout du chemin.' },
 ] as const
 
@@ -33,7 +31,6 @@ export type Achievement = {
 const has = (list: string[], v: string) => list.includes(v)
 
 export const achievements: Achievement[] = [
-  { id: 'first-contact', title: 'First Contact', desc: 'Découvrir la présentation.', test: (p) => has(p.sections, 'about') },
   {
     id: 'data-explorer',
     title: 'Data Explorer',
@@ -46,7 +43,6 @@ export const achievements: Achievement[] = [
     desc: 'Consulter toutes les fiches projets.',
     test: (p) => projects.every((pr) => has(p.projects, pr.id)),
   },
-  { id: 'knowledge-seeker', title: 'Knowledge Seeker', desc: 'Découvrir le parcours.', test: (p) => has(p.sections, 'journey') },
   { id: 'recruiter-mode', title: 'CV en main', desc: 'Consulter le CV.', test: (p) => has(p.sections, 'resume') },
   { id: 'connected', title: 'Connected', desc: 'Accéder aux contacts.', test: (p) => has(p.sections, 'contact') },
   {

@@ -86,6 +86,10 @@ export class CityScene extends Phaser.Scene {
   private unblockAt = 0
   private interactQueued = false
   private area: Area = 'city'
+  /** Flèche-guide vers la salle des projets ; détruite à la première entrée dans la salle. */
+  private guide: Phaser.GameObjects.Container | null = null
+  /** Salles (et PNJ, par id) qui ont déjà parlé d'eux-mêmes : le dialogue automatique n'a lieu qu'une fois. */
+  private greeted = new Set<string>()
   private transitioning = false
 
   constructor() {
@@ -106,6 +110,7 @@ export class CityScene extends Phaser.Scene {
 
     const targets: Target[] = []
     this.createInteractables(map, targets, solids)
+    this.createProjectsArrow()
     this.createPlayer()
     this.createNpcs(map, targets, solids, lit)
     this.createCars(lit)
@@ -207,14 +212,15 @@ export class CityScene extends Phaser.Scene {
         topY = bottom - def.h
         // légende sous l'objet, tirée du libellé (« Projet : BridgeEvent » → « BridgeEvent »)
         const caption = it.label.split(' : ')[1]
+        const glow = it.look.glow
         if (caption)
-          pixelText(this, it.x * TILE + def.w / 2, bottom + 2, caption, 6, '#9fdcea')
+          pixelText(this, it.x * TILE + def.w / 2, bottom + 2, caption, 6, '#ffffff') // blanc : la couleur du halo noyait le texte
             .setOrigin(0.5, 0)
             .setAlign('center')
             .setWordWrapWidth(70)
             .setDepth(bottom + 1)
-            .setAlpha(0.9)
-        if (this.webgl) this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, 34, 0x4fd1e8, 0.6)
+            .setAlpha(1)
+        if (this.webgl) this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, glow ? 56 : 34, glow ?? 0x4fd1e8, glow ? 1.4 : 0.6)
       } else if ('holo' in it.look) {
         w = it.look.w
         left = it.x - Math.floor(w / 2)
@@ -228,7 +234,8 @@ export class CityScene extends Phaser.Scene {
           .on('pointerdown', onClick)
         solidRect(this, solids, left * TILE, it.y * TILE + 8, w * TILE, 8)
         topY = it.y * TILE - H + 6
-        if (this.webgl) this.lights.addLight((left + w / 2) * TILE, it.y * TILE + 4, 60, it.look.color, 1)
+        // tableaux au centre des salles (board-*) : pas de halo
+        if (this.webgl && !it.id.startsWith('board-')) this.lights.addLight((left + w / 2) * TILE, it.y * TILE + 4, 60, it.look.color, 1)
       } else {
         // porte : zone cliquable sur la tuile, pas de visuel ajouté
         w = it.look.w
@@ -256,6 +263,31 @@ export class CityScene extends Phaser.Scene {
     g.fillStyle(0x4fd1e8, 0.95).fillTriangle(-2.5, -2, 2.5, -2, 0, 1.5)
     g.setPosition(x, y)
     if (!this.calm) this.tweens.add({ targets: g, y: y - 2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
+  }
+
+  /** Flèche qui suit le joueur et pointe vers la salle des projets ; un clic l'y emmène. */
+  private createProjectsArrow() {
+    // dessinée pointe vers la droite (angle 0), pivotée vers la porte à chaque image
+    const g = this.add.graphics()
+    g.fillStyle(0x9d7bff, 0.95).fillTriangle(0, -8, 0, 8, 10, 0).fillRect(-8, -3, 8, 6)
+    g.lineStyle(1, 0xffffff, 0.9).strokeTriangle(0, -8, 0, 8, 10, 0)
+    const label = pixelText(this, 0, 10, 'PROJETS', 6, '#c9b6ff').setOrigin(0.5, 0)
+    this.guide = this.add.container(0, 0, [g, label]).setDepth(9000).setSize(24, 30)
+    this.guide.setInteractive({ useHandCursor: true }).on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.fromCanvas(pointer)) this.useDoor('central', 'in')
+    })
+  }
+
+  /** Place la flèche autour du joueur, du côté de la porte des projets (visible seulement dehors). */
+  private updateGuide() {
+    if (!this.guide) return
+    this.guide.setVisible(this.area === 'city')
+    const d = DOORS_IN.find((x) => x.id === 'central')!
+    const cx = this.player.x
+    const cy = this.player.y - 8 // centre du sprite (origine aux pieds)
+    const angle = Math.atan2(d.door.y * TILE - cy, (d.door.x + 1) * TILE - cx)
+    this.guide.setPosition(cx + Math.cos(angle) * (18 + TILE), cy + Math.sin(angle) * (18 + TILE))
+    ;(this.guide.list[0] as Phaser.GameObjects.Graphics).setRotation(angle)
   }
 
   private createNpcs(
@@ -348,10 +380,28 @@ export class CityScene extends Phaser.Scene {
   /* ---------------- espaces : ville / maison ---------------- */
 
   private setArea(area: Area) {
+    const entered = area !== 'city' && area !== this.area
     this.area = area
+    if (area === 'central') {
+      this.guide?.destroy()
+      this.guide = null
+    }
     this.fitBounds()
     this.rain?.setVisible(area === 'city')
     actions.setArea(area)
+    if (entered && !this.greeted.has(area)) {
+      this.greeted.add(area)
+      this.greet(area)
+    }
+  }
+
+  /** L'hôte de l'entrée qu'on vient de franchir (le plus proche du joueur) prend la parole. */
+  private greet(area: Area) {
+    const { x, y } = this.player
+    const host = this.npcs
+      .filter((n) => n.def.id.startsWith(`host-${area}-`))
+      .sort((a, b) => Phaser.Math.Distance.Between(x, y, a.sprite.x, a.sprite.y) - Phaser.Math.Distance.Between(x, y, b.sprite.x, b.sprite.y))[0]
+    host?.target.run()
   }
 
   /** Limites de caméra = l'espace courant, élargies et centrées si la pièce est plus petite que l'écran. */
@@ -439,6 +489,7 @@ export class CityScene extends Phaser.Scene {
     this.playerLight?.setPosition(this.player.x, this.player.y - 8)
     playerPos.x = this.player.x / TILE
     playerPos.y = this.player.y / TILE
+    this.updateGuide()
 
     // portes : on entre en poussant contre la porte, on sort en franchissant la brèche du mur du bas
     if (!blocked && this.area === 'city' && vy < 0)
@@ -459,6 +510,15 @@ export class CityScene extends Phaser.Scene {
 
     this.updateNpcs(time, blocked)
     this.updateCars(time)
+
+    // Ambre parle d'elle-même la première fois qu'on passe à moins de 2 tuiles
+    if (!blocked && !this.greeted.has('recruiter')) {
+      const claire = this.npcs.find((n) => n.def.id === 'recruiter')
+      if (claire && Phaser.Math.Distance.Between(this.player.x, this.player.y, claire.sprite.x, claire.sprite.y) < 2 * TILE) {
+        this.greeted.add('recruiter')
+        claire.target.run()
+      }
+    }
 
     if (blocked) this.prompt.hide()
     else {

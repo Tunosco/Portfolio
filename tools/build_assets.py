@@ -2,6 +2,7 @@
 
 Usage :
     python tools/build_assets.py <dossier_kenney>
+    python tools/extra_characters.py   # à relancer ensuite : ajoute les lignes 9 et +
 
 <dossier_kenney> contient les packs décompressés :
     roguelike-modern-city/   (https://kenney.nl/assets/roguelike-modern-city)

@@ -6,7 +6,7 @@ import type { Facing } from './cityLayout'
  * une ligne par personnage, 12 frames : bas 0-2, gauche 3-5, droite 6-8, haut 9-11.
  * Frame 0 de chaque direction = pose immobile, 1 et 2 = pas gauche / pas droit.
  */
-export const CHARACTER_COUNT = 9
+export const CHARACTER_COUNT = 19
 export const PLAYER_ROW = 0
 const DIRS: Facing[] = ['down', 'left', 'right', 'up']
 
