@@ -34,7 +34,7 @@ export const achievements: Achievement[] = [
   {
     id: 'data-explorer',
     title: 'Data Explorer',
-    desc: 'Consulter les compétences et les certifications.',
+    desc: 'Consulter les compétences, les certifications et les diplômes.',
     test: (p) => has(p.sections, 'skills') && has(p.sections, 'certifications'),
   },
   {
@@ -52,5 +52,5 @@ export const achievements: Achievement[] = [
     test: (p) => BUILDING_ZONES.every((z) => has(p.zones, z)),
   },
   { id: 'root-access', title: 'Root Access', desc: 'Trouver le serveur racine.', secret: true, test: (p) => has(p.secrets, 'room') },
-  { id: 'night-owl', title: 'Oiseau de nuit', desc: 'Parler à l’habitant que personne ne voit.', secret: true, test: (p) => has(p.secrets, 'hidden-npc') },
+  { id: 'night-owl', title: 'Oiseau de nuit', desc: 'Parler à l’habitante que personne ne voit.', secret: true, test: (p) => has(p.secrets, 'hidden-npc') },
 ]

@@ -11,7 +11,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     const base = import.meta.env.BASE_URL
     this.load.spritesheet('city', `${base}assets/tiles/city.png`, { frameWidth: 16, frameHeight: 16 })
-    this.load.spritesheet('chars', `${base}assets/sprites/characters.png?v=19`, { frameWidth: 16, frameHeight: 16 }) // ?v= : à changer quand la feuille change (cache navigateur)
+    this.load.spritesheet('chars', `${base}assets/sprites/characters.png?v=20`, { frameWidth: 16, frameHeight: 16 }) // ?v= : à changer quand la feuille change (cache navigateur)
   }
 
   create() {

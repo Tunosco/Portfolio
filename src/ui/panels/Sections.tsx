@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, ExternalLink } from 'lucide-react'
-import { certifications, cv, fullName, journey, profile, skills, type JourneyEntry, type SkillCategoryId } from '../../data/profile'
+import { certifications, cv, diplomas, fullName, journey, profile, skills, type JourneyEntry, type SkillCategoryId } from '../../data/profile'
 import { actions, type PanelId } from '../../state/store'
 import { Portrait } from '../Portrait'
 
@@ -72,41 +72,47 @@ export function Skills({ arg }: { arg?: string }) {
         </ul>
       </div>
       <div className="row-actions">
-        <Goto panel="certifications">Certifications</Goto>
+        <Goto panel="certifications">Certifications et diplômes</Goto>
         <Goto panel="projects">Voir les projets</Goto>
       </div>
     </div>
   )
 }
 
+const CRED_TABS = [
+  { id: 'certifications', title: 'Certifications', list: certifications },
+  { id: 'diplomas', title: 'Diplômes', list: diplomas },
+] as const
+
 export function Certifications() {
-  if (!certifications.length)
-    return (
-      <div>
-        <p>Aucune certification n’est listée pour le moment.</p>
-        <p className="muted">Les compétences sont présentées au Data Lab et illustrées par les projets.</p>
-        <div className="row-actions">
-          <Goto panel="skills">Voir les compétences</Goto>
-        </div>
-        {import.meta.env.DEV && <p className="dev-note">Mode dev : ajoute tes certifications dans src/data/profile.ts (tableau certifications).</p>}
-      </div>
-    )
+  const [tab, setTab] = useState<(typeof CRED_TABS)[number]['id']>('certifications')
+  const cur = CRED_TABS.find((t) => t.id === tab)!
   return (
-    <ul className="cert-list">
-      {certifications.map((c) => (
-        <li key={c.name}>
-          <span className="skill-name">{c.name}</span>
-          <span className="muted">
-            {c.issuer}, {c.year}
-          </span>
-          {c.url && (
-            <a href={c.url} target="_blank" rel="noreferrer">
-              Vérifier <ExternalLink size={13} />
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div>
+      <div className="tabs" role="tablist" aria-label="Certifications et diplômes">
+        {CRED_TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)} data-autofocus={tab === t.id || undefined}>
+            {t.title}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel">
+        <ul className={tab === 'certifications' ? 'cert-list is-wide' : 'cert-list'}>
+          {cur.list.map((c) => (
+            <li key={c.name}>
+              <span className="skill-name">{c.name}</span>
+              {(c.issuer || c.year) && <span className="muted">{[c.issuer, c.year].filter(Boolean).join(', ')}</span>}
+              {c.url && (
+                <a href={c.url} target="_blank" rel="noreferrer">
+                  Vérifier <ExternalLink size={13} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        {tab === 'certifications' && <p className="muted">D’autres arrivent très bientôt.</p>}
+      </div>
+    </div>
   )
 }
 
@@ -149,7 +155,7 @@ export function Journey({ arg }: { arg?: string }) {
         ))}
       </ol>
       <div className="row-actions">
-        <Goto panel="certifications">Certifications</Goto>
+        <Goto panel="certifications">Certifications et diplômes</Goto>
         <Goto panel="resume">CV complet</Goto>
       </div>
     </div>

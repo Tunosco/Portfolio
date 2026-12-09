@@ -154,7 +154,6 @@ export function MapPanel() {
 export function Secret() {
   return (
     <div>
-      <p className="callout">Le serveur racine a livré la fiche du personnage principal.</p>
       <div className="charsheet">
         <Portrait row={1} size={96} label={profile.firstName} />
         <div className="charsheet-main">
@@ -168,12 +167,6 @@ export function Secret() {
             ))}
           </dl>
         </div>
-      </div>
-      <p className="muted">Si tu es arrivé jusqu’ici, tu as sans doute le goût du détail. Parlons-en :</p>
-      <div className="row-actions">
-        <button className="btn" onClick={() => actions.openPanel('contact')}>
-          Me contacter
-        </button>
       </div>
     </div>
   )

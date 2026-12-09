@@ -225,7 +225,7 @@ export const PLACES: Place[] = [
     spawn: { x: d.gap.x, y: d.gap.y - 2 },
     color: ZONES.find((z) => z.id === d.id)!.color,
   })),
-  { id: 'skills', name: 'Compétences, certifications', sub: 'À gauche du chemin', spawn: { x: 21, y: 17 }, color: 0x4fd1e8 },
+  { id: 'skills', name: 'Compétences, certifications, diplômes', sub: 'À gauche du chemin', spawn: { x: 21, y: 17 }, color: 0x4fd1e8 },
   { id: 'missions', name: 'Missions, salle des serveurs', sub: 'À droite du chemin', spawn: { x: 26, y: 15 }, color: 0xffa24c },
   { id: 'contact', name: 'Boîte aux lettres', sub: 'Devant le bâtiment des projets', spawn: { x: 25, y: 11 }, color: 0x46e0b0 },
 ]
@@ -442,20 +442,20 @@ export function buildCity(): CityMap {
   for (let y = 12; y <= 25; y++) for (let i = 0; i < 7; i++) ground[y][26 + i] = ground[y][21 - i]
 
   // à gauche du chemin : compétences et certifications
-  interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 15, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
-  interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS', x: 18, y: 20, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
+  interact({ id: 'skills', label: 'Écran : compétences', x: 18, y: 20, look: { holo: 'screen', w: 3, h: 2, color: 0x4fd1e8, title: 'COMPÉTENCES' }, action: { type: 'panel', panel: 'skills' } })
+  interact({ id: 'certifications', label: 'Panneau : CERTIFICATIONS ET DIPLÔMES', x: 18, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0x9d7bff, title: 'CERTIFICATIONS' }, action: { type: 'panel', panel: 'certifications' } })
   // milieu du chemin central : Ambre parle d'elle-même la première fois qu'on s'approche
   npc({ id: 'recruiter', name: 'Ambre, recruteuse', row: 10, x: 23, y: 17, facing: 'down' })
 
   // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 2, h: 2, color: 0xff4fa3, title: 'ROOT' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
+  interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 3, h: 2, color: 0xff4fa3, title: 'PERSONNAGE' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
 
   // au bout du chemin : boîte aux lettres devant le bâtiment des projets
   interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
 
-  // easter egg : habitant caché dans la ruelle entre deux bâtiments
-  npc({ id: 'hidden', name: 'Byte, habitant discret', row: 8, x: 18, y: 1, facing: 'down' })
+  // easter egg : habitante cachée dans la ruelle entre deux bâtiments
+  npc({ id: 'hidden', name: 'Alysée, habitante discrète', row: 19, x: 18, y: 1, facing: 'down' })
 
   // mobilier et éclairage
   lamps([[3, 8], [3, 26]], 'lamp')

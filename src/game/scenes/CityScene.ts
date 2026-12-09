@@ -265,17 +265,14 @@ export class CityScene extends Phaser.Scene {
     if (!this.calm) this.tweens.add({ targets: g, y: y - 2, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
   }
 
-  /** Flèche qui suit le joueur et pointe vers la salle des projets ; un clic l'y emmène. */
+  /** Flèche qui suit le joueur et pointe vers la salle des projets (simple indicateur, non cliquable). */
   private createProjectsArrow() {
     // dessinée pointe vers la droite (angle 0), pivotée vers la porte à chaque image
     const g = this.add.graphics()
     g.fillStyle(0x9d7bff, 0.95).fillTriangle(0, -8, 0, 8, 10, 0).fillRect(-8, -3, 8, 6)
     g.lineStyle(1, 0xffffff, 0.9).strokeTriangle(0, -8, 0, 8, 10, 0)
     const label = pixelText(this, 0, 10, 'PROJETS', 6, '#c9b6ff').setOrigin(0.5, 0)
-    this.guide = this.add.container(0, 0, [g, label]).setDepth(9000).setSize(24, 30)
-    this.guide.setInteractive({ useHandCursor: true }).on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (this.fromCanvas(pointer)) this.useDoor('central', 'in')
-    })
+    this.guide = this.add.container(0, 0, [g, label]).setDepth(9000)
   }
 
   /** Place la flèche autour du joueur, du côté de la porte des projets (visible seulement dehors). */

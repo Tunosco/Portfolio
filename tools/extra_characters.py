@@ -120,6 +120,7 @@ CHARACTERS = [
     man("claire", "blonds", (210, 120, 50)),                     # 16 Maksym, marchand de fruits
     man("noire", "noirs", (160, 132, 196)),                      # 17 Nestor, vendeur de café
     man("claire", "chatains", (156, 145, 120)),                  # 18 Iban, marchand de crêpes
+    woman("claire", "bruns", (84, 150, 110), (70, 70, 84)),      # 19 Alysée, habitante discrète
 ]
 
 

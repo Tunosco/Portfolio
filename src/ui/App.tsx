@@ -18,7 +18,7 @@ import { Controls, MapPanel, Secret } from './panels/Misc'
 const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: string; wide?: boolean }> = {
   about: { title: 'Qui suis-je ?', path: 'place centrale / profil', accent: '#ffa24c' },
   skills: { title: 'Compétences', path: 'place centrale / compétences', accent: '#4fd1e8' },
-  certifications: { title: 'Certifications', path: 'place centrale / certifications', accent: '#4fd1e8' },
+  certifications: { title: 'Certifications et diplômes', path: 'place centrale / certifications', accent: '#4fd1e8' },
   projects: { title: 'Projets', path: 'bâtiments / projets', accent: '#9d7bff', wide: true },
   journey: { title: 'Parcours', path: 'place centrale / registre', accent: '#e8c170' },
   resume: { title: 'Curriculum vitae', path: 'place centrale / poste de travail', accent: '#ff4fa3', wide: true },
@@ -26,7 +26,7 @@ const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: s
   journal: { title: 'Journal de missions', path: 'système / journal' },
   controls: { title: 'Commandes', path: 'système / commandes' },
   map: { title: 'Carte de Data City', path: 'système / carte', wide: true },
-  secret: { title: 'Fiche de personnage', path: 'salle des serveurs / serveur racine', accent: '#ff4fa3' },
+  secret: { title: 'Personnage', path: 'salle des serveurs / serveur racine', accent: '#ff4fa3' },
 }
 
 function PanelContent({ p }: { p: PanelState }) {

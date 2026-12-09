@@ -24,9 +24,9 @@ export type HostArea = keyof typeof ROOMS
 export const hosts: { id: string; area: HostArea; name: string; row: number }[] = [
   { id: 'host-jeux-door', area: 'jeux', name: 'Bilel, hôte du Développement', row: 13 },
   { id: 'host-jeux-hall', area: 'jeux', name: 'Yanis, hôte du Développement', row: 6 },
-  { id: 'host-central-door', area: 'central', name: 'Nicoleta, hôtesse des projets', row: 9 },
+  { id: 'host-central-door', area: 'central', name: 'Yasmine, hôtesse des projets', row: 11 },
   { id: 'host-central-hall-l', area: 'central', name: 'Kayliah, hôtesse des projets', row: 12 },
-  { id: 'host-central-hall-r', area: 'central', name: 'Yasmine, hôtesse des projets', row: 11 },
+  { id: 'host-central-hall-r', area: 'central', name: 'Nicoleta, hôtesse des projets', row: 9 },
   { id: 'host-asso-door', area: 'asso', name: 'Milhane, hôte des associations', row: 15 },
   { id: 'host-asso-hall', area: 'asso', name: 'Yasser, hôte des associations', row: 14 },
 ]
@@ -81,10 +81,10 @@ export const dialogues: Record<string, Dialogue> = {
     ],
   },
   hidden: {
-    name: 'Byte, habitant discret',
-    row: 8,
+    name: 'Alysée, habitante discrète',
+    row: 19,
     lines: [
-      'Tiens, quelqu’un m’a trouvé. Peu de visiteurs se glissent dans cette ruelle entre deux bâtiments.',
+      'Tiens, quelqu’un m’a trouvée. Peu de visiteurs se glissent dans cette ruelle entre deux bâtiments.',
       'Une anecdote : la musique que tu entends quand le son est activé n’existe dans aucun fichier. Ton navigateur la synthétise en direct.',
       'Un autre secret : dans la salle des serveurs, à droite du chemin, le serveur racine a des choses à raconter.',
     ],

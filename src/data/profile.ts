@@ -21,11 +21,11 @@ export const profile = {
   ],
   /** Fiche de personnage affichée par le serveur racine (salle des serveurs). */
   altBio: [
-    ['Classe', 'Data Scientist (apprenti)'],
+    ['Classe', 'Futur Ingénieur Data Scientist'],
     ['Niveau', 'BUT SD, 2e année'],
-    ['Rang', '3e de promo aux semestres 1 et 2'],
+    ['Rang', '3e de promo'],
     ['Guilde', 'Pépite Méditerranée (étudiant-entrepreneur)'],
-    ['Quête active', 'Stage data, avril → juin 2027'],
+    ['Quête active', "Stage d'environ 10 semaines à partir d'avril"],
     ['Talent', 'Diriger un camp scout sans perdre personne'],
   ] as [string, string][],
 }
@@ -59,13 +59,10 @@ export const skills: SkillCategory[] = [
     title: 'Data Science',
     summary: 'Explorer, tester, modéliser, puis raconter les données.',
     items: [
-      { name: 'Python', detail: "Analyse de données et scripts d'automatisation." },
-      { name: 'R', detail: 'Statistiques inférentielles, tests d’hypothèses, applications R Shiny.' },
-      { name: 'SQL', detail: 'Requêtes analytiques, jointures, agrégations (MySQL, PostgreSQL).' },
-      { name: 'Statistiques', detail: 'Tests, régression, lecture critique des résultats.' },
-      { name: 'Machine Learning', detail: 'Modèles supervisés étudiés en BUT SD.' },
-      { name: 'Analyse de données', detail: 'Nettoyage, indicateurs définis et justifiés avant les graphiques.' },
-      { name: 'Data Visualisation', detail: 'Graphiques et tableaux de bord pensés pour être lus.' },
+      { name: 'Microsoft Fabric', detail: 'Lakehouse, pipelines et modèles sémantiques.' },
+      { name: 'Power BI', detail: 'Mesures DAX, table de dates, rapports.' },
+      { name: 'R Shiny', detail: 'Applications interactives d’exploration de données.' },
+      { name: 'Excel', detail: 'Analyses rapides, tableaux croisés dynamiques.' },
     ],
   },
   {
@@ -73,11 +70,13 @@ export const skills: SkillCategory[] = [
     title: 'Développement',
     summary: 'Construire les outils et les interfaces autour de la donnée.',
     items: [
+      { name: 'Python', detail: "Analyse de données et scripts d'automatisation." },
+      { name: 'R', detail: 'Statistiques inférentielles et tests d’hypothèses.' },
+      { name: 'SQL', detail: 'Requêtes analytiques, jointures, agrégations (MySQL, PostgreSQL).' },
+      { name: 'Java', detail: 'Programmation orientée objet.' },
       { name: 'HTML / CSS', detail: 'Sites vitrines et interfaces responsives.' },
-      { name: 'JavaScript / TypeScript', detail: 'Applications web, dont ce portfolio.' },
-      { name: 'React', detail: 'Interfaces à composants, gestion d’état.' },
-      { name: 'Git / GitHub', detail: 'Versionnement et travail collaboratif.' },
-      { name: 'API REST', detail: 'Consommation d’API publiques, par exemple Open-Meteo.' },
+      { name: 'VBA', detail: 'Automatisation de classeurs Excel.' },
+      { name: 'C++', detail: 'Bases du langage.' },
     ],
   },
   {
@@ -85,18 +84,28 @@ export const skills: SkillCategory[] = [
     title: 'Outils',
     summary: 'La boîte à outils du quotidien.',
     items: [
-      { name: 'Microsoft Fabric', detail: 'Lakehouse, pipelines et modèles sémantiques.' },
-      { name: 'Power BI', detail: 'Mesures DAX, table de dates, rapports.' },
       { name: 'VS Code', detail: 'Éditeur principal.' },
+      { name: 'GitHub', detail: 'Versionnement et travail collaboratif.' },
       { name: 'Jira', detail: 'Suivi de tâches en mode projet.' },
-      { name: 'Excel', detail: 'Analyses rapides, tableaux croisés, VBA.' },
-      { name: 'PostgreSQL', detail: 'Bases relationnelles, notamment via Supabase.' },
+      { name: 'Unity', detail: 'Moteur de jeu.' },
+      { name: 'IA', detail: 'Claude / Claude Code, ChatGPT, Copilot, autres IA et multi-fournisseurs de LLM.' },
+      { name: 'Vercel', detail: 'Déploiement de sites web.' },
+      { name: 'Supabase', detail: 'Authentification et base PostgreSQL.' },
+      { name: 'Brevo', detail: 'Envoi d’e-mails transactionnels (SMTP).' },
     ],
   },
 ]
 
-/** Certifications : laisser vide tant qu'il n'y en a pas, le panneau l'indique sobrement. */
-export const certifications: { name: string; issuer: string; year: string; url?: string }[] = []
+export type Credential = { name: string; issuer?: string; year?: string; url?: string }
+
+export const certifications: Credential[] = [{ name: 'Atlassian Credentialed in JSM Fundamentals with AI', issuer: 'Atlassian' }]
+
+export const diplomas: Credential[] = [
+  { name: 'Permis de conduire', issuer: 'Permis B' },
+  { name: 'PSC1', issuer: 'Prévention et secours civiques de niveau 1' },
+  { name: 'BAFA', issuer: 'Brevet d’aptitude aux fonctions d’animateur' },
+  { name: 'MAAS', issuer: 'Direction de camp dans le scoutisme' },
+]
 
 export type JourneyEntry = {
   kind: 'formation' | 'experience' | 'entrepreneuriat' | 'engagement'

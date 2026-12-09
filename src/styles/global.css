@@ -507,6 +507,10 @@ kbd {
   border: 1px solid var(--line);
   background: var(--panel);
 }
+/* intitulés longs (certifications) : l'émetteur passe à droite */
+.cert-list.is-wide li {
+  grid-template-columns: 1fr auto;
+}
 .skill-name {
   font: 15px var(--pixel);
   color: var(--text);
@@ -1122,6 +1126,7 @@ kbd {
   }
   .skill-list li,
   .cert-list li,
+  .cert-list.is-wide li,
   .contact-links li,
   .facts {
     grid-template-columns: 1fr;
