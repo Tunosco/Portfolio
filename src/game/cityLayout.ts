@@ -108,6 +108,7 @@ export const PROPS = {
   boxes: tileProp(14, 16),
   drawers: tileProp(12, 17),
   mailbox: tileProp(12, 15),
+  mailboxFront: tileProp(12, 16), // même borne vue de face, fente visible : boîte aux lettres du contact
   tree: tileProp(33, 10, 2, 6),
   treeB: tileProp(31, 10, 2, 6),
   treeC: tileProp(35, 10, 2, 6),
@@ -226,7 +227,7 @@ export const PLACES: Place[] = [
     color: ZONES.find((z) => z.id === d.id)!.color,
   })),
   { id: 'skills', name: 'Compétences, certifications, diplômes', sub: 'À gauche du chemin', spawn: { x: 21, y: 17 }, color: 0x4fd1e8 },
-  { id: 'missions', name: 'Missions, salle des serveurs', sub: 'À droite du chemin', spawn: { x: 26, y: 15 }, color: 0xffa24c },
+  { id: 'missions', name: 'Centres d’intérêt, salle des serveurs', sub: 'À droite du chemin', spawn: { x: 26, y: 15 }, color: 0xffa24c },
   { id: 'contact', name: 'Boîte aux lettres', sub: 'Devant le bâtiment des projets', spawn: { x: 25, y: 11 }, color: 0x46e0b0 },
 ]
 
@@ -440,18 +441,19 @@ export function buildCity(): CityMap {
   // milieu du chemin central : Ambre parle d'elle-même la première fois qu'on s'approche
   npc({ id: 'recruiter', name: 'Ambre, recruteuse', row: 10, x: 23.5, y: 17, facing: 'down' })
 
-  // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
-  interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
+  // à droite du chemin : centres d'intérêt, puis la salle des serveurs et son serveur racine
+  interact({ id: 'interests', label: 'Panneau : centres d’intérêt', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'LOISIRS' }, action: { type: 'panel', panel: 'interests' } })
   interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 3, h: 2, color: 0xff4fa3, title: 'PERSONNAGE' }, action: { type: 'secret', id: 'character', panel: 'secret' } })
 
-  // au bout du chemin : boîte aux lettres devant le bâtiment des projets
-  interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
+  // au bout du chemin, de part et d'autre de la porte du bâtiment des projets (axe x = 24) : borne du CV et boîte aux lettres
+  interact({ id: 'resume', label: 'Borne : CV', x: 21, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'resume' } })
+  interact({ id: 'contact',label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailboxFront' }, action: { type: 'panel', panel: 'contact' } })
 
   // parc de droite : Alysée promène son chien dans l'allée du haut, le chien trottine à sa droite
   npc({ id: 'hidden', name: 'Alysée, habitante discrète', row: 19, x: 37, y: 16, facing: 'down', wander: 2, wanderY: 0 })
-  npc({ id: 'alysee-dog', name: 'Biscuit, chien d’Alysée', row: 30, x: 38, y: 16, facing: 'down', follow: 'hidden' })
-  // Maryam l'accompagne, à sa gauche
-  npc({ id: 'walker-maryam', name: 'Maryam, promeneuse', row: 29, x: 36, y: 16, facing: 'down', follow: 'hidden', side: -1 })
+  npc({ id: 'alysee-dog', name: 'Ruby, chienne d’Alysée', row: 30, x: 38, y: 16, facing: 'down', follow: 'hidden' })
+  // Maryam se balade seule dans le parc (herbe x 35-41, y 15-23)
+  npc({ id: 'walker-maryam', name: 'Maryam, promeneuse', row: 29, x: 38, y: 19, facing: 'down', wander: 3, wanderY: 3 })
 
   // parc de gauche : trois amis discutent en haut, à droite de l'entrée (laissée libre)
   npc({ id: 'park-baptiste', name: 'Baptiste, au parc', row: 23, x: 11, y: 15, facing: 'down' })
@@ -623,7 +625,7 @@ export function buildCity(): CityMap {
   const jeuxY = J.y + 7
   interact({ id: 'board-jeux', label: wj.title, x: jeuxX, y: jeuxY + 1, look: { holo: 'board', w: 5, h: 2, color: wj.color, title: wj.short }, action: { type: 'panel', panel: 'projects', arg: 'wing:jeux' } })
   // places de RING : [-5,0] [5,0] [-4,4] [4,4] [-4,-4] [4,-4]
-  kiosks('jeux', ['bots-python', 'unity', 'bridgeevent', 'data-city', 'sportshield', 'calculatrice-polynomes'], jeuxX, jeuxY)
+  kiosks('jeux', ['bots-python', 'unity', 'bridgeevent', 'data-city', 'calculatrice-polynomes', 'the-art-of-data'], jeuxX, jeuxY)
 
   // bâtiment de droite : projets associatifs
   const A = AREAS.asso

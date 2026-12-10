@@ -171,7 +171,6 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
           </span>
         ))}
       </p>
-      {p.image && <img className="project-image" src={asset(p.image)} alt={`Capture du projet ${p.title}`} loading="lazy" />}
       <p className="lead">{p.summary}</p>
       {p.id in slides && <Slides key={p.id} decks={slides[p.id as keyof typeof slides]} project={p.title} />}
       <dl className="facts">
@@ -224,6 +223,15 @@ export function ProjectDetail({ p, onBack }: { p: Project; onBack?: () => void }
           </>
         )}
       </dl>
+      {p.image && (
+        <img
+          className="project-image"
+          src={asset(p.image)}
+          alt={`Capture du projet ${p.title}`}
+          style={p.imageWidth ? { width: p.imageWidth } : undefined}
+          loading="lazy"
+        />
+      )}
       {(p.github || p.demo) && (
         <div className="row-actions">
           {p.demo && (
@@ -268,11 +276,11 @@ export function Projects({ arg }: { arg?: string }) {
   const p = projects.find((x) => x.id === selected)
   if (p) return <ProjectDetail p={p} onBack={() => setSelected(null)} />
 
-  const list = projects.filter(
-    (x) =>
-      (wing === 'toutes' || (wing === 'central' ? x.wing === 'universitaire' || x.wing === 'domaine' : x.wing === wing)) &&
-      (filter === 'Toutes' || x.categories.includes(filter as Project['categories'][number])),
-  )
+  const inRoom = projects.filter((x) => wing === 'toutes' || (wing === 'central' ? x.wing === 'universitaire' || x.wing === 'domaine' : x.wing === wing))
+  // Catégories présentes dans la salle affichée seulement, comptées dans cette salle.
+  const roomCats = projectCategories.filter((c) => inRoom.some((x) => x.categories.includes(c)))
+  const cat = roomCats.find((c) => c === filter)
+  const list = cat ? inRoom.filter((x) => x.categories.includes(cat)) : inRoom
   return (
     <div>
       {!fromBoard && (
@@ -286,16 +294,15 @@ export function Projects({ arg }: { arg?: string }) {
       )}
       {wing === 'central' && <p className="muted">Tous les projets liés à la data et à l’université sont réunis dans la salle centrale.</p>}
       {wingInfo && <p className="muted">{wingInfo.desc}</p>}
-      <div className="chips" role="group" aria-label="Filtrer par catégorie">
-        {['Toutes', ...projectCategories].map((c) => {
-          const n = c === 'Toutes' ? projects.length : projects.filter((x) => x.categories.includes(c as Project['categories'][number])).length
-          return (
-            <button key={c} className="chip" aria-pressed={filter === c} disabled={!n} onClick={() => setFilter(c)}>
-              {c} <span className="chip-count">{n}</span>
+      {roomCats.length > 1 && (
+        <div className="chips" role="group" aria-label="Filtrer par catégorie">
+          {['Toutes', ...roomCats].map((c) => (
+            <button key={c} className="chip" aria-pressed={(cat ?? 'Toutes') === c} onClick={() => setFilter(c)}>
+              {c} <span className="chip-count">{c === 'Toutes' ? inRoom.length : inRoom.filter((x) => x.categories.includes(c as Project['categories'][number])).length}</span>
             </button>
-          )
-        })}
-      </div>
+          ))}
+        </div>
+      )}
       <ul className="project-list">
         {list.length === 0 && <li className="muted">Aucun projet dans cette sélection pour le moment.</li>}
         {list.map((x) => (

@@ -13,13 +13,8 @@ export type Progress = {
   introSeen: boolean
 }
 
-/** Une mission se valide quand la section correspondante est réellement ouverte. */
-export const missions = [
-  { section: 'skills', title: 'Explorer les compétences', hint: 'L’écran des compétences, à gauche du chemin.' },
-  { section: 'projects', title: 'Consulter les projets', hint: 'Entrez dans les bâtiments au bout du chemin.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Parlez à Ambre, la recruteuse, au milieu du chemin, ou utilisez le bouton CV en haut de l’écran.' },
-  { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'Devant le bâtiment des projets, au bout du chemin.' },
-] as const
+/** Sections dont la visite complète déclenche l'écran « Exploration terminée ». */
+export const CORE_SECTIONS = ['skills', 'projects', 'resume', 'contact']
 
 export type Achievement = {
   id: string
@@ -32,6 +27,8 @@ export type Achievement = {
 const has = (list: string[], v: string) => list.includes(v)
 
 export const achievements: Achievement[] = [
+  { id: 'skills', title: 'Compétences', desc: 'Explorer les compétences, sur l’écran à gauche du chemin.', test: (p) => has(p.sections, 'skills') },
+  { id: 'projects', title: 'Premier projet', desc: 'Consulter les projets, dans les bâtiments au bout du chemin.', test: (p) => has(p.sections, 'projects') },
   {
     id: 'data-explorer',
     title: 'Data Explorer',
@@ -44,8 +41,8 @@ export const achievements: Achievement[] = [
     desc: 'Consulter toutes les fiches projets.',
     test: (p) => projects.every((pr) => has(p.projects, pr.id)),
   },
-  { id: 'recruiter-mode', title: 'CV en main', desc: 'Consulter le CV.', test: (p) => has(p.sections, 'resume') },
-  { id: 'connected', title: 'Connected', desc: 'Accéder aux contacts.', test: (p) => has(p.sections, 'contact') },
+  { id: 'recruiter-mode', title: 'CV en main', desc: 'Consulter le CV : la borne devant le bâtiment des projets, Ambre la recruteuse ou le bouton CV.', test: (p) => has(p.sections, 'resume') },
+  { id: 'connected', title: 'Connected', desc: 'Trouver la boîte aux lettres devant le bâtiment des projets.', test: (p) => has(p.sections, 'contact') },
   {
     id: 'city-explorer',
     title: 'City Explorer',

@@ -9,7 +9,8 @@
 
 export const profile = {
   firstName: 'Gabriel',
-  lastName: null as string | null, // À COMPLÉTER
+  lastName: 'Prévost' as string | null,
+  email: 'gabriel.prevost06@gmail.com' as string | null,
   role: 'Étudiant en BUT Science des Données',
   tagline: 'Data, développement web et entrepreneuriat.',
   location: "Sophia Antipolis, Côte d'Azur",

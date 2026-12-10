@@ -154,13 +154,13 @@ export const dialogues: Record<string, Dialogue> = {
     name: 'Alysée, habitante discrète',
     row: 19,
     lines: [
-      'Bonjour ! Je promène Biscuit, il adore faire le tour de la fontaine.',
+      'Bonjour ! Je promène Ruby, elle adore faire le tour de la fontaine.',
       'Une anecdote : la musique que vous entendez quand le son est activé n’existe dans aucun fichier. Votre navigateur la synthétise en direct.',    ],
     secret: 'hidden-npc',
   },
   'alysee-dog': {
-    name: 'Biscuit, chien d’Alysée',
+    name: 'Ruby, chienne d’Alysée',
     row: 30,
-    lines: ['Wouf ! Biscuit remue la queue et retourne près d’Alysée.'],
+    lines: ['Wouf ! Ruby remue la queue et retourne près d’Alysée.'],
   },
 }

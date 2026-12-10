@@ -1,40 +1,18 @@
 import { Check, Lock } from 'lucide-react'
-import { achievements, missions } from '../../data/progression'
+import { achievements } from '../../data/progression'
 import { useStore } from '../../state/store'
 
 export function Journal() {
   const p = useStore((s) => s.progress)
-  const done = missions.filter((m) => p.sections.includes(m.section)).length
-  const pct = Math.round((done / missions.length) * 100)
   const unlocked = achievements.filter((a) => p.achievements.includes(a.id)).length
   return (
     <div className="journal">
-      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={missions.length} aria-valuenow={done} aria-label="Missions accomplies">
-        <span style={{ width: `${pct}%` }} />
+      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={achievements.length} aria-valuenow={unlocked} aria-label="Succès débloqués">
+        <span style={{ width: `${Math.round((unlocked / achievements.length) * 100)}%` }} />
       </div>
       <p className="muted small">
-        {done}/{missions.length} missions accomplies
+        {unlocked}/{achievements.length} succès débloqués
       </p>
-      <h3 className="subhead">Missions</h3>
-      <ul className="missions">
-        {missions.map((m) => {
-          const ok = p.sections.includes(m.section)
-          return (
-            <li key={m.section} className={ok ? 'is-done' : ''}>
-              <span className="mission-mark" aria-hidden="true">
-                {ok ? <Check size={14} /> : null}
-              </span>
-              <span>
-                <span className="mission-title">{m.title}</span>
-                <span className="muted small">{ok ? 'Terminée' : m.hint}</span>
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-      <h3 className="subhead">
-        Succès <span className="muted small">{unlocked}/{achievements.length}</span>
-      </h3>
       <ul className="achievements">
         {achievements.map((a) => {
           const ok = p.achievements.includes(a.id)

@@ -12,7 +12,7 @@ import { About, Certifications, Journey, Resume, Skills } from './panels/Section
 import { Projects } from './panels/Projects'
 import { Contact } from './panels/Contact'
 import { Journal } from './panels/Journal'
-import { Controls, MapPanel, Secret, Wardrobe } from './panels/Misc'
+import { Controls, Interests, MapPanel, Secret, Wardrobe } from './panels/Misc'
 
 
 const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: string; wide?: boolean }> = {
@@ -23,7 +23,8 @@ const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: s
   journey: { title: 'Parcours', path: 'place centrale / registre', accent: '#e8c170' },
   resume: { title: 'Curriculum vitae', path: 'place centrale / poste de travail', accent: '#ff4fa3', wide: true },
   contact: { title: 'Me contacter', path: 'place centrale / boîte aux lettres', accent: '#46e0b0' },
-  journal: { title: 'Journal de missions', path: 'système / journal' },
+  journal: { title: 'Succès', path: 'système / journal' },
+  interests: { title: 'Centres d’intérêt', path: 'place centrale / panneau', accent: '#ffa24c' },
   controls: { title: 'Commandes', path: 'système / commandes' },
   map: { title: 'Carte de Data City', path: 'système / carte', wide: true },
   secret: { title: 'Personnage', path: 'salle des serveurs / serveur racine', accent: '#ff4fa3' },
@@ -48,6 +49,8 @@ function PanelContent({ p }: { p: PanelState }) {
       return <Contact arg={p.arg} />
     case 'journal':
       return <Journal />
+    case 'interests':
+      return <Interests />
     case 'controls':
       return <Controls />
     case 'map':

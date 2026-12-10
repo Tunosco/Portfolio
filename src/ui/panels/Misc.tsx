@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Code, Gamepad2, HandHeart, Lightbulb, Mountain, Tent } from 'lucide-react'
 import { PLACES } from '../../game/cityLayout'
 import { BOTTOMS, CLOTH_COLORS, DEFAULT_AVATAR, HAIR_COLORS, HAIR_STYLES, SKINS, type Avatar } from '../../game/avatar'
 import { profile } from '../../data/profile'
@@ -46,7 +47,7 @@ export function Controls() {
 
   const shortcuts: [string, string][] = [
     ['Clic', 'Interagir directement avec un objet ou un personnage'],
-    ['J', 'Journal de missions et succès'],
+    ['J', 'Succès'],
     ['M', 'Carte'],
     ['Échap', 'Fermer une fenêtre, ouvrir le menu principal'],
   ]
@@ -208,6 +209,34 @@ export function Wardrobe() {
         Personnage d’origine
       </button>
     </div>
+  )
+}
+
+// faits repris de data/projects.ts : garder les deux en cohérence
+const INTERESTS = [
+  { icon: Code, title: 'Développement', desc: 'Sites et applications web (BridgeEvent, The Art of Data, ce portfolio) et outils d’automatisation en Python.' },
+  { icon: Tent, title: 'Scoutisme', desc: 'Direction d’un camp de deux semaines, organisation d’un rassemblement de 300 scouts.' },
+  { icon: HandHeart, title: 'Solidarité', desc: 'Camps solidaires : projet au Cameroun avec l’association NOKAYO, reconstruction dans la vallée de la Roya, ferme-refuge.' },
+  { icon: Mountain, title: 'Sport', desc: 'Course à pied, randonnée, escalade, vélo. Plus de 42 km parcourus à la No Finish Line.' },
+  { icon: Gamepad2, title: 'Jeux vidéo', desc: 'Y jouer, et en créer : deux jeux avec Unity, des bots Python, et cette ville à explorer.' },
+  { icon: Lightbulb, title: 'Entrepreneuriat', desc: 'Étudiant-entrepreneur avec Pépite Méditerranée, porteur du projet BridgeEvent.' },
+]
+
+export function Interests() {
+  return (
+    <ul className="achievements">
+      {INTERESTS.map(({ icon: Icon, title, desc }) => (
+        <li key={title}>
+          <span className="ach-icon" aria-hidden="true">
+            <Icon size={14} />
+          </span>
+          <span>
+            <span className="mission-title">{title}</span>
+            <span className="muted small">{desc}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

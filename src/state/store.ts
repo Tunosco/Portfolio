@@ -3,7 +3,7 @@
  * Petit store maison : un objet, des abonnés, useSyncExternalStore côté React.
  */
 import { useSyncExternalStore } from 'react'
-import { achievements, missions, type Progress } from '../data/progression'
+import { achievements, CORE_SECTIONS, type Progress } from '../data/progression'
 import { sfx } from '../audio/sound'
 import { DEFAULT_AVATAR, sanitizeAvatar, type Avatar } from '../game/avatar'
 export type PanelId =
@@ -14,6 +14,7 @@ export type PanelId =
   | 'resume'
   | 'contact'
   | 'journal'
+  | 'interests'
   | 'controls'
   | 'map'
   | 'certifications'
@@ -101,7 +102,11 @@ const emptyProgress = (): Progress => ({ zones: [], sections: [], projects: [], 
 function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? { ...emptyProgress(), ...JSON.parse(raw) } : emptyProgress()
+    if (!raw) return emptyProgress()
+    const p: Progress = { ...emptyProgress(), ...JSON.parse(raw) }
+    // succès ajoutés depuis la dernière visite : débloqués sans attendre une nouvelle action
+    const fresh = achievements.filter((a) => !p.achievements.includes(a.id) && a.test(p)).map((a) => a.id)
+    return fresh.length ? { ...p, achievements: [...p.achievements, ...fresh] } : p
   } catch {
     return emptyProgress()
   }
@@ -173,8 +178,8 @@ function toast(title: string, text: string) {
 function commit(progress: Progress, silent = false) {
   const fresh = achievements.filter((a) => !progress.achievements.includes(a.id) && a.test(progress))
   if (fresh.length) progress = { ...progress, achievements: [...progress.achievements, ...fresh.map((a) => a.id)] }
-  const wasComplete = missions.every((m) => state.progress.sections.includes(m.section))
-  const isComplete = missions.every((m) => progress.sections.includes(m.section))
+  const wasComplete = CORE_SECTIONS.every((s) => state.progress.sections.includes(s))
+  const isComplete = CORE_SECTIONS.every((s) => progress.sections.includes(s))
   set({ progress, congrats: state.congrats || (!silent && !wasComplete && isComplete) })
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
@@ -191,12 +196,7 @@ function commit(progress: Progress, silent = false) {
 function addTo(key: 'zones' | 'sections' | 'projects' | 'secrets', value: string) {
   const p = state.progress
   if (p[key].includes(value)) return
-  const mission = key === 'sections' ? missions.find((m) => m.section === value) : undefined
   commit({ ...p, [key]: [...p[key], value] })
-  if (mission) {
-    toast('Mission accomplie', mission.title)
-    sfx('mission')
-  }
 }
 
 const SECTION_PANELS: PanelId[] = ['about', 'skills', 'projects', 'journey', 'resume', 'contact', 'certifications']

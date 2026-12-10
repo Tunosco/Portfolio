@@ -1,6 +1,6 @@
 import { Cpu, FileText, FolderKanban, Keyboard, Mail, Moon, ScrollText, Shirt, Sun, Volume2, VolumeX } from 'lucide-react'
 import { ZONES } from '../game/cityLayout'
-import { missions } from '../data/progression'
+import { achievements } from '../data/progression'
 import { profile } from '../data/profile'
 import { actions, useStore, type PanelId } from '../state/store'
 import { AvatarPortrait } from './Portrait'
@@ -29,12 +29,12 @@ function HudButton({ panel, label, shortcut, children }: { panel: PanelId; label
 }
 
 export function Hud() {
-  const sections = useStore((s) => s.progress.sections)
+  const unlocked = useStore((s) => s.progress.achievements)
   const zoneId = useStore((s) => s.zone)
   const sound = useStore((s) => s.sound)
   const night = useStore((s) => s.night)
   const avatar = useStore((s) => s.avatar)
-  const done = missions.filter((m) => sections.includes(m.section)).length
+  const done = achievements.filter((a) => unlocked.includes(a.id)).length
   const zone = ZONES.find((z) => z.id === zoneId)
 
   return (
@@ -49,13 +49,13 @@ export function Hud() {
               blurAfterClick(e)
               actions.openPanel('journal')
             }}
-            aria-label={`Journal de missions : ${done} sur ${missions.length}`}
+            aria-label={`Succès : ${done} sur ${achievements.length}`}
           >
             <span className="progress progress-small" aria-hidden="true">
-              <span style={{ width: `${(done / missions.length) * 100}%` }} />
+              <span style={{ width: `${(done / achievements.length) * 100}%` }} />
             </span>
             <span className="small">
-              {done}/{missions.length}
+              {done}/{achievements.length}
             </span>
           </button>
         </div>
