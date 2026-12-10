@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import { achievements, missions, type Progress } from '../data/progression'
 import { sfx } from '../audio/sound'
+import { DEFAULT_AVATAR, sanitizeAvatar, type Avatar } from '../game/avatar'
 export type PanelId =
   | 'about'
   | 'skills'
@@ -17,6 +18,7 @@ export type PanelId =
   | 'map'
   | 'certifications'
   | 'secret'
+  | 'wardrobe'
 
 export type PanelState = { id: PanelId; arg?: string }
 
@@ -28,19 +30,9 @@ export type Bindings = Record<KeyAction, KeyBinding[]>
 const k = (code: number, label: string): KeyBinding => ({ code, label })
 export const KEY_PRESETS: { id: string; label: string; bindings: Bindings }[] = [
   {
-    id: 'both',
-    label: 'ZQSD et WASD (défaut)',
-    bindings: { up: [k(90, 'Z'), k(87, 'W')], down: [k(83, 'S')], left: [k(81, 'Q'), k(65, 'A')], right: [k(68, 'D')], run: [k(16, 'Maj')], interact: [k(69, 'E')] },
-  },
-  {
     id: 'azerty',
-    label: 'ZQSD (AZERTY)',
+    label: 'ZQSD (défaut)',
     bindings: { up: [k(90, 'Z')], down: [k(83, 'S')], left: [k(81, 'Q')], right: [k(68, 'D')], run: [k(16, 'Maj')], interact: [k(69, 'E')] },
-  },
-  {
-    id: 'qwerty',
-    label: 'WASD (QWERTY)',
-    bindings: { up: [k(87, 'W')], down: [k(83, 'S')], left: [k(65, 'A')], right: [k(68, 'D')], run: [k(16, 'Shift')], interact: [k(69, 'E')] },
   },
 ]
 /** Toujours actives en plus des touches choisies. */
@@ -52,7 +44,7 @@ export const FIXED_KEYS: Partial<Record<KeyAction, KeyBinding[]>> = {
   interact: [k(32, 'Espace')],
 }
 export const codesFor = (b: Bindings, a: KeyAction) => [...b[a], ...(FIXED_KEYS[a] ?? [])].map((x) => x.code)
-const KEYS_KEY = 'datacity.keys.v1'
+const KEYS_KEY = 'datacity.keys.v2' // v2 : WASD retiré, les anciens réglages sont ignorés
 function loadBindings(): Bindings {
   try {
     const raw = localStorage.getItem(KEYS_KEY)
@@ -83,11 +75,20 @@ export type State = {
   toasts: Toast[]
   congrats: boolean
   progress: Progress
+  avatar: Avatar // apparence du joueur
 }
 
 const STORAGE_KEY = 'datacity.progress.v1'
 const SOUND_KEY = 'datacity.sound'
 const NIGHT_KEY = 'datacity.night'
+const AVATAR_KEY = 'datacity.avatar.v1'
+const loadAvatar = () => {
+  try {
+    return sanitizeAvatar(JSON.parse(localStorage.getItem(AVATAR_KEY) ?? '{}'))
+  } catch {
+    return DEFAULT_AVATAR
+  }
+}
 const loadNight = () => {
   try {
     return localStorage.getItem(NIGHT_KEY) !== '0'
@@ -118,6 +119,7 @@ let state: State = {
   toasts: [],
   congrats: false,
   progress: loadProgress(),
+  avatar: loadAvatar(),
 }
 
 const listeners = new Set<() => void>()
@@ -282,6 +284,15 @@ export const actions = {
     set({ night: on })
     try {
       localStorage.setItem(NIGHT_KEY, on ? '1' : '0')
+    } catch {
+      /* ignoré */
+    }
+  },
+  setAvatar(patch: Partial<Avatar>) {
+    const avatar = { ...state.avatar, ...patch }
+    set({ avatar })
+    try {
+      localStorage.setItem(AVATAR_KEY, JSON.stringify(avatar))
     } catch {
       /* ignoré */
     }

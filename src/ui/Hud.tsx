@@ -1,9 +1,9 @@
-import { Cpu, FileText, FolderKanban, Keyboard, Mail, Moon, ScrollText, Sun, Volume2, VolumeX } from 'lucide-react'
+import { Cpu, FileText, FolderKanban, Keyboard, Mail, Moon, ScrollText, Shirt, Sun, Volume2, VolumeX } from 'lucide-react'
 import { ZONES } from '../game/cityLayout'
 import { missions } from '../data/progression'
 import { profile } from '../data/profile'
 import { actions, useStore, type PanelId } from '../state/store'
-import { Portrait } from './Portrait'
+import { AvatarPortrait } from './Portrait'
 
 /** Un clic souris ne doit pas laisser le focus sur le bouton (sinon Espace le réactive en jeu). */
 const blurAfterClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -33,13 +33,14 @@ export function Hud() {
   const zoneId = useStore((s) => s.zone)
   const sound = useStore((s) => s.sound)
   const night = useStore((s) => s.night)
+  const avatar = useStore((s) => s.avatar)
   const done = missions.filter((m) => sections.includes(m.section)).length
   const zone = ZONES.find((z) => z.id === zoneId)
 
   return (
     <header className="hud">
       <div className="hud-id">
-        <Portrait row={0} size={32} />
+        <AvatarPortrait avatar={avatar} size={32} />
         <div>
           <p className="hud-name">Visiteur</p>
           <button
@@ -82,6 +83,9 @@ export function Hud() {
         <span className="hud-sep" aria-hidden="true" />
         <HudButton panel="journal" label="Journal" shortcut="J">
           <ScrollText size={17} />
+        </HudButton>
+        <HudButton panel="wardrobe" label="Personnage">
+          <Shirt size={17} />
         </HudButton>
         <button
           className="hud-btn"

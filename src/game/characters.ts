@@ -6,8 +6,7 @@ import type { Facing } from './cityLayout'
  * une ligne par personnage, 12 frames : bas 0-2, gauche 3-5, droite 6-8, haut 9-11.
  * Frame 0 de chaque direction = pose immobile, 1 et 2 = pas gauche / pas droit.
  */
-export const CHARACTER_COUNT = 30
-export const PLAYER_ROW = 0
+export const CHARACTER_COUNT = 31
 const DIRS: Facing[] = ['down', 'left', 'right', 'up']
 
 export const idleFrame = (row: number, dir: Facing) => row * 12 + DIRS.indexOf(dir) * 3
@@ -24,6 +23,16 @@ export function createCharacterAnims(scene: Phaser.Scene) {
         repeat: -1,
       })
     }
+}
+
+/** Joueur : texture 'player' (12 frames composées par avatar.ts), mêmes indices de frame qu'une ligne de la feuille. */
+export const playerWalkKey = (dir: Facing) => `player-walk-${dir}`
+export function createPlayerAnims(scene: Phaser.Scene) {
+  for (const dir of DIRS) {
+    if (scene.anims.exists(playerWalkKey(dir))) continue
+    const b = idleFrame(0, dir)
+    scene.anims.create({ key: playerWalkKey(dir), frames: [b + 1, b, b + 2, b].map((frame) => ({ key: 'player', frame })), frameRate: 8, repeat: -1 })
+  }
 }
 
 /** Direction dominante d'un vecteur de déplacement. */

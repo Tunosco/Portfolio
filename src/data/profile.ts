@@ -21,7 +21,7 @@ export const profile = {
   ],
   /** Fiche de personnage affichée par le serveur racine (salle des serveurs). */
   altBio: [
-    ['Classe', 'Futur Ingénieur Data Scientist'],
+    ['Classe', 'Futur Ingénieur Data / IA'],
     ['Niveau', 'BUT SD, 2e année'],
     ['Rang', '3e de promo'],
     ['Guilde', 'Pépite Méditerranée (étudiant-entrepreneur)'],

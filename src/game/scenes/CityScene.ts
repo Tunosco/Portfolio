@@ -5,6 +5,7 @@ import {
   buildCity,
   CARS,
   DOORS_IN,
+  G,
   INTERIOR,
   MAP_H,
   MAP_W,
@@ -21,7 +22,8 @@ import {
   type Facing,
   type Npc,
 } from '../cityLayout'
-import { faceTowards, facingOf, idleFrame, PLAYER_ROW, walkKey } from '../characters'
+import { createPlayerAnims, faceTowards, facingOf, idleFrame, playerWalkKey, walkKey } from '../characters'
+import { paintAvatar, type Avatar } from '../avatar'
 import { drawHolo, pixelText } from '../holo'
 import { approachZone, InteractionPrompt, runAction, type Target } from '../interactions'
 import { renderWorld, solidRect, type TrafficSignal } from '../world'
@@ -92,6 +94,7 @@ export class CityScene extends Phaser.Scene {
   /** Salles (et PNJ, par id) qui ont déjà parlé d'eux-mêmes : le dialogue automatique n'a lieu qu'une fois. */
   private greeted = new Set<string>()
   private transitioning = false
+  private ground: number[][] = []
 
   constructor() {
     super('city')
@@ -99,6 +102,7 @@ export class CityScene extends Phaser.Scene {
 
   create() {
     const map = buildCity()
+    this.ground = map.ground
     this.webgl = this.renderer.type === Phaser.WEBGL
     if (this.webgl) this.lights.enable()
 
@@ -117,7 +121,9 @@ export class CityScene extends Phaser.Scene {
     this.createCars(lit)
 
     this.physics.world.setBounds(0, 0, WORLD_W * TILE, WORLD_H * TILE)
-    this.physics.add.collider(this.player, solids)
+    this.physics.add.collider(this.player, solids, (_p, s) => {
+      if ((s as Phaser.GameObjects.Zone).getData('pole')) actions.unlockSecret('pole')
+    })
     this.physics.add.collider(
       this.player,
       this.cars.map((c) => c.sprite),
@@ -199,7 +205,21 @@ export class CityScene extends Phaser.Scene {
 
   private createPlayer() {
     const spawn = PLACES[0].spawn
-    this.player = this.physics.add.sprite((spawn.x + 0.5) * TILE, (spawn.y + 1) * TILE, 'chars', idleFrame(PLAYER_ROW, 'up'))
+    // texture du joueur composée à la volée ; gardée d'un redémarrage de scène à l'autre
+    const tex = this.textures.exists('player') ? (this.textures.get('player') as Phaser.Textures.CanvasTexture) : this.textures.createCanvas('player', 16 * 12, 16)!
+    for (let i = 0; i < 12; i++) if (!tex.has(String(i))) tex.add(i, 0, i * 16, 0, 16, 16)
+    const paint = (a: Avatar) => {
+      paintAvatar(tex.getContext(), a)
+      tex.refresh()
+    }
+    let painted = getState().avatar
+    paint(painted)
+    createPlayerAnims(this)
+    const unsubscribe = subscribe(() => {
+      if (getState().avatar !== painted) paint((painted = getState().avatar))
+    })
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unsubscribe)
+    this.player = this.physics.add.sprite((spawn.x + 0.5) * TILE, (spawn.y + 1) * TILE, 'player', idleFrame(0, 'up'))
     this.player.setOrigin(0.5, 1)
     this.player.body!.setSize(8, 5).setOffset(4, 11)
     this.player.setCollideWorldBounds(true)
@@ -330,6 +350,7 @@ export class CityScene extends Phaser.Scene {
           obj.facing = f
           sprite.anims.stop()
           sprite.setVelocity(0, 0).setFrame(idleFrame(def.row, f))
+          actions.unlockSecret(`talk:${def.id}`) // succès « Sociable »
           runAction({ type: 'talk', npc: def.id.startsWith('guard-') && !this.locked(def.id.slice(6)) ? `${def.id}-ok` : def.id })
         },
       }
@@ -442,7 +463,7 @@ export class CityScene extends Phaser.Scene {
       this.player.setPosition(x, y).setVelocity(0, 0)
       this.facing = facing
       this.player.anims.stop()
-      this.player.setFrame(idleFrame(PLAYER_ROW, facing))
+      this.player.setFrame(idleFrame(0, facing))
       this.setArea(area)
       this.cameras.main.centerOn(x, y)
     }
@@ -517,11 +538,11 @@ export class CityScene extends Phaser.Scene {
     }
     if (moving) {
       this.facing = facingOf(vx, vy, this.facing)
-      this.player.anims.play(walkKey(PLAYER_ROW, this.facing), true)
+      this.player.anims.play(playerWalkKey(this.facing), true)
       this.player.anims.timeScale = !run ? 1.7 : 1
     } else {
       this.player.anims.stop()
-      this.player.setFrame(idleFrame(PLAYER_ROW, this.facing))
+      this.player.setFrame(idleFrame(0, this.facing))
     }
     this.player.setDepth(this.player.y)
     this.playerLight?.setPosition(this.player.x, this.player.y - 8)
@@ -569,7 +590,13 @@ export class CityScene extends Phaser.Scene {
       this.zoneTimer = 250
       const zone = zoneAt(Math.floor(this.player.x / TILE), Math.floor((this.player.y - 2) / TILE))
       actions.visitZone(zone?.id ?? null)
-      if (zone?.id === 'servers') actions.unlockSecret('room')
+      const tx = Math.floor(this.player.x / TILE)
+      const ty = Math.floor((this.player.y - 2) / TILE)
+      const tile = this.ground[ty]?.[tx]
+      if (tile === G.grass || tile === G.grass2) actions.unlockSecret('grass')
+      // bords de la place : monde à gauche et en haut, solides à droite et en bas (hitbox 8 x 5, origine aux pieds)
+      const { x, y } = this.player
+      if (this.area === 'city' && (x <= 5 || y <= 6 || x >= MAP_W * TILE - 5 || y >= MAP_H * TILE - 1)) actions.unlockSecret('edge')
     }
 
     if (this.rain) {
@@ -589,9 +616,9 @@ export class CityScene extends Phaser.Scene {
       // un duo s'arrête ensemble quand on parle à l'un des deux
       const talking = d === n.def.id || (!!d && (d === n.def.follow || this.npcs.some((o) => o.def.id === d && o.def.follow === n.def.id)))
       if (n.def.follow && !blocked && !talking && !this.calm) {
-        // marche à côté de son compagnon, une case à sa droite
+        // marche à côté de son compagnon, une case à sa droite (ou à sa gauche)
         const lead = this.npcs.find((o) => o.def.id === n.def.follow)!
-        const dx = lead.sprite.x + TILE - s.x
+        const dx = lead.sprite.x + (n.def.side ?? 1) * TILE - s.x
         const dy = lead.sprite.y - s.y
         const len = Math.hypot(dx, dy)
         if (len < 3) {
@@ -625,7 +652,8 @@ export class CityScene extends Phaser.Scene {
       } else {
         const r = n.def.wander * TILE
         const tx = n.home.x + Phaser.Math.Between(-r, r)
-        const ty = n.home.y + Phaser.Math.Between(-r, r)
+        const ry = (n.def.wanderY ?? n.def.wander) * TILE
+        const ty = n.home.y + Phaser.Math.Between(-ry, ry)
         const dx = tx - s.x
         const dy = ty - s.y
         const len = Math.hypot(dx, dy) || 1
@@ -641,13 +669,17 @@ export class CityScene extends Phaser.Scene {
   private blockedAhead(c: Car) {
     const s = c.sprite
     const cy = s.y - s.height / 2
-    const obstacles = [{ x: this.player.x, y: this.player.y - 4 }, ...this.cars.filter((o) => o !== c).map((o) => ({ x: o.sprite.x, y: o.sprite.y - o.sprite.height / 2 }))]
-    return obstacles.some((o) => {
+    const ahead = (o: { x: number; y: number }) => {
       const along = c.axis === 'x' ? (o.x - s.x) * c.dir : (o.y - cy) * c.dir
       const across = c.axis === 'x' ? Math.abs(o.y - cy) : Math.abs(o.x - s.x)
       const reach = (c.axis === 'x' ? s.width : s.height) / 2 + 18
       return along > 0 && along < reach && across < 16
-    })
+    }
+    if (ahead({ x: this.player.x, y: this.player.y - 4 })) {
+      actions.unlockSecret('car') // succès « Crash test » : la voiture pile devant le joueur
+      return true
+    }
+    return this.cars.some((o) => o !== c && ahead({ x: o.sprite.x, y: o.sprite.y - o.sprite.height / 2 }))
   }
 
   private trafficStates(time: number): Record<'horizontal' | 'vertical', SignalColor> {

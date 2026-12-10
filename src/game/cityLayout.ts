@@ -239,6 +239,7 @@ export type Building = {
   roof: Roof
   wall: Wall
   doors: number[]
+  singleDoor?: boolean // porte d'un seul battant (1 case) au lieu de 2
   label?: string
   color?: number
   antenna?: boolean
@@ -260,7 +261,7 @@ export type Interactable = {
   action: Action
 }
 export type Facing = 'down' | 'left' | 'right' | 'up'
-export type Npc = { id: string; name: string; row: number; x: number; y: number; facing: Facing; wander?: number; follow?: string /* id du PNJ qu'il accompagne */ }
+export type Npc = { id: string; name: string; row: number; x: number; y: number; facing: Facing; wander?: number; wanderY?: number /* rayon vertical, = wander par défaut */; follow?: string /* id du PNJ qu'il accompagne */; side?: -1 | 1 /* côté du compagnon, 1 (droite) par défaut */ }
 export type Light = { x: number; y: number; color: number; radius: number; intensity: number }
 
 export type CityMap = {
@@ -319,7 +320,7 @@ export function buildCity(): CityMap {
     }
     const [dc, dr] = DOORS[b.wall]
     for (const d of b.doors) {
-      for (const dx of [0, 1]) {
+      for (const dx of b.singleDoor ? [0] : [0, 1]) {
         overlay[b.y + b.h - 2][b.x + d + dx] = t(dc, dr)
         overlay[b.y + b.h - 1][b.x + d + dx] = t(dc, dr + 1)
       }
@@ -412,14 +413,14 @@ export function buildCity(): CityMap {
 
   // les trois bâtiments, resserrés pour tenir ensemble à l'écran ; le central est en retrait
   building({ x: 10, y: 0, w: 8, h: 9, roof: 'red', wall: 'brick', doors: [3], label: 'DÉVELOPPEMENT', color: 0xff4fa3 })
-  building({ x: 19, y: 0, w: 10, h: 9, roof: 'beige', wall: 'sand', doors: [4], label: 'PROJETS', color: 0x9d7bff })
+  building({ x: 19, y: 0, w: 10, h: 9, roof: 'beige', wall: 'sand', doors: [4], label: 'PROJETS UNIVERSITAIRES', color: 0x9d7bff })
   building({ x: 30, y: 0, w: 8, h: 9, roof: 'light', wall: 'glass', doors: [3], label: 'ASSOCIATIF', color: 0x46e0b0 })
   sign('orange', 20, 7)
   sign('textTeal', 26, 7)
   // vigiles plantés devant les portes latérales (axe de la porte = door.x + 1) ; CityScene les décale
   // sur le côté une fois la salle des projets visitée
-  npc({ id: 'guard-jeux', name: 'Yasser, vigile du Développement', row: 14, x: 13.5, y: 9, facing: 'down' })
-  npc({ id: 'guard-asso', name: 'Milhane, vigile de l’Associatif', row: 15, x: 33.5, y: 9, facing: 'down' })
+  npc({ id: 'guard-jeux', name: 'Maksym, vigile du Développement', row: 16, x: 13.5, y: 9, facing: 'down' })
+  npc({ id: 'guard-asso', name: 'Milhane, vigile de l’Associatif', row: 15, x: 33.5, y: 9, facing: 'right' })
   for (const d of DOORS_IN)
     interact({ id: `door-${d.id}`, label: `Entrer : ${d.name}`, x: d.door.x, y: d.door.y, look: { none: true, w: 2 }, action: { type: 'door', door: d.id, dir: 'in' } })
 
@@ -441,23 +442,24 @@ export function buildCity(): CityMap {
 
   // à droite du chemin : missions, puis la salle des serveurs et son serveur racine
   interact({ id: 'journal', label: 'Panneau : journal des missions', x: 30, y: 15, look: { holo: 'board', w: 3, h: 2, color: 0xffa24c, title: 'MISSIONS' }, action: { type: 'panel', panel: 'journal' } })
-  interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 3, h: 2, color: 0xff4fa3, title: 'PERSONNAGE' }, action: { type: 'secret', id: 'room', panel: 'secret' } })
+  interact({ id: 'secret-root', label: 'Serveur racine', x: 30, y: 21, look: { holo: 'screen', w: 3, h: 2, color: 0xff4fa3, title: 'PERSONNAGE' }, action: { type: 'secret', id: 'character', panel: 'secret' } })
 
   // au bout du chemin : boîte aux lettres devant le bâtiment des projets
   interact({ id: 'contact', label: 'Boîte aux lettres : Contact', x: 26, y: 10, look: { prop: 'mailbox' }, action: { type: 'panel', panel: 'contact' } })
 
-  // easter egg : habitante cachée dans la ruelle entre deux bâtiments
-  npc({ id: 'hidden', name: 'Alysée, habitante discrète', row: 19, x: 18, y: 1, facing: 'down' })
+  // parc de droite : Alysée promène son chien dans l'allée du haut, le chien trottine à sa droite
+  npc({ id: 'hidden', name: 'Alysée, habitante discrète', row: 19, x: 37, y: 16, facing: 'down', wander: 2, wanderY: 0 })
+  npc({ id: 'alysee-dog', name: 'Biscuit, chien d’Alysée', row: 30, x: 38, y: 16, facing: 'down', follow: 'hidden' })
+  // Maryam l'accompagne, à sa gauche
+  npc({ id: 'walker-maryam', name: 'Maryam, promeneuse', row: 29, x: 36, y: 16, facing: 'down', follow: 'hidden', side: -1 })
 
   // parc de gauche : trois amis discutent en haut, à droite de l'entrée (laissée libre)
   npc({ id: 'park-baptiste', name: 'Baptiste, au parc', row: 23, x: 11, y: 15, facing: 'down' })
   npc({ id: 'park-lily', name: 'Lily, au parc', row: 22, x: 10, y: 16, facing: 'right' })
   npc({ id: 'park-bradley', name: 'Bradley, au parc', row: 24, x: 12, y: 16, facing: 'left' })
-  // promeneurs : Samuel et Ethan côte à côte devant les façades, Mariame et Maryam chacune de son côté
-  npc({ id: 'walker-samuel', name: 'Samuel, promeneur', row: 25, x: 16, y: 12, facing: 'down', wander: 3 })
-  npc({ id: 'walker-ethan', name: 'Ethan, promeneur', row: 26, x: 17, y: 12, facing: 'down', follow: 'walker-samuel' })
+  // Yasser discute avec Milhane, à sa droite : une fois les vigiles décalés de deux cases, ils restent côte à côte
+  npc({ id: 'walker-yasser', name: 'Yasser, promeneur', row: 14, x: 36.5, y: 9, facing: 'left' })
   npc({ id: 'walker-mariam', name: 'Mariame, promeneuse', row: 28, x: 38, y: 12, facing: 'down', wander: 3 })
-  npc({ id: 'walker-maryam', name: 'Maryam, promeneuse', row: 29, x: 16, y: 24, facing: 'down', wander: 2 })
 
   // mobilier et éclairage
   lamps([[3, 8], [3, 26]], 'lamp')
@@ -523,22 +525,23 @@ export function buildCity(): CityMap {
   prop('stallB', 8, 3)
   npc({ id: 'vendor-crepes', name: 'Iban, marchand de crêpes', row: 18, x: 9, y: 3, facing: 'down' })
   prop('cart', 7, 7)
-  npc({ id: 'vendor-fruits', name: 'Maksym, marchand de fruits', row: 16, x: 8, y: 7, facing: 'left' })
+  npc({ id: 'vendor-roast', name: 'Ethan, rôtisseur', row: 26, x: 8, y: 7, facing: 'left' })
+  npc({ id: 'client-samuel', name: 'Samuel, client d’Ethan', row: 25, x: 6, y: 7, facing: 'right' })
 
-  // à droite du bâtiment Associatif : chantier (x 38-40, y 2-8) adossé au mur, où l'on dépave
+  // à droite du bâtiment Associatif : chantier (x 38-40, y 0-4) adossé au mur et au bord de la carte, où l'on dépave ;
+  // fermé en bas par la cabine d'essayage, à droite par un grillage
   // D = dalles retirées (terre), . = dalles encore en place
-  ;['D.', 'DD', 'DD', '.D'].forEach((row, dy) => [...row].forEach((c, dx) => c === 'D' && (ground[3 + dy][38 + dx] = G.dirt)))
-  for (let x = 38; x <= 40; x++) {
-    prop('mesh', x, 2)
-    prop('mesh', x, 8)
-  }
-  for (let y = 3; y <= 7; y++) prop('meshV', 40, y)
-  // le grillage du bas ne bloque que sa demi-case basse : on ferme le coin jusqu'à lui
-  m.solids.push({ x: 40, y: 3, w: 1, h: 6 })
-  prop('tires', 39, 3)
-  prop('cone', 38, 4)
-  prop('crate', 38, 6)
-  prop('barrel', 39, 6)
+  ;['D.', 'DD', 'DD', '.D'].forEach((row, dy) => [...row].forEach((c, dx) => c === 'D' && (ground[dy][38 + dx] = G.dirt)))
+  for (let y = 0; y <= 4; y++) prop('meshV', 40, y)
+  m.solids.push({ x: 40, y: 0, w: 1, h: 5 })
+  prop('tires', 39, 0)
+  prop('cone', 38, 1)
+  prop('crate', 38, 3)
+  prop('barrel', 39, 3)
+  // sous le chantier, collée à l'Associatif : la cabine d'essayage, petit bâtiment (x 38-40, y 5-8) où l'on modifie
+  // son personnage ; sa porte unique ouvre le panneau, il n'y a pas d'intérieur
+  building({ x: 38, y: 5, w: 3, h: 4, roof: 'gray', wall: 'stone', doors: [1], singleDoor: true, label: 'CABINE', color: 0xffa24c })
+  interact({ id: 'wardrobe', label: 'Entrer : cabine d’essayage', x: 39, y: 8, look: { none: true, w: 1 }, action: { type: 'panel', panel: 'wardrobe' } })
 
   trees.forEach(([x, y], i) => {
     // fosse décalée d'une demi-case vers le bas : hors grille, donc dessinée comme accessoire juste au-dessus du sol
@@ -605,7 +608,7 @@ export function buildCity(): CityMap {
     label: 'Projets data et universitaires',
     x: centralX,
     y: centralBoardY,
-    look: { holo: 'board', w: 5, h: 2, color: 0x9d7bff, title: 'PROJETS' },
+    look: { holo: 'board', w: 5, h: 2, color: 0x9d7bff, title: 'PROJETS UNIV' },
     action: { type: 'panel', panel: 'projects', arg: 'central' },
   })
   centralKiosks(centralX, centralY)

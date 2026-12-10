@@ -43,7 +43,7 @@ export function ContactForm() {
 
   const validate = () => {
     const e: Record<string, string> = {}
-    if (f.name.trim().length < 2) e.name = 'Indique ton nom.'
+    if (f.name.trim().length < 2) e.name = 'Indiquez votre nom.'
     if (!EMAIL_RE.test(f.email.trim())) e.email = 'Adresse e-mail invalide.'
     if (f.message.trim().length < 10) e.message = 'Le message doit faire au moins 10 caractères.'
     if (f.message.length > 3000) e.message = 'Le message est trop long (3000 caractères max).'
@@ -103,7 +103,7 @@ export function ContactForm() {
       <button className="btn" type="submit" disabled={status === 'sending'}>
         <Send size={15} /> {links.formEndpoint ? (status === 'sending' ? 'Envoi…' : 'Envoyer') : 'Préparer l’e-mail'}
       </button>
-      {!links.formEndpoint && <p className="muted small">Le bouton ouvre ton logiciel de messagerie avec le message pré-rempli.</p>}
+      {!links.formEndpoint && <p className="muted small">Le bouton ouvre votre logiciel de messagerie avec le message pré-rempli.</p>}
       <p role="status" className="small">
         {status === 'sent' && 'Message envoyé. Merci !'}
         {status === 'error' && 'L’envoi a échoué. Réessaie ou écris directement par e-mail.'}

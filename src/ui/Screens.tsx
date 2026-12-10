@@ -69,14 +69,13 @@ export function Intro() {
         <h1 id="intro-title" className="intro-title">
           Bienvenue dans Data City.
         </h1>
-        <p className="intro-lead">Une ville, plusieurs projets, des données à explorer.</p>
-        <p>Parcours les différents quartiers pour découvrir mon univers, mes compétences et mes réalisations.</p>
+        <p>Parcourez les différents quartiers pour découvrir mon univers, mes compétences et mes réalisations.</p>
         <ul className="intro-keys">
           <li>
-            <kbd>ZQSD</kbd> <kbd>WASD</kbd> <kbd>flèches</kbd> courir, <kbd>Maj</kbd> marcher
+            <kbd>ZQSD</kbd> ou <kbd>flèches</kbd> courir, <kbd>Maj</kbd> marcher
           </li>
           <li>
-            <kbd>E</kbd> ou <kbd>Espace</kbd> interagir, ou clic sur un objet
+            <kbd>E</kbd> ou <kbd>Espace</kbd> interagir, ou cliquer sur un objet
           </li>
           <li>
             <kbd>J</kbd> journal de missions, <kbd>M</kbd> carte, <kbd>Échap</kbd> menu
@@ -102,20 +101,10 @@ export function Congrats() {
         <h1 id="congrats-title" className="intro-title">
           Exploration terminée
         </h1>
-        <p className="intro-lead">Tu as visité toutes les sections de Data City. Merci d’avoir pris le temps.</p>
-        <p>Des succès secrets restent peut-être à trouver. Et si tu veux en discuter, le centre de communication est ouvert.</p>
+        <p className="intro-lead">Vous avez visité toutes les sections de Data City. Merci d’avoir pris le temps.</p>
+        <p>Il reste encore beaucoup de succès à débloquer : continuez à parcourir la ville pour les trouver !</p>
         <div className="row-actions">
-          <button
-            ref={btn}
-            className="btn"
-            onClick={() => {
-              actions.closeCongrats()
-              actions.openPanel('contact')
-            }}
-          >
-            Me contacter
-          </button>
-          <button className="btn btn-ghost" onClick={() => actions.closeCongrats()}>
+          <button ref={btn} className="btn" onClick={() => actions.closeCongrats()}>
             Continuer à explorer
           </button>
         </div>

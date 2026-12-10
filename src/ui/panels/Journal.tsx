@@ -46,7 +46,7 @@ export function Journal() {
               </span>
               <span>
                 <span className="mission-title">{hidden ? 'Succès secret' : a.title}</span>
-                <span className="muted small">{hidden ? 'Continue d’explorer la ville.' : a.desc}</span>
+                <span className="muted small">{hidden ? 'Continuez d’explorer la ville.' : a.desc}</span>
               </span>
             </li>
           )

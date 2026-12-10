@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { PLACES } from '../../game/cityLayout'
+import { BOTTOMS, CLOTH_COLORS, DEFAULT_AVATAR, HAIR_COLORS, HAIR_STYLES, SKINS, type Avatar } from '../../game/avatar'
 import { profile } from '../../data/profile'
 import { actions, FIXED_KEYS, KEY_PRESETS, useStore, type KeyAction } from '../../state/store'
 import { CityMapCanvas } from '../Minimap'
-import { Portrait } from '../Portrait'
+import { AvatarPortrait, Portrait } from '../Portrait'
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, '0')}`
 
@@ -82,7 +83,7 @@ export function Controls() {
               </td>
               <td className="keys-action">
                 <button className="btn btn-ghost btn-small" onClick={() => setListening(a.id)} aria-label={`Modifier la touche : ${a.label}`}>
-                  {listening === a.id ? 'Appuie sur une touche…' : 'Modifier'}
+                  {listening === a.id ? 'Appuyez sur une touche…' : 'Modifier'}
                 </button>
               </td>
             </tr>
@@ -90,7 +91,8 @@ export function Controls() {
         </tbody>
       </table>
       <p className="muted small">
-        Les flèches et Espace fonctionnent toujours. Une touche attribuée à une action est retirée des autres. Échap annule la saisie. Réglage
+        Les flèches et Espace fonctionnent toujours. Pour interagir avec un objet, cliquez dessus, ou approchez-vous et appuyez sur la
+        touche d'interaction. Une touche attribuée à une action est retirée des autres. Échap annule la saisie. Réglage
         enregistré sur cet appareil.
       </p>
 
@@ -107,7 +109,7 @@ export function Controls() {
           ))}
         </tbody>
       </table>
-      <p className="muted small">Sur mobile : joystick en bas à gauche, bouton A pour interagir. Pousse le joystick au maximum pour courir.</p>
+      <p className="muted small">Sur mobile : joystick en bas à gauche, bouton A pour interagir. Poussez le joystick au maximum pour courir.</p>
 
       <h3 className="subhead">Crédits</h3>
       <p className="small">
@@ -138,7 +140,7 @@ export function MapPanel() {
               <span className="district-name">{p.name}</span>
               <span className="muted small">
                 {p.sub}
-                {(p.id === 'house' && zone?.startsWith('wing')) || p.id === zone ? ' · tu es ici' : ''}
+                {(p.id === 'house' && zone?.startsWith('wing')) || p.id === zone ? ' · vous êtes ici' : ''}
               </span>
             </span>
             <button className="btn btn-small" onClick={() => actions.teleport(p.id)}>
@@ -147,6 +149,64 @@ export function MapPanel() {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+const css = (c: number[]) => `rgb(${c.join(',')})`
+
+/** Une ligne de choix : boutons texte, ou pastilles de couleur si `color` est donné. */
+function Choice<T extends { id: string; name: string }>({ label, field, options, color }: { label: string; field: keyof Avatar; options: T[]; color?: (o: T) => number[] }) {
+  const value = useStore((s) => s.avatar[field])
+  return (
+    <>
+      <h3 className="subhead">{label}</h3>
+      <div className="chips" role="group" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            className={color ? 'chip swatch' : 'chip'}
+            style={color ? { background: css(color(o)) } : undefined}
+            aria-pressed={value === o.id}
+            aria-label={color ? o.name : undefined}
+            title={color ? o.name : undefined}
+            onClick={() => actions.setAvatar({ [field]: o.id })}
+          >
+            {color ? null : o.name}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+export function Wardrobe() {
+  const avatar = useStore((s) => s.avatar)
+  return (
+    <div className="wardrobe">
+      <div className="wardrobe-preview">
+        {[0, 3, 6, 9].map((f) => (
+          <AvatarPortrait key={f} avatar={avatar} frame={f} size={f ? 48 : 96} label={f ? undefined : 'Aperçu du personnage'} />
+        ))}
+      </div>
+      <p className="muted small">Votre personnage est gardé pour vos prochaines visites.</p>
+      <Choice label="Peau" field="skin" options={SKINS} color={(o) => o.S} />
+      <Choice label="Coupe" field="hair" options={HAIR_STYLES} />
+      <Choice label="Couleur des cheveux" field="hairColor" options={HAIR_COLORS} color={(o) => o.H} />
+      <h3 className="subhead">Barbe</h3>
+      <div className="chips" role="group" aria-label="Barbe">
+        {[false, true].map((on) => (
+          <button key={String(on)} className="chip" aria-pressed={avatar.beard === on} onClick={() => actions.setAvatar({ beard: on })}>
+            {on ? 'Avec' : 'Sans'}
+          </button>
+        ))}
+      </div>
+      <Choice label="Haut" field="top" options={CLOTH_COLORS} color={(o) => o.c} />
+      <Choice label="Bas" field="bottom" options={BOTTOMS} />
+      <Choice label="Couleur du bas" field="bottomColor" options={CLOTH_COLORS} color={(o) => o.c} />
+      <button className="btn btn-small" onClick={() => actions.setAvatar(DEFAULT_AVATAR)}>
+        Personnage d’origine
+      </button>
     </div>
   )
 }

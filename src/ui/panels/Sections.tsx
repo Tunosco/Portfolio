@@ -190,7 +190,7 @@ export function Resume() {
           <Goto panel="journey">Voir le parcours</Goto>
           <Goto panel="contact">Contact</Goto>
         </div>
-        {import.meta.env.DEV && <p className="dev-note">Mode dev : dépose ton CV dans public/{cv.file}.</p>}
+        {import.meta.env.DEV && <p className="dev-note">Mode dev : déposez votre CV dans public/{cv.file}.</p>}
       </div>
     )
   return (

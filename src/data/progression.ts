@@ -1,4 +1,5 @@
 import { projects } from './projects'
+import { buildCity } from '../game/cityLayout'
 
 /** Les trois bâtiments enterables (id de zones de src/game/cityLayout.ts). */
 const BUILDING_ZONES = ['central', 'jeux', 'asso']
@@ -15,8 +16,8 @@ export type Progress = {
 /** Une mission se valide quand la section correspondante est réellement ouverte. */
 export const missions = [
   { section: 'skills', title: 'Explorer les compétences', hint: 'L’écran des compétences, à gauche du chemin.' },
-  { section: 'projects', title: 'Consulter les projets', hint: 'Entre dans les bâtiments au bout du chemin.' },
-  { section: 'resume', title: 'Accéder au CV', hint: 'Parle à Ambre, la recruteuse, au milieu du chemin, ou utilise le bouton CV en haut de l’écran.' },
+  { section: 'projects', title: 'Consulter les projets', hint: 'Entrez dans les bâtiments au bout du chemin.' },
+  { section: 'resume', title: 'Accéder au CV', hint: 'Parlez à Ambre, la recruteuse, au milieu du chemin, ou utilisez le bouton CV en haut de l’écran.' },
   { section: 'contact', title: 'Trouver la boîte aux lettres', hint: 'Devant le bâtiment des projets, au bout du chemin.' },
 ] as const
 
@@ -51,6 +52,16 @@ export const achievements: Achievement[] = [
     desc: 'Entrer dans les trois bâtiments de la place.',
     test: (p) => BUILDING_ZONES.every((z) => has(p.zones, z)),
   },
-  { id: 'root-access', title: 'Root Access', desc: 'Trouver le serveur racine.', secret: true, test: (p) => has(p.secrets, 'room') },
-  { id: 'night-owl', title: 'Oiseau de nuit', desc: 'Parler à l’habitante que personne ne voit.', secret: true, test: (p) => has(p.secrets, 'hidden-npc') },
+  { id: 'character', title: 'Qui est-ce ?', desc: 'Ouvrir la fiche Personnage du serveur racine.', test: (p) => has(p.secrets, 'character') },
+  { id: 'crash-test', title: 'Crash test', desc: 'Essayer de se faire percuter sur la route.', test: (p) => has(p.secrets, 'car') },
+  { id: 'edge', title: 'Bord du monde', desc: 'Essayer de sortir de la carte.', test: (p) => has(p.secrets, 'edge') },
+  { id: 'grass', title: 'Ce ne sont que des pixels', desc: 'Toucher de l’herbe. Pour la vraie, il faudra sortir de chez vous.', test: (p) => has(p.secrets, 'grass') },
+  { id: 'pole', title: 'Aïe', desc: 'Se prendre un poteau.', test: (p) => has(p.secrets, 'pole') },
+  {
+    id: 'sociable',
+    title: 'Sociable',
+    desc: 'Parler à tous les personnages.',
+    test: (p) => (npcIds ??= buildCity().npcs.map((n) => n.id)).every((id) => has(p.secrets, `talk:${id}`)),
+  },
 ]
+let npcIds: string[] | undefined // plan de la ville construit une seule fois, au premier test

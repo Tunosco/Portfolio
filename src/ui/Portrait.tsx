@@ -1,3 +1,16 @@
+import { useEffect, useRef } from 'react'
+import { paintAvatar, type Avatar } from '../game/avatar'
+
+/** Portrait du joueur, composé à partir de son avatar ; `frame` = vue (0 face, 3 gauche, 6 droite, 9 dos). */
+export function AvatarPortrait({ avatar, size = 64, frame = 0, label }: { avatar: Avatar; size?: number; frame?: number; label?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const ctx = ref.current?.getContext('2d')
+    if (ctx) paintAvatar(ctx, avatar, frame)
+  }, [avatar, frame])
+  return <canvas ref={ref} width={16} height={16} className="portrait" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ width: size, height: size }} />
+}
+
 /** Portrait d'un personnage, tiré de la feuille characters.png (frame de face). */
 export function Portrait({ row, size = 64, label }: { row: number; size?: number; label?: string }) {
   const k = size / 16
@@ -10,7 +23,7 @@ export function Portrait({ row, size = 64, label }: { row: number; size?: number
       style={{
         width: size,
         height: size,
-        backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/characters.png?v=20)`, // même version que BootScene
+        backgroundImage: `url(${import.meta.env.BASE_URL}assets/sprites/characters.png?v=25)`, // même version que BootScene
         backgroundSize: `${192 * k}px auto`,
         backgroundPosition: `0 ${-row * 16 * k}px`,
       }}

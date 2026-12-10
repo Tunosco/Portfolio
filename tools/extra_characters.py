@@ -123,9 +123,9 @@ CHARACTERS = [
     woman("claire", "noirs", (150, 110, 190), (70, 70, 84)),     # 11 Yasmine (hôtesse)
     woman("noire", "noirs", (222, 172, 58), (70, 70, 84)),       # 12 Kayliah
     man("yanis", "noirs", (196, 72, 88), MAN_BEARD),             # 13 Bilel
-    man("noire", "noirs", (76, 150, 96)),                        # 14 Yasser, vigile
+    man("noire", "noirs", (76, 150, 96)),                        # 14 Yasser, promeneur
     man("basanee", "bruns", (70, 94, 130), MAN_LONG_HAIR),       # 15 Milhane, vigile
-    man("claire", "blonds", (210, 120, 50)),                     # 16 Maksym, marchand de fruits
+    man("claire", "blonds", (210, 120, 50)),                     # 16 Maksym, vigile
     man("noire", "noirs", (160, 132, 196)),                      # 17 Nestor, vendeur de café
     man("claire", "chatains", (156, 145, 120)),                  # 18 Iban, marchand de crêpes
     woman("claire", "bruns", (84, 150, 110), (70, 70, 84)),      # 19 Alysée, habitante discrète
@@ -142,10 +142,66 @@ CHARACTERS = [
 ]
 
 
-def draw(tpl, skin, hair, extra):
-    S, s, E, M = SKIN[skin]
-    H, h = HAIR[hair]
-    pal = {"S": S, "s": s, "E": E, "M": M, "H": H, "h": h, "G": (24, 24, 28), **extra}
+# ligne suivante : le chien d'Alysée, dessiné vue par vue (frames() ne sait faire que des humains).
+# D/d pelage, E yeux, N truffe, C collier. Une vue = [arrêt, pas A, pas B].
+DOG_PAL = {"D": (196, 150, 98), "d": (140, 100, 60), "E": (30, 22, 16), "N": (30, 22, 16), "C": (200, 50, 50)}
+DOG_FRONT = """\
+................
+................
+................
+................
+................
+................
+....dd....dd....
+....dDDDDDDd....
+.....DEDDED.....
+.....DDNNDD.....
+......CCCC......
+.....DDDDDD.....
+.....DDDDDD.....
+.....DDDDDD.....
+.....Dd..dD.....
+.....dd..dd.....
+"""
+DOG_BACK = DOG_FRONT.replace(".....DEDDED.....\n.....DDNNDD.....", ".....DDDDDD.....\n.....DDDDDD.....").replace(
+    ".....DDDDDD.....\n.....DDDDDD.....\n.....Dd..dD.....", ".....DDdDDD.....\n.....DDdDDD.....\n.....Dd..dD....."
+)
+DOG_SIDE = """\
+................
+................
+................
+................
+................
+................
+................
+............dd..
+...........dDDd.
+..d........DDEDN
+...d.......DDDDd
+...dDDDDDDDCDdd.
+....DDDDDDDCDd..
+....DDDDDDDDDd..
+....Dd.....Dd...
+....dd.....dd...
+"""
+FEET = ".....Dd..dD.....\n.....dd..dd....."
+SIDE_LEGS = "....Dd.....Dd...\n....dd.....dd..."
+
+
+def dog_views():
+    lift = lambda v, feet: v.replace(FEET, ".....Dd..dD.....\n" + feet)  # une patte levée
+    views = [
+        DOG_FRONT, lift(DOG_FRONT, ".........dd....."), lift(DOG_FRONT, ".....dd........."),
+        DOG_SIDE, DOG_SIDE.replace(SIDE_LEGS, "...Dd.......Dd..\n...dd.......dd.."), DOG_SIDE.replace(SIDE_LEGS, ".....Dd...Dd....\n.....dd...dd...."),
+        DOG_BACK, lift(DOG_BACK, ".........dd....."), lift(DOG_BACK, ".....dd........."),
+    ]
+    assert len(set(views)) == len(views), "chaque vue du chien doit différer"
+    im = [draw_tpl(v, DOG_PAL) for v in views]
+    left = [f.transpose(Image.FLIP_LEFT_RIGHT) for f in im[3:6]]
+    return im[0:3] + left + im[3:6] + im[6:9]  # ordre des lignes : bas, gauche, droite, haut
+
+
+def draw_tpl(tpl, pal):
     rows = tpl.splitlines()
     assert len(rows) == T and all(len(r) == T for r in rows), "gabarit 16x16 attendu"
     im = Image.new("RGBA", (T, T))
@@ -153,19 +209,29 @@ def draw(tpl, skin, hair, extra):
         for x, ch in enumerate(line):
             if ch != ".":
                 im.putpixel((x, y), pal[ch] + (255,))
-    return im, {S, s}
+    return im
+
+
+def draw(tpl, skin, hair, extra):
+    S, s, E, M = SKIN[skin]
+    H, h = HAIR[hair]
+    pal = {"S": S, "s": s, "E": E, "M": M, "H": H, "h": h, "G": (24, 24, 28), **extra}
+    return draw_tpl(tpl, pal), {S, s}
 
 
 def main():
     base = Image.open(SHEET).convert("RGBA").crop((0, 0, T * 12, T * BASE_ROWS))
-    out = Image.new("RGBA", (T * 12, T * (BASE_ROWS + len(CHARACTERS))))
+    rows = BASE_ROWS + len(CHARACTERS) + 1  # + le chien
+    out = Image.new("RGBA", (T * 12, T * rows))
     out.alpha_composite(base)
     for i, spec in enumerate(CHARACTERS):
         im, skin = draw(*spec)
         for j, f in enumerate(frames(im, skin)):
             out.alpha_composite(f, (j * T, (BASE_ROWS + i) * T))
+    for j, f in enumerate(dog_views()):  # 30 Biscuit, chien d'Alysée
+        out.alpha_composite(f, (j * T, (rows - 1) * T))
     out.save(SHEET, optimize=True)
-    print("OK :", BASE_ROWS + len(CHARACTERS), "personnages")
+    print("OK :", rows, "personnages")
 
 
 if __name__ == "__main__":

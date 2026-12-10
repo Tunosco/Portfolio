@@ -12,7 +12,7 @@ import { About, Certifications, Journey, Resume, Skills } from './panels/Section
 import { Projects } from './panels/Projects'
 import { Contact } from './panels/Contact'
 import { Journal } from './panels/Journal'
-import { Controls, MapPanel, Secret } from './panels/Misc'
+import { Controls, MapPanel, Secret, Wardrobe } from './panels/Misc'
 
 
 const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: string; wide?: boolean }> = {
@@ -27,6 +27,7 @@ const PANELS: Record<PanelState['id'], { title: string; path: string; accent?: s
   controls: { title: 'Commandes', path: 'système / commandes' },
   map: { title: 'Carte de Data City', path: 'système / carte', wide: true },
   secret: { title: 'Personnage', path: 'salle des serveurs / serveur racine', accent: '#ff4fa3' },
+  wardrobe: { title: 'Cabine d’essayage', path: 'place centrale / cabine', accent: '#ffa24c' },
 }
 
 function PanelContent({ p }: { p: PanelState }) {
@@ -53,6 +54,8 @@ function PanelContent({ p }: { p: PanelState }) {
       return <MapPanel />
     case 'secret':
       return <Secret />
+    case 'wardrobe':
+      return <Wardrobe />
   }
 }
 

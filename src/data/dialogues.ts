@@ -38,8 +38,8 @@ const hostDialogue = (h: (typeof hosts)[number]): Dialogue => {
     name: h.name,
     row: h.row,
     lines: [
-      `Bienvenue dans ${r.name}. Si tu n’as le temps d’en voir que quelques-uns, commence par ${list} : ce sont les projets les plus intéressants de la salle.`,
-      `Leurs bornes brillent en ${r.color}, tu ne peux pas les rater.`,
+      `Bienvenue dans ${r.name}. Si vous n’avez le temps d’en voir que quelques-uns, commencez par ${list} : ce sont les projets les plus intéressants de la salle.`,
+      `Leurs bornes brillent en ${r.color}, vous ne pouvez pas les rater.`,
     ],
     action: { label: 'Voir les projets de la salle', panel: 'projects', arg: r.arg },
   }
@@ -62,43 +62,57 @@ export const dialogues: Record<string, Dialogue> = {
     row: 17,
     lines: [
       'Un café ? Ici, les développeurs du bâtiment d’à côté sont mes meilleurs clients.',
-      'Petit conseil : fais le tour de la place avant d’entrer dans les bâtiments, chaque coin a quelque chose à montrer.',
+      'Petit conseil : faites le tour de la place avant d’entrer dans les bâtiments, chaque coin a quelque chose à montrer.',
     ],
   },
   'vendor-crepes': {
     name: 'Iban, marchand de crêpes',
     row: 18,
     lines: [
-      'Crêpes au sucre, au chocolat ou à la confiture ! Je les fais cuire devant toi.',
-      'La carte (touche M) te ramène où tu veux si tu te perds dans Data City.',
+      'Crêpes au sucre, au chocolat ou à la confiture ! Je les fais cuire devant vous.',
+      'La carte (touche M) vous ramène où vous voulez si vous vous perdez dans Data City.',
     ],
   },
-  'vendor-fruits': {
-    name: 'Maksym, marchand de fruits',
-    row: 16,
+  'vendor-roast': {
+    name: 'Ethan, rôtisseur',
+    row: 26,
     lines: [
-      'Des fruits frais, tout juste arrivés. Le chantier de l’autre côté de la place fait du bruit, mais ça n’empêche pas les clients de venir.',
+      'Poulet rôti, pommes de terre au jus, tout sort de la broche !',
+      'Samuel me demande de la chantilly depuis tout à l’heure. Je fais de la rôtisserie, moi, je n’en ai pas.',
+    ],
+  },
+  'client-samuel': {
+    name: 'Samuel, client d’Ethan',
+    row: 25,
+    lines: ['Je voulais juste de la chantilly… Ethan n’en a pas. Allez voir Iban à côté, ses crêpes valent le détour.'],
+  },
+  'walker-yasser': {
+    name: 'Yasser, promeneur',
+    row: 14,
+    lines: [
+      'Je tiens compagnie à Milhane pendant sa garde, on refait le monde.',
+      'Lui et Maksym ne vous laisseront entrer dans leurs bâtiments qu’après la salle des projets, celle du milieu.',
     ],
   },
   'guard-jeux': {
-    name: 'Yasser, vigile du Développement',
-    row: 14,
+    name: 'Maksym, vigile du Développement',
+    row: 16,
     lines: [
-      'Halte. Le bâtiment Développement n’est pas encore ouvert pour toi.',
-      'Commence par la salle des projets, le bâtiment du milieu. Reviens ensuite, je te laisserai passer.',
+      'Halte. Le bâtiment Développement n’est pas encore ouvert pour vous.',
+      'Commencez par la salle des projets, le bâtiment du milieu. Revenez ensuite, je vous laisserai passer.',
     ],
   },
   'guard-jeux-ok': {
-    name: 'Yasser, vigile du Développement',
-    row: 14,
-    lines: ['Tu as vu la salle des projets, c’est bon. Tu peux entrer.'],
+    name: 'Maksym, vigile du Développement',
+    row: 16,
+    lines: ['Vous avez vu la salle des projets, c’est bon. Vous pouvez entrer.'],
   },
   'guard-asso': {
     name: 'Milhane, vigile de l’Associatif',
     row: 15,
     lines: [
       'Désolé, on ne passe pas encore. La visite commence par la salle des projets, juste à côté.',
-      'Une fois que tu l’auras explorée, la porte sera ouverte.',
+      'Une fois que vous l’aurez explorée, la porte sera ouverte.',
     ],
   },
   'guard-asso-ok': {
@@ -109,7 +123,7 @@ export const dialogues: Record<string, Dialogue> = {
   'client-elodie': {
     name: 'Elodie, cliente de Nestor',
     row: 27,
-    lines: ['Je prends toujours un café ici avant de visiter. Les vendeurs connaissent la place mieux que personne, parle-leur.'],
+    lines: ['Je prends toujours un café ici avant de visiter. Les vendeurs connaissent la place mieux que personne, parlez-leur.'],
   },
   'park-lily': {
     name: 'Lily, au parc',
@@ -119,22 +133,12 @@ export const dialogues: Record<string, Dialogue> = {
   'park-baptiste': {
     name: 'Baptiste, au parc',
     row: 23,
-    lines: ['Tu cherches le travail de Gabriel ? Commence par le bâtiment du milieu, au bout du chemin pavé : c’est la salle des projets.'],
+    lines: ['Vous cherchez le travail de Gabriel ? Commencez par le bâtiment du milieu, au bout du chemin pavé : c’est la salle des projets.'],
   },
   'park-bradley': {
     name: 'Bradley, au parc',
     row: 24,
     lines: ['Les vigiles des deux autres bâtiments ne laissent passer qu’après la salle des projets. Inutile d’insister.'],
-  },
-  'walker-samuel': {
-    name: 'Samuel, promeneur',
-    row: 25,
-    lines: ['On fait le tour de la place avec Ethan. Si tu te perds, la carte (touche M) montre tout le quartier.'],
-  },
-  'walker-ethan': {
-    name: 'Ethan, promeneur',
-    row: 26,
-    lines: ['Samuel marche trop vite. Toi, prends ton temps : le panneau des missions, à droite du chemin, liste ce qu’il reste à voir.'],
   },
   'walker-mariam': {
     name: 'Mariame, promeneuse',
@@ -144,16 +148,19 @@ export const dialogues: Record<string, Dialogue> = {
   'walker-maryam': {
     name: 'Maryam, promeneuse',
     row: 29,
-    lines: ['On me confond souvent avec Mariame, mais on ne s’écrit pas pareil. Le CV de Gabriel s’ouvre avec le bouton CV, en haut de l’écran.'],
+    lines: ['On me confond souvent avec Mariame, mais on ne s’écrit pas pareil.'],
   },
   hidden: {
     name: 'Alysée, habitante discrète',
     row: 19,
     lines: [
-      'Tiens, quelqu’un m’a trouvée. Peu de visiteurs se glissent dans cette ruelle entre deux bâtiments.',
-      'Une anecdote : la musique que tu entends quand le son est activé n’existe dans aucun fichier. Ton navigateur la synthétise en direct.',
-      'Un autre secret : dans la salle des serveurs, à droite du chemin, le serveur racine a des choses à raconter.',
-    ],
+      'Bonjour ! Je promène Biscuit, il adore faire le tour de la fontaine.',
+      'Une anecdote : la musique que vous entendez quand le son est activé n’existe dans aucun fichier. Votre navigateur la synthétise en direct.',    ],
     secret: 'hidden-npc',
+  },
+  'alysee-dog': {
+    name: 'Biscuit, chien d’Alysée',
+    row: 30,
+    lines: ['Wouf ! Biscuit remue la queue et retourne près d’Alysée.'],
   },
 }

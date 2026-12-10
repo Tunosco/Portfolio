@@ -1165,3 +1165,18 @@ kbd {
   width: 1%;
   white-space: nowrap;
 }
+.wardrobe-preview {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.chip.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.chip.swatch[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

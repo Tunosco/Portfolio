@@ -73,7 +73,7 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
     refs.lit(layer)
     // battant droit des portes : même tuile que le gauche, retournée horizontalement
     if (name === 'overlay')
-      for (const b of map.buildings)
+      for (const b of map.buildings.filter((x) => !x.singleDoor))
         for (const d of b.doors)
           for (const y of [b.y + b.h - 2, b.y + b.h - 1]) {
             const tile = layer.getTileAt(b.x + d + 1, y)
@@ -188,7 +188,8 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
       if (p.kind === 'fence') solidRect(scene, refs.solids, x, bottom - displayH, displayW, displayH)
       else {
         const base = isTrafficLightBack ? def.base : def.base * (displayH / def.h)
-        solidRect(scene, refs.solids, x + 1, bottom - base, displayW - 2, base)
+        const z = solidRect(scene, refs.solids, x + 1, bottom - base, displayW - 2, base)
+        if (p.kind.startsWith('traffic') || p.kind === 'lamp' || p.kind === 'streetlight') z.setData('pole', true) // succès « Aïe »
       }
     }
     if ('light' in def && def.light) refs.addLight(x + displayW / 2, bottom + def.light.dy, def.light.radius, def.light.color, def.light.intensity)
