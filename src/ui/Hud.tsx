@@ -61,10 +61,11 @@ export function Hud() {
         </div>
       </div>
 
+      <p className="hud-stage">{profile.search}</p>
+
       <p className="hud-zone" aria-live="polite">
         <span className="hud-zone-dot" style={{ background: zone ? `#${zone.color.toString(16).padStart(6, '0')}` : '#5b6680' }} />
         {zone ? zone.name : 'Rues de Data City'}
-        <span className="hud-owner">Portfolio de {profile.firstName}</span>
       </p>
 
       <nav className="hud-nav" aria-label="Sections du portfolio">

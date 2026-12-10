@@ -62,8 +62,21 @@ Aucune modification du moteur n'est nécessaire.
 - **Captures de projets** : déposer l'image dans `public/projects/` et renseigner le champ `image`.
 - **Champs vides** : une valeur `null` (ou une liste vide) est masquée pour les visiteurs. En `npm run dev`,
   un encadré rose signale les champs à compléter.
-- **Formulaire de contact** : sans backend, il ouvre le client mail pré-rempli (`links.email`).
-  Pour un envoi direct, créer un formulaire Formspree (ou équivalent) et renseigner `links.formEndpoint`.
+- **Formulaire de contact** : tant que `links.formEndpoint` vaut `null`, il ouvre le client mail pré-rempli (`links.email`).
+  Envoi direct par Brevo (compte de BridgeEvent) via la fonction Supabase `portfolio-contact`, déployée dans le projet
+  Supabase de BridgeEvent. La clé Brevo est un secret Supabase (`BREVO_API_KEY`), jamais dans le navigateur.
+  Expéditeur (`noreply@bridgeevent.fr`), destinataire et origines autorisées (`ORIGINS`) sont en tête de
+  `supabase/functions/portfolio-contact/index.ts` : à modifier si le site change d'adresse, puis redéployer.
+  Liaison et déploiement (le projet est déclaré dans `supabase/config.toml`) :
+  ```
+  npx supabase login
+  npx supabase link --project-ref idodgrqwbrhouzdunqrk
+  npx supabase secrets set BREVO_API_KEY=<clé API Brevo>
+  npx supabase functions deploy portfolio-contact
+  ```
+- **Compteur de visites** : GoatCounter (sans cookie, donc sans bannière). Le code du compte est dans `index.html`
+  (`data-goatcounter`) ; les statistiques sont sur le tableau de bord GoatCounter.
+- **Image de partage** : `public/og-image.png` (1200 × 630), référencée en URL absolue dans `index.html`.
 
 ## Déployer
 

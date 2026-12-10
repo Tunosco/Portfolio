@@ -58,10 +58,10 @@ export type Project = {
 
 export const projects: Project[] = [  {
     id: 'pib-bien-etre',
-    title: 'Le PIB et le Bien-être',
+    title: 'Le PIB et le bien-être',
     wing: 'universitaire',
     categories: ['Data Science', 'Projets universitaires'],
-    summary: 'Étude de groupe sur le lien entre le PIB par habitant et le bien-être subjectif. À partir de données de la Banque mondiale et du World Values Survey, l’analyse compare plusieurs pays et périodes pour observer les effets de la croissance, de la stabilité économique et des services publics.',
+    summary: 'Étude de groupe (5 étudiants) sur le lien entre le PIB par habitant et le bien-être subjectif. À partir de données de la Banque mondiale et du World Values Survey, l’analyse compare plusieurs pays et périodes pour observer les effets de la croissance, de la stabilité économique et des services publics.',
     problem: 'À partir de quel niveau de richesse le sentiment de bonheur cesse-t-il d’augmenter ?',
     goals: [
       'Comparer l’évolution du PIB par habitant et de la satisfaction de vie dans plusieurs pays.',
@@ -76,9 +76,9 @@ export const projects: Project[] = [  {
   },
   {
     id: 'demographie-francaise',
-    title: 'Analyse de Démographie française',
+    title: 'Analyse de la démographie française',
     wing: 'domaine',
-    categories: ['Data Science'],
+    categories: ['Data Science', 'Business Intelligence'],
     summary: 'Analyse de la démographie française de 1975 à 2023 à partir de données de l’INSEE. Le rapport Power BI explore l’évolution de la population, le vieillissement et les contrastes entre régions et départements.',
     problem: 'Comment rendre comparables des données démographiques détaillées par année, département, âge et genre, malgré des erreurs et des anomalies dans les fichiers sources ?',
     goals: [
@@ -97,8 +97,8 @@ export const projects: Project[] = [  {
     id: 'projet-ratp',
     title: 'Projet RATP',
     wing: 'domaine',
-    categories: ['Data Science'],
-    summary: 'Projet de Business Intelligence sur des données ferroviaires et voyageurs : le rapport Power BI analyse la satisfaction client, les trajets, les annulations, le remplissage et les revenus afin de dégager des pistes d’action.',
+    categories: ['Data Science', 'Business Intelligence'],
+    summary: 'Projet de Business Intelligence en équipe de trois, sur un jeu de données ferroviaires et voyageurs de 7 tables : le rapport Power BI analyse la satisfaction client, les trajets, les annulations, le remplissage et les revenus afin de dégager des pistes d’action.',
     problem: 'Comment transformer des données de transport en indicateurs lisibles pour suivre l’activité et orienter les décisions ?',
     goals: [
       'Préparer et décrire les données avant leur analyse.',
@@ -114,10 +114,10 @@ export const projects: Project[] = [  {
   },
   {
     id: 'ia-vie-quotidienne-travail',
-    title: "Etude sur l'utilisation de l'IA",
+    title: 'Étude sur l’utilisation de l’IA',
     wing: 'universitaire',
     categories: ['Data Science', 'Projets universitaires'],
-    summary: 'Étude de groupe sur les usages, les connaissances et les perceptions de l’intelligence artificielle dans la vie quotidienne et au travail. Le questionnaire en ligne a été diffusé via Sphinx ; les réponses ont été exploitées dans Excel.',
+    summary: 'Étude de groupe sur les usages, les connaissances et les perceptions de l’intelligence artificielle dans la vie quotidienne et au travail. Le questionnaire en ligne a été diffusé via Sphinx sur les canaux de l’Université Côte d’Azur et les réseaux sociaux ; les réponses ont été exploitées dans Excel.',
     problem: 'Quels bénéfices les répondants associent-ils à l’IA, et quelles inquiétudes expriment-ils concernant le travail, la dépendance technologique et les données personnelles ?',
     goals: [
       'Décrire les répondants et leurs usages de l’IA.',
@@ -137,15 +137,15 @@ export const projects: Project[] = [  {
     wing: 'jeux',
     categories: ['Développement Web', 'Projets personnels'],
     summary:
-      'Plateforme de mise en relation entre clients et prestataires événementiels, développée dans le cadre de Pépite Méditerranée.',
+      'Plateforme de mise en relation entre clients et prestataires événementiels, développée en équipe de quatre étudiants dans le cadre de Pépite Méditerranée.',
     problem: 'Organiser un événement oblige à chercher, comparer et contacter des prestataires dispersés.',
     goals: [
       'Réunir prestataires et clients sur une même plateforme.',
       'Faciliter la prise de contact pour un événement.',
     ],
-    stack: ['Supabase', 'Brevo (SMTP)'], // À COMPLÉTER : front-end, hébergement…
-    myRole: 'Porteur du projet en tant qu’étudiant-entrepreneur : conception et développement de la plateforme.',
-    results: [], // À COMPLÉTER avec des résultats vérifiables
+    stack: ['React', 'Vite', 'Node.js (Express)', 'Supabase', 'Brevo (SMTP)', 'Vercel'],
+    myRole: 'Étudiant-entrepreneur dans une équipe de quatre, sans rôles figés : chacun participe au développement du site.',
+    results: [],
     github: null,
     demo: 'https://bridgeevent.fr',
     image: null,
@@ -247,7 +247,7 @@ export const projects: Project[] = [  {
     title: 'UK after Brexit',
     wing: 'universitaire',
     categories: ['Data Science', 'Projets universitaires'],
-    summary: 'Étude en anglais de l’évolution du Royaume-Uni après le Brexit à travers quatre indicateurs : PIB, salaires, inflation et chômage. Les données proviennent de l’Office for National Statistics (ONS).',
+    summary: 'Étude de groupe (4 étudiants), présentée en anglais, sur l’évolution du Royaume-Uni après le Brexit à travers quatre indicateurs : PIB, salaires, inflation et chômage. Les données proviennent de l’Office for National Statistics (ONS).',
     problem: 'Comment les principaux indicateurs économiques et sociaux du Royaume-Uni ont-ils évolué après le Brexit ?',
     goals: [
       'Suivre l’activité économique, les rémunérations, les prix et l’emploi.',
@@ -301,8 +301,8 @@ export const projects: Project[] = [  {
     title: 'Évaluation de la performance des entreprises technologiques',
     wing: 'universitaire',
     categories: ['Data Science', 'Projets universitaires'],
-    summary: 'Étude de groupe comparant des start-ups, scale-ups et grands groupes technologiques sur la période 2021–2023. Elle met en regard des indicateurs financiers (revenus, marges, croissance) et d’innovation (dépenses de R&D, brevets) à partir de données publiques.',
-    problem: 'La relation entre innovation et performance diffère-t-elle selon la taille de l’entreprise (startup, scale-up, grand groupe) ?',
+    summary: 'Étude de groupe (6 étudiants) comparant des start-ups, scale-ups et grands groupes technologiques sur la période 2021–2023. Elle met en regard des indicateurs financiers (revenus, marges, croissance) et d’innovation (dépenses de R&D, brevets) à partir de données publiques.',
+    problem: 'La relation entre innovation et performance diffère-t-elle selon la taille de l’entreprise (start-up, scale-up, grand groupe) ?',
     goals: [
       'Comparer les indicateurs de performance selon la taille et le stade de développement des entreprises.',
       'Étudier les liens entre dépenses de R&D, croissance et performance financière.',
@@ -385,7 +385,7 @@ export const projects: Project[] = [  {
     title: 'No Finish Line',
     wing: 'associatif',
     categories: ['Projets associatifs'],
-    summary: 'Deux participations à la No Finish Line.',
+    summary: 'Deux participations à la No Finish Line, une course solidaire où les kilomètres parcourus par les participants sont convertis en dons pour des projets en faveur des enfants.',
     problem: null,
     goals: [],
     stack: [],

@@ -14,7 +14,9 @@ export const profile = {
   role: 'Étudiant en BUT Science des Données',
   tagline: 'Data, développement web et entrepreneuriat.',
   location: "Sophia Antipolis, Côte d'Azur",
-  availability: 'Recherche un stage data du 5 avril au 27 juin 2027 (data analyst, BI, analytics engineer, data scientist junior).',
+  // shortcut: « avril prochain » devient faux après avril 2027, à mettre à jour à ce moment-là
+  search: "Recherche stage de 10 semaines à partir d'avril prochain",
+  availability: "Recherche un stage dans la data à partir d'avril prochain (data analyst, BI, analytics engineer, data scientist junior).",
   bio: [
     "Je suis en deuxième année de BUT Science des Données à l'Université Côte d'Azur, sur le site de Sophia Antipolis.",
     "J'aime les projets où la donnée sert une décision concrète : un pipeline qui tourne seul, un tableau de bord lisible, une analyse statistique qui tient la route.",
@@ -36,7 +38,7 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/gabprevost' as string | null,
   github: 'https://github.com/Tunosco' as string | null, // compte du dépôt : à vérifier
   /** Endpoint de formulaire (Formspree, Getform…). null = le formulaire ouvre le client mail. */
-  formEndpoint: null as string | null,
+  formEndpoint: 'https://ppstrndobsdymoeenyns.supabase.co/functions/v1/portfolio-contact' as string | null,
 }
 
 /** CV : dépose le fichier dans public/cv/ sous ce nom. */

@@ -1,0 +1,6 @@
+# Projet Supabase de BridgeEvent, qui héberge aussi la fonction de contact du portfolio.
+project_id = "idodgrqwbrhouzdunqrk"
+
+# Formulaire public : pas de jeton exigé, la fonction vérifie elle-même l'origine et les champs.
+[functions.portfolio-contact]
+verify_jwt = false

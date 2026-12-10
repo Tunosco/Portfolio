@@ -96,8 +96,8 @@ export function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      {field('name', 'Nom')}
-      {field('email', 'E-mail', 'email')}
+      {field('name', 'Votre nom')}
+      {field('email', 'Votre e-mail', 'email')}
       {field('message', 'Message')}
       <input className="hp" tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} aria-hidden="true" />
       <button className="btn" type="submit" disabled={status === 'sending'}>

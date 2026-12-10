@@ -107,8 +107,8 @@ def render(doc, out: Path) -> int:
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     for i, page in enumerate(doc, 1):
-        zoom = 2000 / max(page.rect.width, page.rect.height)  # côté le plus long : 2000 px, net une fois zoomé
-        page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(out / f'{i:02d}.jpg', jpg_quality=72)
+        zoom = 1600 / max(page.rect.width, page.rect.height)  # côté le plus long : 1600 px, compromis netteté / poids
+        page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(out / f'{i:02d}.jpg', jpg_quality=72)  # si le poids compte encore : passer en WebP (penser au .jpg de Projects.tsx)
     return len(doc)
 
 

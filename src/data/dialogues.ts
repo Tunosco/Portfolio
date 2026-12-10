@@ -51,7 +51,7 @@ export const dialogues: Record<string, Dialogue> = {
     name: 'Ambre, recruteuse',
     row: 10,
     lines: [
-      'Je cherche des profils data pour un stage d’avril à juin 2027. Ça tombe bien, c’est la période que vise Gabriel.',
+      'Je cherche des profils data pour un stage de 10 semaines à partir d’avril prochain. Ça tombe bien, c’est la période que vise Gabriel.',
       'Son CV est juste ici : on peut l’afficher, le télécharger ou l’ouvrir dans un nouvel onglet.',
       'Astuce : le bouton CV, en haut de l’écran, l’ouvre depuis n’importe où dans la ville.',
     ],

@@ -19,6 +19,7 @@ export function MainMenu() {
           DATA CITY
         </h1>
         <p className="menu-sub">{profile.tagline}</p>
+        <p className="menu-search">{profile.search}</p>
         <nav className="menu-list" aria-label="Menu principal">
           {started ? (
             <>
