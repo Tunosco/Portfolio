@@ -372,7 +372,7 @@ export function buildCity(): CityMap {
   const kiosks = (area: 'jeux' | 'asso', order: string[], cx: number, cy: number) =>
     order.slice(0, RING.length).forEach((id, k) => kiosk(area, id, cx + RING[k][0], cy + RING[k][1]))
   const centralProjectPositions: Record<string, [number, number]> = {
-    'cas23-fraudes-cac40': [-6, -4],
+    'cas23-fraudes-cac40': [0, 4],
     'uk-after-brexit': [-12, -4],
     'ia-vie-quotidienne-travail': [6, 4],
     sportshield: [6, -4],
@@ -381,7 +381,7 @@ export function buildCity(): CityMap {
     'evaluation-performance': [12, 0],
     'parcoursup-fabric': [-12, 4],
     'crypto-fabric': [-12, 0],
-    'demographie-francaise': [0, 4],
+    'demographie-francaise': [-6, -4],
     powerbi: [0, -4],
     'meteo-fabric': [12, 4],
   }
@@ -613,8 +613,7 @@ export function buildCity(): CityMap {
     look: { holo: 'board', w: 5, h: 2, color: 0x9d7bff, title: 'PROJETS UNIV' },
     action: { type: 'panel', panel: 'projects', arg: 'central' },
   })
-  centralKiosks(centralX, centralY)
-  m.lights.push({ x: C.x + 15, y: C.y + 13, color: 0xffd7a0, radius: 120, intensity: 0.8 })
+  centralKiosks(centralX, centralY) // pas de lumière de salle : elle doublait le halo de la borne placée dessous
 
   // bâtiment de gauche : jeux vidéo et création
   const J = AREAS.jeux

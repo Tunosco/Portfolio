@@ -33,7 +33,7 @@ export type WingId = (typeof wings)[number]['id']
 
 /** Projets mis en avant dans chaque salle (clé = salle) : borne éclairée à la couleur de la salle et message à l'entrée. */
 export const featured: Record<'central' | 'jeux' | 'asso', string[]> = {
-  central: ['ia-vie-quotidienne-travail', 'pib-bien-etre', 'demographie-francaise'],
+  central: ['ia-vie-quotidienne-travail', 'pib-bien-etre', 'cas23-fraudes-cac40'],
   jeux: ['data-city', 'bridgeevent'],
   asso: ['solidarite-internationale', 'ferme-refuge'],
 }

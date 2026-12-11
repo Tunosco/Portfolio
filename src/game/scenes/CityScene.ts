@@ -85,6 +85,7 @@ export class CityScene extends Phaser.Scene {
   private calm = prefersReducedMotion()
   private webgl = false
   private dayLights = new Map<Phaser.GameObjects.Light, number>() // halos des projets importants, gardés le jour → couleur de nuit
+  private projectLights: Phaser.GameObjects.Light[] = [] // halos des bornes : le halo du joueur s'efface à leur approche
   private zoneTimer = 0
   private unblockAt = 0
   private interactQueued = false
