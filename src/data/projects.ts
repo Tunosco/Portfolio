@@ -274,7 +274,7 @@ export const projects: Project[] = [  {
     github: null,
     demo: null,
     image: null,
-    downloads: [{ label: 'Télécharger le rapport Power BI (.pbix)', url: 'projects/ventes-hypermarché/Ventes_Hypermarché.pbix' }],
+    downloads: [{ label: 'Télécharger le rapport Power BI (.pbix)', url: 'projects/ventes-hypermarche/Ventes_Hypermarche.pbix' }],
   },
   {
     id: 'crypto-fabric',
@@ -411,7 +411,7 @@ export const projects: Project[] = [  {
     results: ['Budget d’environ 12 000 € financé par une subvention européenne, des petits boulots et des dons.'],
     github: null,
     demo: null,
-    image: 'projects/solidarite-internationale/camp-cameroun.jpg',
+    image: 'projects/solidarite-internationale/camp-cameroun.webp',
   },
   {
     id: 'camp-scout',

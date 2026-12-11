@@ -7,6 +7,18 @@ const ORIGINS = ['https://tunosco.github.io', 'http://localhost:3000']
 const FROM = 'gabriel.prevost06@gmail.com'
 const TO = 'gabriel.prevost06@gmail.com'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// Limite de débit : 5 messages par adresse IP sur 10 minutes.
+// shortcut: compteur en mémoire, remis à zéro quand Supabase recycle l'instance ; passer par une table si le spam persiste
+const WINDOW_MS = 10 * 60 * 1000
+const MAX_PER_WINDOW = 5
+const hits = new Map<string, number[]>()
+const tooMany = (ip: string) => {
+  const now = Date.now()
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
+  recent.push(now)
+  hits.set(ip, recent)
+  return recent.length > MAX_PER_WINDOW
+}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') ?? ''
@@ -22,12 +34,17 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'POST uniquement' })
   if (!ORIGINS.includes(origin)) return reply(403, { error: 'Origine refusée' })
 
-  let data: { name?: unknown; email?: unknown; message?: unknown }
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'inconnue'
+  if (tooMany(ip)) return reply(429, { error: 'Trop de messages, réessayez plus tard' })
+
+  let data: { name?: unknown; email?: unknown; message?: unknown; website?: unknown }
   try {
     data = await req.json()
   } catch {
     return reply(400, { error: 'JSON invalide' })
   }
+  // champ piège rempli = robot : on répond « ok » sans rien envoyer pour ne pas lui indiquer le filtre
+  if (String(data.website ?? '') !== '') return reply(200, { ok: true })
   const name = String(data.name ?? '').trim()
   const email = String(data.email ?? '').trim()
   const message = String(data.message ?? '').trim()
@@ -35,7 +52,6 @@ Deno.serve(async (req) => {
   if (name.length < 2 || name.length > 100 || !EMAIL_RE.test(email) || email.length > 200 || message.length < 10 || message.length > 3000)
     return reply(400, { error: 'Champs invalides' })
 
-  // shortcut: pas de limite de débit par IP, le quota quotidien Brevo sert de plafond ; en ajouter une si le spam apparaît
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': Deno.env.get('BREVO_API_KEY') ?? '', 'Content-Type': 'application/json', Accept: 'application/json' },

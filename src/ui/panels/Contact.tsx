@@ -61,7 +61,7 @@ export function ContactForm() {
         const r = await fetch(links.formEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), message: f.message.trim() }),
+          body: JSON.stringify({ name: f.name.trim(), email: f.email.trim(), message: f.message.trim(), website: f.website }),
         })
         setStatus(r.ok ? 'sent' : 'error')
         if (r.ok) setF({ name: '', email: '', message: '', website: '' })
@@ -104,9 +104,15 @@ export function ContactForm() {
         <Send size={15} /> {links.formEndpoint ? (status === 'sending' ? 'Envoi…' : 'Envoyer') : 'Préparer l’e-mail'}
       </button>
       {!links.formEndpoint && <p className="muted small">Le bouton ouvre votre logiciel de messagerie avec le message pré-rempli.</p>}
+      {links.formEndpoint && (
+        <p className="muted small">
+          Votre nom, votre e-mail et votre message me sont transmis par e-mail (service d’envoi Brevo) et servent uniquement à vous répondre. Ils ne sont pas
+          enregistrés sur ce site.
+        </p>
+      )}
       <p role="status" className="small">
         {status === 'sent' && 'Message envoyé. Merci !'}
-        {status === 'error' && 'L’envoi a échoué. Réessaie ou écris directement par e-mail.'}
+        {status === 'error' && 'L’envoi a échoué. Réessayez ou écrivez directement par e-mail.'}
       </p>
     </form>
   )

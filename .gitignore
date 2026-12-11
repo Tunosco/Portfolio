@@ -4,3 +4,6 @@ tsconfig.tsbuildinfo
 .playwright-mcp/
 supabase/.temp/
 .env
+__pycache__/
+test-results/
+playwright-report/

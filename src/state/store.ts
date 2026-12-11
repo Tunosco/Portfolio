@@ -291,6 +291,7 @@ export const actions = {
   setAvatar(patch: Partial<Avatar>) {
     const avatar = { ...state.avatar, ...patch }
     set({ avatar })
+    actions.unlockSecret('outfit') // succès « Relooking »
     try {
       localStorage.setItem(AVATAR_KEY, JSON.stringify(avatar))
     } catch {

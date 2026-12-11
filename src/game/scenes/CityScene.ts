@@ -95,6 +95,8 @@ export class CityScene extends Phaser.Scene {
   private greeted = new Set<string>()
   private transitioning = false
   private ground: number[][] = []
+  /** Porte de la cabine d'essayage (tuile x, y) : on y entre en poussant contre elle, comme les autres portes. */
+  private cabin: { x: number; y: number; run: () => void } | null = null
 
   constructor() {
     super('city')
@@ -231,6 +233,7 @@ export class CityScene extends Phaser.Scene {
     for (const it of map.interactables) {
       const action = it.action
       const run = action.type === 'door' ? () => this.useDoor(action.door, action.dir) : () => runAction(action)
+      if (it.id === 'wardrobe') this.cabin = { x: it.x, y: it.y, run }
       const onClick = (pointer: Phaser.Input.Pointer) => {
         if (this.fromCanvas(pointer)) run()
       }
@@ -558,6 +561,15 @@ export class CityScene extends Phaser.Scene {
         // La hitbox (5 px de haut) bute sur la façade avant l'ouverture.
         if (dx < TILE && this.player.y <= (d.door.y + 1) * TILE + 7 && this.player.y > d.door.y * TILE) this.useDoor(d.id, 'in')
       }
+    // cabine : porte d'une case ; time > unblockAt évite de rouvrir le panneau dès sa fermeture si on pousse encore
+    const c = this.cabin
+    if (c && !blocked && time > this.unblockAt && this.area === 'city' && vy < 0) {
+      const dx = Math.abs(this.player.x - (c.x + 0.5) * TILE)
+      if (dx < TILE / 2 && this.player.y <= (c.y + 1) * TILE + 7 && this.player.y > c.y * TILE) {
+        this.player.setY((c.y + 1) * TILE + 10) // recule d'un pas : à la fermeture, on ressort devant la porte
+        c.run()
+      }
+    }
     if (!blocked && this.area !== 'city') {
       const d = DOORS_IN.find((x) => x.id === this.area)!
       // sortie : seulement par la brèche du mur du bas (le couloir du central passe aussi par ce mur)

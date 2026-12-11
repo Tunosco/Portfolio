@@ -54,6 +54,7 @@ export const achievements: Achievement[] = [
   { id: 'edge', title: 'Bord du monde', desc: 'Essayer de sortir de la carte.', test: (p) => has(p.secrets, 'edge') },
   { id: 'grass', title: 'Ce ne sont que des pixels', desc: 'Toucher de l’herbe. Pour la vraie, il faudra sortir de chez vous.', test: (p) => has(p.secrets, 'grass') },
   { id: 'pole', title: 'Aïe', desc: 'Se prendre un poteau.', test: (p) => has(p.secrets, 'pole') },
+  { id: 'outfit', title: 'Relooking', desc: 'Changer de tenue dans la cabine d’essayage.', test: (p) => has(p.secrets, 'outfit') },
   {
     id: 'sociable',
     title: 'Sociable',

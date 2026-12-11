@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react'
-import Phaser from 'phaser'
-import { BootScene } from './scenes/BootScene'
-import { CityScene } from './scenes/CityScene'
+import type Phaser from 'phaser'
 
 /** Monte le jeu Phaser dans un conteneur React (une seule instance). */
 export function PhaserGame() {
@@ -10,17 +8,23 @@ export function PhaserGame() {
   useEffect(() => {
     let game: Phaser.Game | null = null
     let cancelled = false
-    // les textes du jeu utilisent la police pixel : on attend qu'elle soit prête
-    void document.fonts.load('12px "Pixelify Sans"').finally(() => {
+    // Phaser et les scènes sont chargés à part : le menu et les fenêtres s'affichent sans les attendre.
+    // Les textes du jeu utilisent la police pixel : on attend aussi qu'elle soit prête.
+    void Promise.all([
+      import('phaser'),
+      import('./scenes/BootScene'),
+      import('./scenes/CityScene'),
+      document.fonts.load('12px "Pixelify Sans"').catch(() => undefined),
+    ]).then(([{ default: PhaserLib }, { BootScene }, { CityScene }]) => {
       if (cancelled || !host.current) return
-      game = new Phaser.Game({
-        type: Phaser.AUTO,
+      game = new PhaserLib.Game({
+        type: PhaserLib.AUTO,
         parent: host.current,
         backgroundColor: '#070b14',
         pixelArt: true,
         roundPixels: true,
         antialias: false,
-        scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+        scale: { mode: PhaserLib.Scale.RESIZE, width: '100%', height: '100%' },
         physics: { default: 'arcade', arcade: { debug: false } },
         maxLights: 24,
         banner: false,

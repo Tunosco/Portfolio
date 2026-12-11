@@ -18,7 +18,7 @@ function Slides({ decks, project }: { decks: Deck[]; project: string }) {
   const deck = decks[d]
   const go = (n: number) => (setPage(Math.min(deck.pages, Math.max(1, n))), setZoom(1))
   const zoomBy = (k: number) => setZoom((z) => Math.min(4, Math.max(1, z + k)))
-  const src = (n: number) => asset(`${deck.dir}/${String(n).padStart(2, '0')}.jpg`)
+  const src = (n: number) => asset(`${deck.dir}/${String(n).padStart(2, '0')}.webp`)
   useEffect(() => {
     if (full) view.current?.focus()
   }, [full])

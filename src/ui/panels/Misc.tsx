@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Code, Gamepad2, HandHeart, Lightbulb, Mountain, Tent } from 'lucide-react'
 import { PLACES } from '../../game/cityLayout'
-import { BOTTOMS, CLOTH_COLORS, DEFAULT_AVATAR, HAIR_COLORS, HAIR_STYLES, SKINS, type Avatar } from '../../game/avatar'
+import { BOTTOMS, DEFAULT_AVATAR, GLASSES, HAIR_STYLES, HATS, PALETTE, PALETTE_COLS, SEXES, SKINS, TOPS, type Avatar } from '../../game/avatar'
 import { profile } from '../../data/profile'
 import { actions, FIXED_KEYS, KEY_PRESETS, useStore, type KeyAction } from '../../state/store'
 import { CityMapCanvas } from '../Minimap'
@@ -155,9 +155,11 @@ export function MapPanel() {
 }
 
 const css = (c: number[]) => `rgb(${c.join(',')})`
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+type ColorField = 'hairColor' | 'beardColor' |'topColor' | 'bottomColor' | 'shoes' | 'hatColor' | 'scarfColor'
 
 /** Une ligne de choix : boutons texte, ou pastilles de couleur si `color` est donné. */
-function Choice<T extends { id: string; name: string }>({ label, field, options, color }: { label: string; field: keyof Avatar; options: T[]; color?: (o: T) => number[] }) {
+function Choice<T extends { id: string; name: string }>({ label, field, options, color }: { label: string; field: keyof Avatar; options: T[]; color?: (o: T) => string }) {
   const value = useStore((s) => s.avatar[field])
   return (
     <>
@@ -167,7 +169,7 @@ function Choice<T extends { id: string; name: string }>({ label, field, options,
           <button
             key={o.id}
             className={color ? 'chip swatch' : 'chip'}
-            style={color ? { background: css(color(o)) } : undefined}
+            style={color ? { background: color(o) } : undefined}
             aria-pressed={value === o.id}
             aria-label={color ? o.name : undefined}
             title={color ? o.name : undefined}
@@ -181,8 +183,138 @@ function Choice<T extends { id: string; name: string }>({ label, field, options,
   )
 }
 
+/** Choix oui / non (barbe, écharpe). */
+function Toggle({ label, field, yes, no }: { label: string; field: 'beard' | 'scarf'; yes: string; no: string }) {
+  const value = useStore((s) => s.avatar[field])
+  return (
+    <>
+      <h3 className="subhead">{label}</h3>
+      <div className="chips" role="group" aria-label={label}>
+        {[false, true].map((on) => (
+          <button key={String(on)} className="chip" aria-pressed={value === on} onClick={() => actions.setAvatar({ [field]: on })}>
+            {on ? yes : no}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
+const SHORT_ROW = 6 // replié, le nuancier ne montre que la 7e ligne (teintes franches)
+
+/** Nuancier (teintes en colonnes, du clair au foncé en lignes) : un seul arrêt de tabulation, flèches pour se déplacer. */
+function ColorGrid({ label, field }: { label: string; field: ColorField }) {
+  const value = useStore((s) => s.avatar[field])
+  const [open, setOpen] = useState(false)
+  const shown = open ? PALETTE : PALETTE.slice(SHORT_ROW * PALETTE_COLS, (SHORT_ROW + 1) * PALETTE_COLS)
+  const current = shown.findIndex((c) => c.hex === value)
+  const focusable = current < 0 ? 0 : current
+  const set = (hex: string) => actions.setAvatar({ [field]: hex })
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -PALETTE_COLS, ArrowDown: PALETTE_COLS } as Record<string, number>)[e.key]
+    if (!step) return
+    e.preventDefault()
+    const next = clamp(focusable + step, 0, shown.length - 1)
+    set(shown[next].hex)
+    ;(e.currentTarget.children[next] as HTMLButtonElement).focus()
+  }
+  return (
+    <>
+      <h3 className="subhead">{label}</h3>
+      <div className="palette" role="radiogroup" aria-label={label} style={{ '--cols': PALETTE_COLS } as React.CSSProperties} onKeyDown={onKey}>
+        {shown.map((c, i) => (
+          <button
+            key={c.name}
+            role="radio"
+            aria-checked={i === current}
+            tabIndex={i === focusable ? 0 : -1}
+            aria-label={c.name}
+            title={c.name}
+            style={{ background: c.hex }}
+            onClick={() => set(c.hex)}
+          />
+        ))}
+      </div>
+      <div className="palette-actions">
+        <button className="btn btn-ghost btn-small" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Voir moins' : 'Voir plus de nuances'}
+        </button>
+        <label className="palette-custom small">
+          Autre couleur <input type="color" value={value} onChange={(e) => set(e.target.value)} />
+        </label>
+      </div>
+    </>
+  )
+}
+
+const WARDROBE_TABS = [
+  { id: 'corps', name: 'Corps' },
+  { id: 'cheveux', name: 'Cheveux' },
+  { id: 'haut', name: 'Haut' },
+  { id: 'bas', name: 'Bas' },
+  { id: 'accessoires', name: 'Accessoires' },
+] as const
+type WardrobeTab = (typeof WARDROBE_TABS)[number]['id']
+
+function WardrobeSection({ tab }: { tab: WardrobeTab }) {
+  const avatar = useStore((s) => s.avatar)
+  switch (tab) {
+    case 'corps':
+      return (
+        <>
+          <Choice label="Sexe" field="sex" options={SEXES} />
+          <Choice label="Peau" field="skin" options={SKINS} color={(o) => css(o.S)} />
+        </>
+      )
+    case 'cheveux':
+      return (
+        <>
+          <Choice label="Coupe" field="hair" options={HAIR_STYLES} />
+          <Toggle label="Barbe" field="beard" yes="Avec" no="Sans" />
+          <ColorGrid label="Couleur des cheveux" field="hairColor" />
+          {avatar.beard && <ColorGrid label="Couleur de la barbe" field="beardColor" />}
+        </>
+      )
+    case 'haut':
+      return (
+        <>
+          <Choice label="Type de haut" field="top" options={TOPS} />
+          <ColorGrid label={avatar.bottom === 'robe' ? 'Couleur du haut et de la robe' : 'Couleur du haut'} field="topColor" />
+        </>
+      )
+    case 'bas':
+      return (
+        <>
+          <Choice label="Type de bas" field="bottom" options={BOTTOMS} />
+          {avatar.bottom === 'robe' ? <p className="muted small">La robe prend la couleur du haut.</p> : <ColorGrid label="Couleur du bas" field="bottomColor" />}
+          <ColorGrid label="Chaussures" field="shoes" />
+        </>
+      )
+    case 'accessoires':
+      return (
+        <>
+          <Choice label="Couvre-chef" field="hat" options={HATS} />
+          {avatar.hat !== 'aucun' && <ColorGrid label="Couleur du couvre-chef" field="hatColor" />}
+          <Choice label="Lunettes" field="glasses" options={GLASSES} />
+          <Toggle label="Écharpe" field="scarf" yes="Avec" no="Sans" />
+          {avatar.scarf && <ColorGrid label="Couleur de l’écharpe" field="scarfColor" />}
+        </>
+      )
+  }
+}
+
 export function Wardrobe() {
   const avatar = useStore((s) => s.avatar)
+  const [tab, setTab] = useState<WardrobeTab>('corps')
+  // onglets verticaux : flèches haut / bas pour passer de l'un à l'autre (motif ARIA des onglets)
+  const onTabKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const i = (WARDROBE_TABS.findIndex((t) => t.id === tab) + step + WARDROBE_TABS.length) % WARDROBE_TABS.length
+    setTab(WARDROBE_TABS[i].id)
+    ;(e.currentTarget.children[i] as HTMLButtonElement).focus()
+  }
   return (
     <div className="wardrobe">
       <div className="wardrobe-preview">
@@ -191,23 +323,29 @@ export function Wardrobe() {
         ))}
       </div>
       <p className="muted small">Votre personnage est gardé pour vos prochaines visites.</p>
-      <Choice label="Peau" field="skin" options={SKINS} color={(o) => o.S} />
-      <Choice label="Coupe" field="hair" options={HAIR_STYLES} />
-      <Choice label="Couleur des cheveux" field="hairColor" options={HAIR_COLORS} color={(o) => o.H} />
-      <h3 className="subhead">Barbe</h3>
-      <div className="chips" role="group" aria-label="Barbe">
-        {[false, true].map((on) => (
-          <button key={String(on)} className="chip" aria-pressed={avatar.beard === on} onClick={() => actions.setAvatar({ beard: on })}>
-            {on ? 'Avec' : 'Sans'}
+      <div className="wardrobe-layout">
+        <div className="wardrobe-tabs" role="tablist" aria-orientation="vertical" aria-label="Catégories" onKeyDown={onTabKey}>
+          {WARDROBE_TABS.map((t) => (
+            <button
+              key={t.id}
+              id={`wtab-${t.id}`}
+              role="tab"
+              aria-selected={tab === t.id}
+              aria-controls="wardrobe-panel"
+              tabIndex={tab === t.id ? 0 : -1}
+              onClick={() => setTab(t.id)}
+            >
+              {t.name}
+            </button>
+          ))}
+          <button className="btn btn-small wardrobe-reset" onClick={() => actions.setAvatar(DEFAULT_AVATAR)}>
+            Personnage d’origine
           </button>
-        ))}
+        </div>
+        <div id="wardrobe-panel" className="wardrobe-panel" role="tabpanel" aria-labelledby={`wtab-${tab}`}>
+          <WardrobeSection tab={tab} />
+        </div>
       </div>
-      <Choice label="Haut" field="top" options={CLOTH_COLORS} color={(o) => o.c} />
-      <Choice label="Bas" field="bottom" options={BOTTOMS} />
-      <Choice label="Couleur du bas" field="bottomColor" options={CLOTH_COLORS} color={(o) => o.c} />
-      <button className="btn btn-small" onClick={() => actions.setAvatar(DEFAULT_AVATAR)}>
-        Personnage d’origine
-      </button>
     </div>
   )
 }

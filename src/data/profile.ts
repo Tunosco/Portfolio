@@ -14,9 +14,8 @@ export const profile = {
   role: 'Étudiant en BUT Science des Données',
   tagline: 'Data, développement web et entrepreneuriat.',
   location: "Sophia Antipolis, Côte d'Azur",
-  // shortcut: « avril prochain » devient faux après avril 2027, à mettre à jour à ce moment-là
-  search: "Recherche stage de 10 semaines à partir d'avril prochain",
-  availability: "Recherche un stage dans la data à partir d'avril prochain (data analyst, BI, analytics engineer, data scientist junior).",
+  search: "Recherche un stage de 10 à 12 semaines à partir du 5 avril 2027",
+  availability: "Recherche un stage dans la data à partir du 5 avril 2027 (data analyst, BI, analytics engineer, data scientist junior).",
   bio: [
     "Je suis en deuxième année de BUT Science des Données à l'Université Côte d'Azur, sur le site de Sophia Antipolis.",
     "J'aime les projets où la donnée sert une décision concrète : un pipeline qui tourne seul, un tableau de bord lisible, une analyse statistique qui tient la route.",
@@ -28,7 +27,7 @@ export const profile = {
     ['Niveau', 'BUT SD, 2e année'],
     ['Rang', '3e de promo'],
     ['Guilde', 'Pépite Méditerranée (étudiant-entrepreneur)'],
-    ['Quête active', "Stage d'environ 10 semaines à partir d'avril"],
+    ['Quête active', "Stage de 10 à 12 semaines à partir du 5 avril 2027"],
     ['Talent', 'Diriger un camp scout sans perdre personne'],
   ] as [string, string][],
 }
@@ -36,7 +35,7 @@ export const profile = {
 export const links = {
   email: 'gabriel.prevost06@gmail.com' as string | null,
   linkedin: 'https://www.linkedin.com/in/gabprevost' as string | null,
-  github: 'https://github.com/Tunosco' as string | null, // compte du dépôt : à vérifier
+  github: 'https://github.com/Tunosco' as string | null,
   /** Endpoint de formulaire (Formspree, Getform…). null = le formulaire ouvre le client mail. */
   formEndpoint: 'https://ppstrndobsdymoeenyns.supabase.co/functions/v1/portfolio-contact' as string | null,
 }
@@ -121,27 +120,79 @@ export type JourneyEntry = {
 export const journey: JourneyEntry[] = [
   {
     kind: 'formation',
-    period: 'Depuis 2025',
+    period: '2025 - en cours',
     title: 'BUT Science des Données, 2e année',
     place: "Université Côte d'Azur, site de Sophia Antipolis",
-    points: ['Classé 3e lors des deux premiers semestres.', 'Statistiques, programmation, bases de données, visualisation.'],
+    points: ['Classé 3e sur 27 lors des deux premiers semestres.', 'Statistiques, programmation, bases de données, visualisation.'],
+  },
+  {
+    kind: 'formation',
+    period: '2024 - 2025',
+    title: 'Prépa intégrée',
+    place: 'Télécom Saint-Étienne',
+    points: [],
+  },
+  {
+    kind: 'formation',
+    period: '2024',
+    title: 'Baccalauréat général, mention assez bien',
+    place: 'Lycée Masséna, Nice',
+    points: ['Spécialités mathématiques, informatique, physique-chimie.'],
   },
   {
     kind: 'entrepreneuriat',
-    period: 'En cours',
+    period: '2026 - en cours',
     title: 'Étudiant-entrepreneur, Pépite Méditerranée',
     place: 'Projet BridgeEvent',
-    points: ['Développement d’une plateforme de mise en relation entre clients et prestataires événementiels.'],
+    points: ['Statut national d’étudiant-entrepreneur.', 'Développement d’une plateforme de mise en relation entre clients et prestataires événementiels.'],
+  },
+  {
+    kind: 'experience',
+    period: '2024 - en cours',
+    title: 'Développeur',
+    place: 'Projets personnels',
+    points: ['Programmes d’automatisation en Python.', 'Création de jeux vidéo.'],
+  },
+  {
+    kind: 'experience',
+    period: '2024 - 2026 (10 semaines)',
+    title: 'Animateur BAFA',
+    place: 'Centre de loisirs Prince Albert II, Monaco',
+    points: ['Encadrement d’enfants de 3 à 15 ans.'],
+  },
+  {
+    kind: 'experience',
+    period: 'Avril - juin 2025',
+    title: 'Ambassadeur de marque',
+    place: "Geninc, Côte d'Azur",
+    points: ['Vente en face à face.'],
   },
   {
     kind: 'engagement',
-    period: 'Engagement associatif',
+    period: '2018 - en cours',
     title: 'Animateur scout et directeur de camp',
-    place: 'Scoutisme',
-    points: ['Gestion d’équipe et encadrement.', 'Organisation de projets et de camps.', 'Gestion budgétaire.'],
+    place: 'Scoutisme, Mont Alban (Nice)',
+    points: [
+      '8 ans de scoutisme, dont 3 comme animateur (tranches 8-11, 11-14 puis 15-17 ans).',
+      'Gestion d’équipe et encadrement.',
+      'Organisation de projets et de camps.',
+      'Gestion budgétaire.',
+    ],
   },
-  // À COMPLÉTER : diplômes précédents (baccalauréat…), expériences professionnelles, jobs.
-  // { kind: 'formation', period: '2025', title: 'Baccalauréat …', place: '…', points: ['…'] },
+  {
+    kind: 'engagement',
+    period: 'Été 2026 (3 semaines)',
+    title: 'Projet de solidarité internationale',
+    place: 'Cameroun',
+    points: ['Construction d’une champignonnière.', 'Recherche de financements (environ 12 000 €) et gestion de projet.'],
+  },
+  {
+    kind: 'engagement',
+    period: '2021 - 2025 (4 semaines)',
+    title: 'Bénévolat',
+    place: 'Vallée de la Roya et ferme-refuge',
+    points: ['Déblaiements dans la Roya après la tempête Alex.', 'Actions dans une ferme-refuge.'],
+  },
 ]
 
 export const fullName = () => [profile.firstName, profile.lastName].filter(Boolean).join(' ')

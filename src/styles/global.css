@@ -913,6 +913,9 @@ kbd {
   cursor: pointer;
   animation: window-in 0.18s ease-out;
 }
+.dialogue-box > .portrait {
+  align-self: center;
+}
 .dialogue-main {
   flex: 1;
   min-width: 0;
@@ -1181,4 +1184,93 @@ kbd {
 .chip.swatch[aria-pressed='true'] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.wardrobe-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wardrobe-tabs [role='tab'] {
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  font-size: 14px;
+}
+.wardrobe-tabs [role='tab'][aria-selected='true'] {
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+.wardrobe-reset {
+  margin-top: 16px;
+}
+.wardrobe-panel {
+  min-width: 0;
+}
+.wardrobe-panel > .subhead:first-child {
+  margin-top: 4px;
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  max-width: 440px;
+  border: 1px solid var(--line);
+}
+.palette button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.palette button[aria-checked='true'] {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px #000; /* liseré noir : la sélection reste visible sur les cases blanches */
+}
+.palette-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0 16px;
+}
+.palette-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.palette-custom input {
+  width: 36px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: none;
+}
+@media (max-width: 560px) {
+  .wardrobe-layout {
+    grid-template-columns: 1fr;
+  }
+  .wardrobe-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .wardrobe-tabs [role='tab'] {
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .wardrobe-tabs [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--accent);
+  }
+  .wardrobe-reset {
+    margin-top: 0;
+  }
 }

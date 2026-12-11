@@ -1,11 +1,11 @@
 """Convertit les documents des projets (PDF) en diapositives JPEG pour la visionneuse du site.
 
 Usage :
-    python -m pip install pymupdf
+    python -m pip install pymupdf pillow
     python tools/build_slides.py
 
 Sorties :
-    public/projects/<id projet>/<n>/01.jpg, 02.jpg...  une image par page
+    public/projects/<id projet>/<n>/01.webp, 02.webp...  une image par page
     src/data/slides.json                              { id projet: [{ title, dir, pages }] }
 
 Les .docx sont à exporter en PDF au préalable (Word : Enregistrer sous > PDF).
@@ -108,7 +108,7 @@ def render(doc, out: Path) -> int:
     out.mkdir(parents=True)
     for i, page in enumerate(doc, 1):
         zoom = 1600 / max(page.rect.width, page.rect.height)  # côté le plus long : 1600 px, compromis netteté / poids
-        page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(out / f'{i:02d}.jpg', jpg_quality=72)  # si le poids compte encore : passer en WebP (penser au .jpg de Projects.tsx)
+        page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).pil_save(out / f'{i:02d}.webp', format='WEBP', quality=80, method=6)  # WebP : environ 30 % plus léger que le JPEG, netteté identique
     return len(doc)
 
 

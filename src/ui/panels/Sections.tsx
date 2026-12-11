@@ -146,11 +146,13 @@ export function Journey({ arg }: { arg?: string }) {
             <span className="timeline-period">{j.period}</span>
             <h3>{j.title}</h3>
             <p className="muted">{j.place}</p>
-            <ul>
-              {j.points.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+            {j.points.length > 0 && (
+              <ul>
+                {j.points.map((p) => (
+                  <li key={p}>{p}</li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ol>
