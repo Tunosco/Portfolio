@@ -8,6 +8,11 @@ export function PhaserGame() {
   useEffect(() => {
     let game: Phaser.Game | null = null
     let cancelled = false
+    // Phaser ne relit la taille du conteneur que toutes les 500 ms : sans ça, l'apparition du HUD décale le canvas puis le redimensionne d'un coup
+    const resize = new ResizeObserver(() => {
+      if (game) game.scale.dirty = true
+    })
+    resize.observe(host.current!)
     // Phaser et les scènes sont chargés à part : le menu et les fenêtres s'affichent sans les attendre.
     // Les textes du jeu utilisent la police pixel : on attend aussi qu'elle soit prête.
     void Promise.all([
@@ -35,6 +40,7 @@ export function PhaserGame() {
     })
     return () => {
       cancelled = true
+      resize.disconnect()
       game?.destroy(true)
     }
   }, [])

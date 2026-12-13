@@ -140,9 +140,12 @@ export class CityScene extends Phaser.Scene {
     if (this.webgl) cam.postFX.addVignette(0.5, 0.5, 0.95, 0.28)
     this.setArea('city')
     const applyZoom = () => {
-      const { width, height } = this.scale
+      // fenêtre entière, pas la scène : l'apparition du HUD rétrécit la scène et faisait tomber l'arrondi d'un cran
+      const { innerWidth: width, innerHeight: height } = window
       cam.setZoom(Phaser.Math.Clamp(Math.round(Math.min(width / 430, height / 250)), 2, 6))
       this.fitBounds()
+      cam.centerOn(this.player.x, this.player.y - 8) // pas de rattrapage progressif depuis l'ancien cadrage
+
     }
     applyZoom()
     this.scale.on('resize', applyZoom)
@@ -261,7 +264,8 @@ export class CityScene extends Phaser.Scene {
             .setDepth(bottom + 1)
             .setAlpha(1)
         if (this.webgl) {
-          const light = this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, glow ? 56 : 34, glow ?? 0x4fd1e8, glow ? 1.4 : 0.6)
+          // rayon 44 : les bornes importantes de la salle centrale sont à 96 px d'écart, les halos ne se touchent pas
+          const light = this.lights.addLight(it.x * TILE + def.w / 2, bottom - 4, glow ? 44 : 34, glow ?? 0x4fd1e8, glow ? 1.4 : 0.6)
           if (glow) this.dayLights.set(light, glow)
         }
       } else if ('holo' in it.look) {

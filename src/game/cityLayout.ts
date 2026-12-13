@@ -362,10 +362,10 @@ export function buildCity(): CityMap {
   }
   /** Kiosques des projets en anneau autour d'un panneau. */
   const RING: [number, number][] = [[-5, 0], [5, 0], [-4, 4], [4, 4], [-4, -4], [4, -4]]
-  /** Borne d'un projet ; les projets mis en avant brillent à la couleur de la salle. */
+  /** Borne d'un projet ; les projets mis en avant brillent à la couleur de la salle Développement. */
   const kiosk = (area: keyof typeof featured, id: string, x: number, y: number) => {
     const p = projects.find((q) => q.id === id)!
-    const glow = featured[area].includes(id) ? ZONES.find((z) => z.id === area)!.color : undefined
+    const glow = featured[area].includes(id) ? ZONES.find((z) => z.id === 'jeux')!.color : undefined // même couleur partout : celle de la salle Développement
     interact({ id: `project-${p.id}`, label: `Projet : ${p.title}`, x, y, look: { prop: 'kiosk', glow }, action: { type: 'panel', panel: 'projects', arg: p.id } })
   }
   /** order : identifiants des projets, dans l'ordre des places de RING. */
