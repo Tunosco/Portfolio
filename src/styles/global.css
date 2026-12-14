@@ -1066,6 +1066,9 @@ kbd {
   align-items: flex-end;
   padding: 0 22px calc(22px + env(safe-area-inset-bottom));
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .stick {
   pointer-events: auto;
@@ -1098,7 +1101,21 @@ kbd {
 }
 
 /* ---------- responsive ---------- */
+/* le bouton A occupe le coin bas droit : la mini-carte passe au-dessus (tablette), ou disparaît (téléphone à l'horizontale) */
+@media (pointer: coarse) {
+  .minimap {
+    bottom: 108px;
+  }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .minimap {
+    display: none;
+  }
+}
 @media (max-width: 900px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr); /* sinon la barre du haut élargit la scène au-delà de l'écran */
+  }
   .hud {
     flex-wrap: wrap;
     gap: 6px 12px;
@@ -1106,8 +1123,19 @@ kbd {
   }
   .hud-zone {
     order: 2;
-    margin: 0 0 0 auto;
+    /* une seule ligne, quel que soit le nom : une ligne de plus redimensionnait le jeu en pleine marche */
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    margin: 0;
     font-size: 14px;
+  }
+  .hud-zone-dot {
+    display: inline-block;
+    margin-right: 8px;
   }
   .hud-nav {
     order: 3;
@@ -1123,6 +1151,13 @@ kbd {
   }
 }
 @media (max-width: 600px) {
+  /* icône seule : le texte (gardé pour les lecteurs d'écran) était coupé par le bord */
+  .btn-controls {
+    gap: 0;
+    padding: 9px;
+    margin-left: 0;
+    font-size: 0;
+  }
   .window-body {
     padding: 14px 16px 20px;
   }

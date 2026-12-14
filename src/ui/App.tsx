@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { PhaserGame } from '../game/PhaserGame'
 import { setAudioEnabled } from '../audio/sound'
-import { actions, codesFor, getState, useStore, type PanelState } from '../state/store'
+import { actions, codesFor, getState, isTouch, useStore, type PanelState } from '../state/store'
 import { Window } from './Window'
 import { Hud } from './Hud'
 import { Minimap } from './Minimap'
@@ -83,7 +83,7 @@ export function App() {
   const congrats = useStore((s) => s.congrats)
   const sound = useStore((s) => s.sound)
   const [shown, closing] = usePresence(panel)
-  const [touch] = useState(() => matchMedia('(pointer: coarse)').matches)
+  const [touch] = useState(isTouch)
 
   useEffect(() => {
     setAudioEnabled(sound)

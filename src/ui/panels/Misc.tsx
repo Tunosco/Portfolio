@@ -110,7 +110,7 @@ export function Controls() {
           ))}
         </tbody>
       </table>
-      <p className="muted small">Sur mobile : joystick en bas à gauche, bouton A pour interagir. Poussez le joystick au maximum pour courir.</p>
+      <p className="muted small">Sur mobile : joystick en bas à gauche, bouton A pour interagir (il apparaît à droite près d’un objet ou d’un personnage). Poussez à peine le joystick pour marcher.</p>
 
       <h3 className="subhead">Crédits</h3>
       <p className="small">

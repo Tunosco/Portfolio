@@ -90,7 +90,7 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
   // fenêtres : une partie est allumée (non soumise à l'éclairage = lumineuse)
   const warm = [0xffd7a0, 0xbfeaff, 0xffc1e3]
   map.windows.forEach((wd) => {
-    const img = scene.add.image(wd.x * TILE, wd.y * TILE, 'city', wd.tile).setOrigin(0).setDepth(3)
+    const img = scene.add.image(wd.x * TILE, wd.y * TILE, 'city', wd.tile).setOrigin(0).setDepth(3.2)
     if (rnd() < 0.55) img.setTint(warm[Math.floor(rnd() * warm.length)])
     else refs.lit(img)
   })
@@ -198,7 +198,7 @@ export function renderWorld(scene: Phaser.Scene, map: CityMap, refs: WorldRefs, 
   map.solids.forEach((r) => solidRect(scene, refs.solids, r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE))
 
   // murs intérieurs vus du dessus : arête claire, corps sombre, ombre portée au sol
-  const g = scene.add.graphics().setDepth(2)
+  const g = scene.add.graphics().setDepth(3.15)
   map.wallTops.forEach((r) => {
     const x = r.x * TILE
     const y = r.y * TILE

@@ -77,6 +77,7 @@ export type State = {
   congrats: boolean
   progress: Progress
   avatar: Avatar // apparence du joueur
+  canInteract: boolean // une cible est à portée : affiche le bouton A sur écran tactile
 }
 
 const STORAGE_KEY = 'datacity.progress.v1'
@@ -125,6 +126,7 @@ let state: State = {
   congrats: false,
   progress: loadProgress(),
   avatar: loadAvatar(),
+  canInteract: false,
 }
 
 const listeners = new Set<() => void>()
@@ -163,7 +165,7 @@ export const gameBus = {
 }
 
 /** Entrées des commandes tactiles, lues à chaque frame par la scène. */
-export const virtualPad = { x: 0, y: 0, run: false, action: false }
+export const virtualPad = { x: 0, y: 0, walk: false, action: false }
 /** Position du joueur en tuiles, lue par la mini-carte. */
 export const playerPos = { x: 0, y: 0 } // en tuiles, coordonnées du monde
 
@@ -231,6 +233,10 @@ export const actions = {
   },
   setArea(area: State['area']) {
     set({ area })
+  },
+  /** Appelé à chaque image par la scène : ne prévient les abonnés qu'en cas de changement. */
+  setCanInteract(on: boolean) {
+    if (on !== state.canInteract) set({ canInteract: on })
   },
   /** Attribue une touche à une action ; elle est retirée des autres actions pour éviter les conflits. */
   bindKey(action: KeyAction, binding: KeyBinding) {
@@ -310,6 +316,9 @@ export const actions = {
 /** Le jeu ignore les déplacements tant qu'une interface est ouverte. */
 export const isUiBlocking = () =>
   state.screen !== 'game' || !!state.panel || !!state.dialogue || state.congrats
+
+/** Téléphone ou tablette : commandes tactiles et rendu allégé. */
+export const isTouch = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
 export const prefersReducedMotion = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches

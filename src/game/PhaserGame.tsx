@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type Phaser from 'phaser'
+import { isTouch } from '../state/store'
 
 /** Monte le jeu Phaser dans un conteneur React (une seule instance). */
 export function PhaserGame() {
@@ -30,7 +31,8 @@ export function PhaserGame() {
         roundPixels: true,
         antialias: false,
         scale: { mode: PhaserLib.Scale.RESIZE, width: '100%', height: '100%' },
-        physics: { default: 'arcade', arcade: { debug: false } },
+        // tactile : un pas de physique par image affichée, sinon le déplacement saccade sur les écrans 90 / 120 Hz
+        physics: { default: 'arcade', arcade: { debug: false, fixedStep: !isTouch() } },
         maxLights: 24,
         banner: false,
         scene: [BootScene, CityScene],

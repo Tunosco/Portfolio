@@ -24,14 +24,16 @@ import {
 } from '../cityLayout'
 import { createPlayerAnims, faceTowards, facingOf, idleFrame, playerWalkKey, walkKey } from '../characters'
 import { paintAvatar, type Avatar } from '../avatar'
+import { BakedLights } from '../bakedLights'
 import { drawHolo, pixelText } from '../holo'
 import { approachZone, InteractionPrompt, runAction, type Target } from '../interactions'
-import { renderWorld, solidRect, type TrafficSignal } from '../world'
+import { renderWorld, solidRect, type TrafficSignal, type WorldRefs } from '../world'
 import {
   actions,
   codesFor,
   gameBus,
   getState,
+  isTouch,
   isUiBlocking,
   playerPos,
   prefersReducedMotion,
@@ -84,6 +86,8 @@ export class CityScene extends Phaser.Scene {
   private rainZone = new Phaser.Geom.Rectangle(0, 0, 400, 1)
   private calm = prefersReducedMotion()
   private webgl = false
+  private touch = isTouch()
+  private baked: BakedLights | null = null // éclairage précalculé, sur écran tactile seulement
   private dayLights = new Map<Phaser.GameObjects.Light, number>() // halos des projets importants, gardés le jour → couleur de nuit
   private projectLights: Phaser.GameObjects.Light[] = [] // halos des bornes : le halo du joueur s'efface à leur approche
   private zoneTimer = 0
@@ -107,11 +111,13 @@ export class CityScene extends Phaser.Scene {
     const map = buildCity()
     this.ground = map.ground
     this.webgl = this.renderer.type === Phaser.WEBGL
-    if (this.webgl) this.lights.enable()
+    this.baked = this.webgl && this.touch ? new BakedLights(this) : null
+    if (this.webgl && !this.baked) this.lights.enable()
 
     const solids = this.physics.add.staticGroup()
-    const lit = (o: { setPipeline: (p: string) => unknown }) => {
-      if (this.webgl) o.setPipeline('Light2D')
+    const lit: WorldRefs['lit'] = (o) => {
+      if (this.baked) this.baked.add(o)
+      else if (this.webgl) o.setPipeline('Light2D')
     }
     const addLight = (x: number, y: number, r: number, c: number, i: number) => (this.webgl ? this.lights.addLight(x, y, r, c, i) : null)
     this.trafficSignals = renderWorld(this, map, { solids, lit, addLight }, this.calm)
@@ -119,7 +125,7 @@ export class CityScene extends Phaser.Scene {
     const targets: Target[] = []
     this.createInteractables(map, targets, solids)
     this.createProjectsArrow()
-    this.createPlayer()
+    this.createPlayer(lit)
     this.createNpcs(map, targets, solids, lit)
     this.createCars(lit)
 
@@ -135,7 +141,11 @@ export class CityScene extends Phaser.Scene {
     this.playerLight = addLight(this.player.x, this.player.y, 60, 0xbfd4ff, 0.55)
 
     const cam = this.cameras.main
-    cam.startFollow(this.player, true, 0.14, 0.14)
+    if (this.touch) {
+      // le rattrapage progressif dépend du nombre d'images par seconde : sur téléphone le joueur dérivait puis tremblait
+      cam.setRoundPixels(false)
+      this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.centerCamera, this)
+    } else cam.startFollow(this.player, true, 0.14, 0.14)
     cam.setBackgroundColor('#070b14')
     if (this.webgl) cam.postFX.addVignette(0.5, 0.5, 0.95, 0.28)
     this.setArea('city')
@@ -151,8 +161,7 @@ export class CityScene extends Phaser.Scene {
     this.scale.on('resize', applyZoom)
 
     // touches : reconstruites quand le visiteur les change dans le panneau Commandes
-    const touch = matchMedia('(pointer: coarse)').matches
-    this.prompt = new InteractionPrompt(this, targets, touch)
+    this.prompt = new InteractionPrompt(this, targets, this.touch)
     this.applyBindings(getState().bindings)
     // jour / nuit : lumière ambiante, et les halos (lumières ponctuelles) seulement la nuit
     let night: boolean | null = null
@@ -160,10 +169,12 @@ export class CityScene extends Phaser.Scene {
       if (night === getState().night) return
       night = getState().night
       if (this.webgl) {
-        this.lights.setAmbientColor(night ? 0x2c3352 : 0xc9cedb)
+        const ambient = night ? 0x2c3352 : 0xc9cedb
+        this.lights.setAmbientColor(ambient)
         this.lights.lights.forEach((l) => l.setVisible(night! || this.dayLights.has(l)))
         // le jour : couleur à mi-intensité (chaque canal RVB divisé par 2) pour que la légende blanche ressorte
         this.dayLights.forEach((color, l) => l.setColor(night ? color : (color >> 1) & 0x7f7f7f))
+        this.baked?.bake(ambient, new Set([this.playerLight, ...this.cars.map((c) => c.light)]))
       }
       cam.setBackgroundColor(night ? '#070b14' : '#8a93a6')
     }
@@ -188,7 +199,15 @@ export class CityScene extends Phaser.Scene {
       off()
       unsubscribe()
       this.scale.off('resize', applyZoom)
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.centerCamera, this)
     })
+  }
+
+  /** Tactile : caméra calée sur le joueur, arrondie au pixel écran pour que ni lui ni le décor ne tremblent. */
+  private centerCamera() {
+    const cam = this.cameras.main
+    const snap = (v: number) => Math.round(v * cam.zoom) / cam.zoom
+    cam.centerOn(snap(this.player.x), snap(this.player.y))
   }
 
   /* ---------------- touches ---------------- */
@@ -209,7 +228,7 @@ export class CityScene extends Phaser.Scene {
 
   /* ---------------- création ---------------- */
 
-  private createPlayer() {
+  private createPlayer(lit: WorldRefs['lit']) {
     const spawn = PLACES[0].spawn
     // texture du joueur composée à la volée ; gardée d'un redémarrage de scène à l'autre
     const tex = this.textures.exists('player') ? (this.textures.get('player') as Phaser.Textures.CanvasTexture) : this.textures.createCanvas('player', 16 * 12, 16)!
@@ -230,7 +249,7 @@ export class CityScene extends Phaser.Scene {
     this.player.body!.setSize(8, 5).setOffset(4, 11)
     this.player.setCollideWorldBounds(true)
     this.facing = 'up'
-    if (this.webgl) this.player.setPipeline('Light2D')
+    lit(this.player)
   }
 
   private createInteractables(map: CityMap, targets: Target[], solids: Phaser.Physics.Arcade.StaticGroup) {
@@ -339,7 +358,7 @@ export class CityScene extends Phaser.Scene {
     map: CityMap,
     targets: Target[],
     solids: Phaser.Physics.Arcade.StaticGroup,
-    lit: (o: { setPipeline: (p: string) => unknown }) => void,
+    lit: WorldRefs['lit'],
   ) {
     const group = this.physics.add.group({ allowGravity: false })
     for (const def of map.npcs) {
@@ -374,7 +393,7 @@ export class CityScene extends Phaser.Scene {
   }
 
   /** Voitures solides : deux sur la route du bas et sur chaque route latérale. */
-  private createCars(lit: (o: { setPipeline: (p: string) => unknown }) => void) {
+  private createCars(lit: WorldRefs['lit']) {
     const W = MAP_W * TILE
     const H = MAP_H * TILE
     const leftRoadCenterX = 1.5 * TILE
@@ -531,7 +550,7 @@ export class CityScene extends Phaser.Scene {
     if (!blocked) {
       vx = +this.down('right') - +this.down('left') + virtualPad.x
       vy = +this.down('down') - +this.down('up') + virtualPad.y
-      run = this.down('run') || virtualPad.run
+      run = this.down('run') || virtualPad.walk
     }
     const moving = Math.hypot(vx, vy) > 0.15
     // Le déplacement rapide est le comportement par défaut ; Maj force la marche.
@@ -586,6 +605,7 @@ export class CityScene extends Phaser.Scene {
 
     this.updateNpcs(time, blocked)
     this.updateCars(time)
+    this.baked?.update()
 
     // Ambre parle d'elle-même la première fois qu'on passe : zone de 3 tuiles autour d'elle, plus large que le chemin (4 tuiles)
     if (!blocked && !this.greeted.has('recruiter')) {
@@ -601,6 +621,7 @@ export class CityScene extends Phaser.Scene {
       this.prompt.update(this.player.x, this.player.y)
       if (pressed && time > this.unblockAt && this.prompt.current) this.prompt.current.run()
     }
+    actions.setCanInteract(!isUiBlocking() && time > this.unblockAt && !!this.prompt.current)
 
     this.zoneTimer -= delta
     if (this.zoneTimer <= 0 && getState().screen === 'game') {
