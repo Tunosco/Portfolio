@@ -33,6 +33,7 @@ test.describe('téléphone', () => {
     await page.goto('/')
     await expect(page.locator('.game-host canvas')).toBeAttached({ timeout: 15_000 })
     await page.locator('.menu-item').first().click()
+    await expect(page.locator('.intro-keys')).toHaveCount(0) // pas d'aide clavier sur téléphone
     await page.getByRole('button', { name: 'Commencer l’exploration' }).click()
 
     const stick = page.locator('.stick')
